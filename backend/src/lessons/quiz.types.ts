@@ -12,6 +12,8 @@ export interface QuizOptionDto {
 export interface QuizQuestionDto {
   id: string;
   type: QuestionType;
+  /** El jugador ya vio este país: la pregunta es un repaso. */
+  isReview: boolean;
   /** País por el que se pregunta (o cuya capital se muestra). */
   country: { isoAlpha3: string; name: string; flagCode: string };
   /** Capital principal del país. */

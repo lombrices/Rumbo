@@ -1,42 +1,119 @@
-.main {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 24px;
+/* Inicio: el juego primero (elegir continente), con el acceso a la cuenta arriba. */
+
+.hero {
   background: var(--ocean);
   color: #fff;
-  text-align: center;
+  padding: 16px 16px 72px;
 }
 
-.title {
-  font-size: 3.5rem;
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.brand {
+  font-size: 1.4rem;
   font-weight: 900;
 }
 
-.subtitle {
-  font-size: 1.15rem;
+.heroText {
+  max-width: 640px;
+  margin: 40px auto 0;
+  text-align: center;
+}
+
+.heroText h1 {
+  font-size: 2.6rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.heroText p {
+  margin-top: 12px;
+  font-size: 1.1rem;
   opacity: 0.85;
 }
 
-.button {
-  margin-top: 16px;
-  padding: 14px 24px;
-  border-radius: var(--radius);
-  background: var(--turquoise);
-  box-shadow: 0 4px 0 #0f8f81;
-  font-weight: 800;
-  text-decoration: none;
+.content {
+  max-width: 640px;
+  margin: -48px auto 0;
+  padding: 0 16px 48px;
 }
 
-.button:active {
+.panel {
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 6px 0 rgb(0 0 0 / 0.08);
+}
+
+.panel h2 {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--ocean);
+}
+
+.lead {
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.status {
+  color: var(--muted);
+  padding: 32px 0;
+  text-align: center;
+}
+
+.continents {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.continent {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 20px;
+  border: 2px solid var(--unseen);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 4px 0 var(--unseen);
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+
+.continent:hover,
+.continent:focus-visible {
+  border-color: var(--turquoise);
+  outline: none;
+}
+
+.continent:active {
   transform: translateY(4px);
   box-shadow: none;
 }
 
-.link {
+.continentName {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--ocean);
+}
+
+.continentCount {
+  color: var(--muted);
   font-weight: 700;
-  opacity: 0.8;
+}
+
+.footerLink {
+  display: block;
+  margin-top: 24px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--muted);
 }
