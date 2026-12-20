@@ -1,17 +1,14 @@
 import { normalizeAnswer } from '../countries/answer-normalization.js';
+import { shuffle, type Random } from '../common/random.js';
 import type { CountryDto } from '../countries/country.types.js';
+import type { LessonTarget } from '../progress/mastery-rules.js';
 import type {
   QuestionType,
   QuizOptionDto,
   QuizQuestionDto,
 } from './quiz.types.js';
 
-/** Devuelve un número en [0, 1), como Math.random. Se inyecta para poder testear. */
-export type Random = () => number;
-
 export interface QuizOptions {
-  /** Preguntas por lección. */
-  size?: number;
   /** Opciones por pregunta, contando la correcta. */
   optionCount?: number;
   random?: Random;
@@ -21,25 +18,21 @@ export const LESSON_SIZE = 10;
 export const OPTION_COUNT = 4;
 
 /**
- * Arma las preguntas de opción múltiple de una lección con los países dados
- * (normalmente los de un continente). Cada país aparece una sola vez, y los
+ * Arma las preguntas de opción múltiple para los países elegidos (`targets`).
+ * Las opciones incorrectas salen de `pool` (normalmente el continente), y los
  * dos tipos de pregunta salen en partes iguales y en orden al azar.
  */
 export function buildQuizQuestions(
-  countries: CountryDto[],
-  {
-    size = LESSON_SIZE,
-    optionCount = OPTION_COUNT,
-    random = Math.random,
-  }: QuizOptions = {},
+  targets: LessonTarget[],
+  pool: CountryDto[],
+  { optionCount = OPTION_COUNT, random = Math.random }: QuizOptions = {},
 ): QuizQuestionDto[] {
-  if (countries.length < optionCount) {
+  if (pool.length < optionCount) {
     throw new Error(
-      `Se necesitan al menos ${optionCount} países para armar preguntas; hay ${countries.length}.`,
+      `Se necesitan al menos ${optionCount} países para armar preguntas; hay ${pool.length}.`,
     );
   }
 
-  const targets = shuffle(countries, random).slice(0, size);
   const types = shuffle(
     targets.map<QuestionType>((_, i) =>
       i % 2 === 0 ? 'country-to-capital' : 'capital-to-country',
@@ -47,13 +40,13 @@ export function buildQuizQuestions(
     random,
   );
 
-  return targets.map((country, i) =>
-    buildQuestion(country, types[i], countries, optionCount, random, i),
+  return targets.map((target, i) =>
+    buildQuestion(target, types[i], pool, optionCount, random, i),
   );
 }
 
 function buildQuestion(
-  country: CountryDto,
+  { country, isReview }: LessonTarget,
   type: QuestionType,
   pool: CountryDto[],
   optionCount: number,
@@ -75,6 +68,7 @@ function buildQuestion(
   return {
     id: `${index + 1}-${country.isoAlpha3}`,
     type,
+    isReview,
     country: {
       isoAlpha3: country.isoAlpha3,
       name: country.name,
@@ -110,16 +104,6 @@ export function primaryCapital(country: CountryDto): string {
     throw new Error(`El país ${country.isoAlpha3} no tiene capital.`);
   }
   return capital.name;
-}
-
-/** Fisher-Yates sobre una copia. */
-export function shuffle<T>(items: readonly T[], random: Random): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
 }
 
 function uniqueBy<T>(key: (item: T) => string, seed: T[]) {

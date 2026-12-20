@@ -1,6 +1,7 @@
 -- Rumbo: estructura completa de la base de datos.
 -- Este archivo es la fuente de verdad del esquema.
 -- Etapa 0: catálogo geográfico (continentes, regiones, países y capitales).
+-- Etapa 2: cuentas (login con Google), sesiones y progreso de cada jugador.
 
 BEGIN;
 
@@ -64,6 +65,71 @@ CREATE TABLE capitals (
 CREATE UNIQUE INDEX capitals_one_primary_per_country_idx
   ON capitals (country_id) WHERE is_primary;
 
+-- Jugadores. El email se guarda en minúsculas.
+CREATE TABLE users (
+  id            UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  email         TEXT        NOT NULL UNIQUE CHECK (email = lower(email)),
+  display_name  TEXT        NOT NULL,
+  avatar_url    TEXT,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Cuentas externas con las que entra cada jugador (por ahora, solo Google).
+CREATE TABLE auth_identities (
+  id                BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id           UUID        NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  provider          TEXT        NOT NULL CHECK (provider IN ('google')),
+  -- Id estable del jugador en el proveedor ("sub" en Google).
+  provider_user_id  TEXT        NOT NULL,
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (provider, provider_user_id),
+  UNIQUE (user_id, provider)
+);
+
+-- Sesiones de la cookie. Solo se guarda el SHA-256 del token, nunca el token.
+CREATE TABLE user_sessions (
+  id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id     UUID        NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  token_hash  BYTEA       NOT NULL UNIQUE,
+  expires_at  TIMESTAMPTZ NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX user_sessions_user_id_idx ON user_sessions (user_id);
+
+-- Dominio de cada par país-capital por jugador, para la repetición inteligente.
+CREATE TABLE country_mastery (
+  user_id           UUID        NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  country_id        SMALLINT    NOT NULL REFERENCES countries (id) ON DELETE CASCADE,
+  level             SMALLINT    NOT NULL CHECK (level BETWEEN 0 AND 5),
+  -- Desde cuándo toca repasarlo.
+  due_at            TIMESTAMPTZ NOT NULL,
+  correct_count     INTEGER     NOT NULL DEFAULT 0 CHECK (correct_count >= 0),
+  wrong_count       INTEGER     NOT NULL DEFAULT 0 CHECK (wrong_count >= 0),
+  last_answered_at  TIMESTAMPTZ NOT NULL,
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, country_id)
+);
+
+-- Historial de respuestas (primer intento de cada país en cada lección).
+CREATE TABLE answers (
+  id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id        UUID        NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  country_id     SMALLINT    NOT NULL REFERENCES countries (id) ON DELETE CASCADE,
+  lesson_id      UUID        NOT NULL,
+  question_type  TEXT        NOT NULL
+                 CHECK (question_type IN ('country-to-capital', 'capital-to-country')),
+  correct        BOOLEAN     NOT NULL,
+  answered_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- Reenviar la misma respuesta no la cuenta dos veces.
+  UNIQUE (user_id, lesson_id, country_id)
+);
+
+CREATE INDEX answers_user_id_answered_at_idx ON answers (user_id, answered_at);
+
 CREATE FUNCTION set_updated_at() RETURNS TRIGGER AS $$
 BEGIN
   NEW.updated_at = now();
@@ -78,6 +144,12 @@ CREATE TRIGGER regions_set_updated_at BEFORE UPDATE ON regions
 CREATE TRIGGER countries_set_updated_at BEFORE UPDATE ON countries
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER capitals_set_updated_at BEFORE UPDATE ON capitals
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER users_set_updated_at BEFORE UPDATE ON users
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER auth_identities_set_updated_at BEFORE UPDATE ON auth_identities
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER country_mastery_set_updated_at BEFORE UPDATE ON country_mastery
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 COMMIT;

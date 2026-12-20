@@ -13,6 +13,14 @@
   margin-top: 8px;
 }
 
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .back {
   font-weight: 800;
   color: var(--turquoise);
@@ -407,4 +415,106 @@
 
 .resultsActions .primaryButton {
   margin-left: 0;
+}
+
+/* Repetición inteligente */
+
+.tag {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.tagReview {
+  background: #fff7e0;
+  color: #a16207;
+}
+
+.tagRetry {
+  background: #feeeee;
+  color: #b42318;
+}
+
+.mastery {
+  width: 100%;
+  margin-top: 24px;
+  padding: 16px 20px;
+  border: 2px solid var(--unseen);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+}
+
+.mastery h2 {
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--ocean);
+  margin-bottom: 8px;
+}
+
+.mastery ul {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.mastery li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.masteryName {
+  flex: 1;
+  min-width: 0;
+}
+
+.levelDots {
+  display: inline-flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.levelDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--unseen);
+}
+
+.levelLow .levelDotOn {
+  background: var(--coral);
+}
+
+.levelMid .levelDotOn {
+  background: var(--amber);
+}
+
+.levelHigh .levelDotOn {
+  background: var(--green);
+}
+
+.saveNotice {
+  width: 100%;
+  margin-top: 24px;
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  background: #e6f7f5;
+  color: var(--ocean);
+  font-weight: 700;
+}
+
+.saveNotice a {
+  color: var(--turquoise);
+  font-weight: 900;
+}
+
+.saveError {
+  color: #b42318;
+  font-weight: 700;
+  margin-top: 12px;
 }

@@ -1,0 +1,51 @@
+.login,
+.user {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+}
+
+.login {
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 2px solid var(--unseen);
+  box-shadow: 0 3px 0 var(--unseen);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.login:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.logout {
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.8;
+}
+
+.light .name {
+  color: var(--ocean);
+}
+
+.light .logout {
+  color: var(--muted);
+}
+
+.user.dark {
+  color: #fff;
+}

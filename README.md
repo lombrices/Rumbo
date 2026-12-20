@@ -24,22 +24,46 @@ npm install
 npm run dev                          # web en http://localhost:3000
 ```
 
-`npm run db:setup -- --reset` borra el esquema y lo vuelve a crear (solo desarrollo).
+`npm run db:setup -- --reset` borra el esquema y lo vuelve a crear (solo desarrollo). Úsalo también cuando cambie `001_create_database_completo.sql` (por ejemplo, al llegar las tablas de usuarios y progreso).
+
+### Login con Google
+
+Sin credenciales de Google la API arranca igual y se puede jugar sin cuenta, pero no se guarda el progreso.
+
+1. En [console.cloud.google.com](https://console.cloud.google.com) crea un proyecto (por ejemplo, "Rumbo").
+2. Abre **Google Auth Platform** y pulsa **Comenzar**: nombre de la app, correo de soporte, audiencia **Externa**.
+3. En **Audiencia**, agrega tu correo como usuario de prueba.
+4. En **Clientes**, crea un cliente de tipo **Aplicación web** con:
+   - Origen autorizado: la URL de la web (`http://localhost:3000`, o `http://localhost:3002` si Next.js abre en ese puerto).
+   - URI de redireccionamiento: `http://localhost:3001/auth/google/callback`.
+5. En `backend/.env`, completa `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`, y deja `FRONTEND_ORIGIN` con la URL de la web (después del login, el backend vuelve ahí).
+
+La sesión es una cookie `httpOnly` (`rumbo_session`) que crea el backend; en la base solo se guarda su hash.
 
 ### Si algo falla
 
 - **El backend no arranca y dice que no puede conectar con PostgreSQL**: la base no está corriendo. Ejecuta `docker compose up -d` en la raíz del repo y revisa que `DATABASE_URL` en `backend/.env` apunte a ella.
 - **`password authentication failed for user "rumbo"`**: el backend está hablando con otro PostgreSQL (por ejemplo, uno instalado en tu computador en el puerto 5432). El de Docker usa el puerto 5433: revisa que `DATABASE_URL` en `backend/.env` diga `localhost:5433`.
 - **El backend dice que falta el esquema de Rumbo**: ejecuta `npm run db:setup` en `backend/`.
-- **La web abre en otro puerto (3002, por ejemplo)**: Next.js usa el siguiente puerto libre si el 3000 está ocupado. Usa la dirección que muestra la terminal del frontend.
+- **La web abre en otro puerto (3002, por ejemplo)**: Next.js usa el siguiente puerto libre si el 3000 está ocupado. Usa la dirección que muestra la terminal del frontend, y pon esa misma URL en `FRONTEND_ORIGIN` (`backend/.env`) y como origen autorizado en Google.
+- **"El login con Google no está configurado"** (HTTP 503 en `/auth/google`): faltan `GOOGLE_CLIENT_ID` o `GOOGLE_CLIENT_SECRET` en `backend/.env`. Reinicia el backend después de agregarlos.
+- **Google dice `redirect_uri_mismatch`**: el URI de redireccionamiento del cliente en Google debe ser exactamente `GOOGLE_CALLBACK_URL` (por defecto `http://localhost:3001/auth/google/callback`).
+- **Vuelves a la web con "No se pudo entrar con Google"**: cancelaste el login, tu correo no está en los usuarios de prueba, o la cookie del login venció (hay 10 minutos). La terminal del backend dice el motivo.
+- **El backend falla con `relation "users" does not exist`**: tu base es de antes de las cuentas. Ejecuta `npm run db:setup -- --reset` en `backend/`.
 - **La página de países o de la lección muestra un error**: el mensaje indica la URL del backend que intentó usar. Comprueba que el backend esté corriendo en esa dirección (por defecto `http://localhost:3001`) o cambia `API_URL` en `frontend/.env.local`.
 
 ## Qué se puede probar
 
-- `/leccion`: elige un continente y juega una lección de 10 preguntas de opción múltiple (país → capital con la bandera, y capital → país con banderas en las opciones). Teclas 1-4 para responder y Enter para continuar.
+- `/leccion`: elige un continente y juega una lección de 10 preguntas de opción múltiple (país → capital con la bandera, y capital → país con banderas en las opciones). Teclas 1-4 para responder y Enter para continuar. Lo que fallas vuelve al final de la misma lección hasta que lo aciertes.
+- **Entrar con Google** (arriba a la derecha): cada respuesta se guarda en PostgreSQL y cada país tiene un dominio de 0 a 5. Acertar a la primera sube un nivel y aleja el próximo repaso (10 minutos, 1, 3, 7 y 21 días); fallar baja dos niveles y deja el país para repasar ya. Las lecciones siguientes traen primero hasta 6 repasos pendientes (marcados "Repaso") y el resto son países nuevos.
 - `/paises`: lista completa de países para revisar los datos.
 
-API del backend: `GET /countries`, `GET /continents` y `GET /lessons/quiz?continent=europa` (una lección nueva con países al azar; las opciones incorrectas salen primero de la misma región).
+API del backend:
+
+- `GET /countries`, `GET /continents`.
+- `GET /lessons/quiz?continent=europa`: una lección nueva. Con sesión, los países salen según tu dominio; sin sesión, al azar. Las opciones incorrectas salen primero de la misma región.
+- `POST /progress/answers` (con sesión): guarda el primer intento de una pregunta y devuelve el nuevo dominio del país. El acierto se decide en el servidor.
+- `GET /auth/google` y `GET /auth/google/callback` (login), `GET /auth/me`, `POST /auth/logout`.
 
 ## Datos de países
 
@@ -51,7 +75,7 @@ API del backend: `GET /countries`, `GET /continents` y `GET /lessons/quiz?contin
 
 En `backend/`:
 
-- `npm test`: valida el dataset (197 países, capitales, variantes, banderas y formas del mapa), el motor de preguntas y la lógica de los servicios.
+- `npm test`: valida el dataset (197 países, capitales, variantes, banderas y formas del mapa), el motor de preguntas, las reglas de dominio y la lógica de los servicios.
 - `npm run test:e2e`: levanta la API contra PostgreSQL real (`TEST_DATABASE_URL`, base desechable; los archivos corren uno a la vez porque cada uno recrea el esquema).
 - `npm run lint` y `npm run typecheck`.
 

@@ -1,9 +1,10 @@
 import type { CountryDto } from '../countries/country.types.js';
+import { shuffle, type Random } from '../common/random.js';
 import {
   buildQuizQuestions,
+  LESSON_SIZE,
   primaryCapital,
-  shuffle,
-  type Random,
+  type QuizOptions,
 } from './question-engine.js';
 
 /** Generador con semilla (mulberry32) para que los tests sean reproducibles. */
@@ -52,9 +53,21 @@ const continent: CountryDto[] = [
   ),
 ];
 
+/** Lección con países al azar del grupo, todos nuevos. */
+function quiz(
+  pool: CountryDto[],
+  { size = LESSON_SIZE, ...options }: QuizOptions & { size?: number } = {},
+) {
+  const random = options.random ?? Math.random;
+  const targets = shuffle(pool, random)
+    .slice(0, size)
+    .map((country) => ({ country, isReview: false }));
+  return buildQuizQuestions(targets, pool, { ...options, random });
+}
+
 describe('buildQuizQuestions', () => {
   it('arma 10 preguntas con países distintos, mitad de cada tipo', () => {
-    const questions = buildQuizQuestions(continent, { random: seeded(1) });
+    const questions = quiz(continent, { random: seeded(1) });
 
     expect(questions).toHaveLength(10);
     expect(new Set(questions.map((q) => q.country.isoAlpha3)).size).toBe(10);
@@ -66,7 +79,7 @@ describe('buildQuizQuestions', () => {
 
   it('cada pregunta tiene 4 opciones distintas y una sola correcta', () => {
     for (let seed = 1; seed <= 20; seed++) {
-      for (const q of buildQuizQuestions(continent, { random: seeded(seed) })) {
+      for (const q of quiz(continent, { random: seeded(seed) })) {
         expect(q.options).toHaveLength(4);
         expect(new Set(q.options.map((o) => o.id)).size).toBe(4);
         expect(new Set(q.options.map((o) => o.label)).size).toBe(4);
@@ -79,7 +92,7 @@ describe('buildQuizQuestions', () => {
   });
 
   it('en "país → capital" las opciones son capitales, sin bandera', () => {
-    const q = buildQuizQuestions(continent, { random: seeded(2) }).find(
+    const q = quiz(continent, { random: seeded(2) }).find(
       (q) => q.type === 'country-to-capital',
     )!;
     const correct = q.options.find((o) => o.id === q.correctOptionId)!;
@@ -90,7 +103,7 @@ describe('buildQuizQuestions', () => {
   });
 
   it('en "capital → país" las opciones son países con su bandera', () => {
-    const q = buildQuizQuestions(continent, { random: seeded(3) }).find(
+    const q = quiz(continent, { random: seeded(3) }).find(
       (q) => q.type === 'capital-to-country',
     )!;
     const correct = q.options.find((o) => o.id === q.correctOptionId)!;
@@ -104,7 +117,7 @@ describe('buildQuizQuestions', () => {
   });
 
   it('las opciones incorrectas salen de la misma región cuando alcanzan', () => {
-    for (const q of buildQuizQuestions(continent, { random: seeded(4) })) {
+    for (const q of quiz(continent, { random: seeded(4) })) {
       const region = q.country.isoAlpha3[0];
       expect(q.options.every((o) => o.id[0] === region)).toBe(true);
     }
@@ -112,7 +125,7 @@ describe('buildQuizQuestions', () => {
 
   it('completa con otras regiones si la del país tiene pocos países', () => {
     const pool = [country('SOL', 'sola'), ...continent.slice(0, 5)];
-    const questions = buildQuizQuestions(pool, { random: seeded(5) });
+    const questions = quiz(pool, { random: seeded(5) });
     const q = questions.find((q) => q.country.isoAlpha3 === 'SOL')!;
 
     expect(q.options).toHaveLength(4);
@@ -120,7 +133,7 @@ describe('buildQuizQuestions', () => {
 
   it('usa la capital principal en países con varias', () => {
     const bolivia = country('BOL', 'a', ['Sucre', 'La Paz']);
-    const questions = buildQuizQuestions([bolivia, ...continent.slice(0, 3)], {
+    const questions = quiz([bolivia, ...continent.slice(0, 3)], {
       size: 4,
       random: seeded(6),
     });
@@ -140,24 +153,31 @@ describe('buildQuizQuestions', () => {
       ...continent.slice(0, 5),
     ];
     for (let seed = 1; seed <= 10; seed++) {
-      for (const q of buildQuizQuestions(pool, { random: seeded(seed) })) {
+      for (const q of quiz(pool, { random: seeded(seed) })) {
         const labels = q.options.map((o) => o.label.toLowerCase());
         expect(new Set(labels).size).toBe(4);
       }
     }
   });
 
-  it('si el grupo tiene menos de 10 países, pregunta por todos', () => {
-    const questions = buildQuizQuestions(continent.slice(0, 6), {
-      random: seeded(7),
-    });
-    expect(questions).toHaveLength(6);
+  it('marca los repasos según el país elegido', () => {
+    const [a, b] = continent;
+    const questions = buildQuizQuestions(
+      [
+        { country: a, isReview: true },
+        { country: b, isReview: false },
+      ],
+      continent,
+      { random: seeded(7) },
+    );
+    expect(questions.map((q) => [q.country.isoAlpha3, q.isReview])).toEqual([
+      [a.isoAlpha3, true],
+      [b.isoAlpha3, false],
+    ]);
   });
 
   it('falla si no hay países suficientes para 4 opciones', () => {
-    expect(() => buildQuizQuestions(continent.slice(0, 3))).toThrow(
-      /al menos 4 países/,
-    );
+    expect(() => quiz(continent.slice(0, 3))).toThrow(/al menos 4 países/);
   });
 });
 

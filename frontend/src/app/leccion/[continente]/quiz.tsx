@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import type { QuizLesson, QuizOption, QuizQuestion } from "@/lib/lessons";
+import { MAX_LEVEL } from "@/lib/mastery";
 import styles from "../leccion.module.css";
+import { recordAnswer } from "./actions";
 
 interface Answer {
   question: QuizQuestion;
@@ -12,49 +14,107 @@ interface Answer {
   correct: boolean;
 }
 
-export function Quiz({ lesson }: { lesson: QuizLesson }) {
-  const [answers, setAnswers] = useState<Answer[]>([]);
+/** Una vuelta de la lección: la pregunta original o un reintento de una fallada. */
+interface Turn {
+  key: string;
+  question: QuizQuestion;
+  retry: boolean;
+}
+
+interface QuizProps {
+  lesson: QuizLesson;
+  /** El jugador tiene sesión: cada primer intento se guarda en su progreso. */
+  saveProgress: boolean;
+  loginUrl: string;
+}
+
+export function Quiz({ lesson, saveProgress, loginUrl }: QuizProps) {
+  const [queue, setQueue] = useState<Turn[]>(() =>
+    lesson.questions.map((question) => ({ key: question.id, question, retry: false })),
+  );
+  const [position, setPosition] = useState(0);
   const [chosenId, setChosenId] = useState<string | null>(null);
+  // Primer intento de cada pregunta: es lo que cuenta para el puntaje y el dominio.
+  const [answers, setAnswers] = useState<Answer[]>([]);
+  // Preguntas ya acertadas (a la primera o en un reintento).
+  const [cleared, setCleared] = useState(0);
+  const [levels, setLevels] = useState<Record<string, number>>({});
+  const [saveFailed, setSaveFailed] = useState(false);
 
   const total = lesson.questions.length;
-  const finished = answers.length === total && chosenId === null;
-  const question = finished ? null : lesson.questions[answers.length];
+  const turn = position < queue.length ? queue[position] : null;
 
   function choose(option: QuizOption) {
-    if (!question || chosenId !== null) return;
+    if (!turn || chosenId !== null) return;
+    const { question } = turn;
     setChosenId(option.id);
+    if (turn.retry) return;
+
+    setAnswers((prev) => [
+      ...prev,
+      { question, chosenId: option.id, correct: option.id === question.correctOptionId },
+    ]);
+    if (saveProgress) {
+      recordAnswer({
+        lessonId: lesson.id,
+        isoAlpha3: question.country.isoAlpha3,
+        questionType: question.type,
+        chosenOptionId: option.id,
+      })
+        .then((result) => setLevels((prev) => ({ ...prev, [result.isoAlpha3]: result.level })))
+        .catch(() => setSaveFailed(true));
+    }
   }
 
   function next() {
-    if (!question || chosenId === null) return;
-    setAnswers((prev) => [
-      ...prev,
-      { question, chosenId, correct: chosenId === question.correctOptionId },
-    ]);
+    if (!turn || chosenId === null) return;
+    if (chosenId === turn.question.correctOptionId) {
+      setCleared((n) => n + 1);
+    } else {
+      // Lo fallado vuelve al final de la lección, con las opciones en otro orden.
+      setQueue((prev) => [
+        ...prev,
+        {
+          key: `${turn.question.id}-${prev.length}`,
+          question: { ...turn.question, options: shuffle(turn.question.options) },
+          retry: true,
+        },
+      ]);
+    }
+    setPosition((p) => p + 1);
     setChosenId(null);
   }
 
   // Atajos de teclado: 1-4 eligen una opción y Enter continúa.
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (!turn || event.metaKey || event.ctrlKey || event.altKey) return;
+    const option = turn.question.options[Number(event.key) - 1];
+    if (option) choose(option);
+  });
   useEffect(() => {
-    if (!question || chosenId !== null) return;
-    const { options } = question;
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const option = options[Number(event.key) - 1];
-      if (option) setChosenId(option.id);
-    }
+    if (!turn || chosenId !== null) return;
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [question, chosenId]);
+  }, [turn, chosenId]);
 
-  if (finished) {
-    return <Results lesson={lesson} answers={answers} />;
+  if (!turn) {
+    return (
+      <Results
+        lesson={lesson}
+        answers={answers}
+        levels={levels}
+        saveProgress={saveProgress}
+        saveFailed={saveFailed}
+        loginUrl={loginUrl}
+      />
+    );
   }
 
-  const current = question as QuizQuestion;
+  const current = turn.question;
   const answered = chosenId !== null;
   const correct = chosenId === current.correctOptionId;
-  const progress = (answers.length + (answered ? 1 : 0)) / total;
+  const done = cleared + (answered && correct ? 1 : 0);
+  const isLast = position === queue.length - 1 && (!answered || correct);
 
   return (
     <div className={styles.quiz}>
@@ -68,20 +128,25 @@ export function Quiz({ lesson }: { lesson: QuizLesson }) {
           aria-label="Avance de la lección"
           aria-valuemin={0}
           aria-valuemax={total}
-          aria-valuenow={answers.length + (answered ? 1 : 0)}
+          aria-valuenow={done}
         >
-          <div className={styles.progressFill} style={{ width: `${progress * 100}%` }} />
+          <div className={styles.progressFill} style={{ width: `${(done / total) * 100}%` }} />
         </div>
         <span className={styles.counter}>
-          {answers.length + 1}/{total}
+          {done}/{total}
         </span>
       </header>
 
       <section className={styles.prompt}>
+        {turn.retry ? (
+          <span className={`${styles.tag} ${styles.tagRetry}`}>Otra vez</span>
+        ) : (
+          current.isReview && <span className={`${styles.tag} ${styles.tagReview}`}>Repaso</span>
+        )}
         <QuestionPrompt question={current} />
       </section>
 
-      <ul className={styles.options}>
+      <ul key={turn.key} className={styles.options}>
         {current.options.map((option, i) => {
           const state = !answered
             ? ""
@@ -137,7 +202,7 @@ export function Quiz({ lesson }: { lesson: QuizLesson }) {
             if (el && answered) el.focus();
           }}
         >
-          {answers.length + 1 === total ? "Ver resultado" : "Continuar"}
+          {isLast ? "Ver resultado" : "Continuar"}
         </button>
       </footer>
     </div>
@@ -166,7 +231,16 @@ function QuestionPrompt({ question }: { question: QuizQuestion }) {
   );
 }
 
-function Results({ lesson, answers }: { lesson: QuizLesson; answers: Answer[] }) {
+interface ResultsProps {
+  lesson: QuizLesson;
+  answers: Answer[];
+  levels: Record<string, number>;
+  saveProgress: boolean;
+  saveFailed: boolean;
+  loginUrl: string;
+}
+
+function Results({ lesson, answers, levels, saveProgress, saveFailed, loginUrl }: ResultsProps) {
   const router = useRouter();
   const [loading, startTransition] = useTransition();
   const score = answers.filter((a) => a.correct).length;
@@ -178,8 +252,16 @@ function Results({ lesson, answers }: { lesson: QuizLesson; answers: Answer[] })
       : ratio >= 0.7
         ? "¡Muy bien! Vas por buen rumbo."
         : ratio >= 0.4
-          ? "Buen comienzo. Repasa las que fallaste."
+          ? saveProgress
+            ? "Buen comienzo. Las que fallaste volverán pronto."
+            : "Buen comienzo. Repasa las que fallaste."
           : "Cada lección suma. ¡Inténtalo otra vez!";
+  // Primero lo fallado, después de menor a mayor dominio.
+  const byMastery = [...answers].sort(
+    (a, b) =>
+      Number(a.correct) - Number(b.correct) ||
+      (levels[a.question.country.isoAlpha3] ?? 0) - (levels[b.question.country.isoAlpha3] ?? 0),
+  );
 
   return (
     <div className={styles.results}>
@@ -190,20 +272,52 @@ function Results({ lesson, answers }: { lesson: QuizLesson; answers: Answer[] })
       </p>
       <p className={styles.resultsMessage}>{message}</p>
 
-      {missed.length > 0 && (
-        <section className={styles.missed}>
-          <h2>Para repasar</h2>
+      {saveProgress ? (
+        <section className={styles.mastery}>
+          <h2>Tu dominio</h2>
           <ul>
-            {missed.map(({ question }) => (
-              <li key={question.id}>
-                <span className={`fi fi-${question.country.flagCode}`} aria-hidden />
-                <span>
-                  <strong>{question.country.name}</strong>: {question.capital}
-                </span>
-              </li>
-            ))}
+            {byMastery.map(({ question, correct }) => {
+              const level = levels[question.country.isoAlpha3];
+              return (
+                <li key={question.id}>
+                  <span className={`fi fi-${question.country.flagCode}`} aria-hidden />
+                  <span className={styles.masteryName}>
+                    <strong>{question.country.name}</strong>
+                    {!correct && <>: {question.capital}</>}
+                  </span>
+                  {level !== undefined && <LevelDots level={level} />}
+                </li>
+              );
+            })}
           </ul>
+          {saveFailed && (
+            <p className={styles.saveError}>
+              Algunas respuestas no se pudieron guardar. Revisa que el backend esté corriendo.
+            </p>
+          )}
         </section>
+      ) : (
+        <>
+          {missed.length > 0 && (
+            <section className={styles.missed}>
+              <h2>Para repasar</h2>
+              <ul>
+                {missed.map(({ question }) => (
+                  <li key={question.id}>
+                    <span className={`fi fi-${question.country.flagCode}`} aria-hidden />
+                    <span>
+                      <strong>{question.country.name}</strong>: {question.capital}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <p className={styles.saveNotice}>
+            <a href={loginUrl}>Entra con Google</a> para guardar tu progreso: lo que falles
+            volverá más seguido y lo que sepas, menos.
+          </p>
+        </>
       )}
 
       <div className={styles.resultsActions}>
@@ -221,4 +335,31 @@ function Results({ lesson, answers }: { lesson: QuizLesson; answers: Answer[] })
       </div>
     </div>
   );
+}
+
+/** Nivel de dominio 0 a 5 como puntos; el color cambia con el nivel y el texto lo dice. */
+function LevelDots({ level }: { level: number }) {
+  const tone = level <= 1 ? styles.levelLow : level <= 3 ? styles.levelMid : styles.levelHigh;
+  return (
+    <span
+      className={`${styles.levelDots} ${tone}`}
+      role="img"
+      aria-label={`Dominio ${level} de ${MAX_LEVEL}`}
+      title={`Dominio ${level} de ${MAX_LEVEL}`}
+    >
+      {Array.from({ length: MAX_LEVEL }, (_, i) => (
+        <span key={i} className={`${styles.levelDot} ${i < level ? styles.levelDotOn : ""}`} />
+      ))}
+    </span>
+  );
+}
+
+/** Fisher-Yates sobre una copia. */
+function shuffle<T>(items: readonly T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
