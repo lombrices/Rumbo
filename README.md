@@ -21,7 +21,7 @@ npm run start:dev                    # API en http://localhost:3001
 cd ../frontend
 cp .env.example .env.local
 npm install
-npm run dev                          # web en http://localhost:3000/paises
+npm run dev                          # web en http://localhost:3000
 ```
 
 `npm run db:setup -- --reset` borra el esquema y lo vuelve a crear (solo desarrollo).
@@ -31,8 +31,15 @@ npm run dev                          # web en http://localhost:3000/paises
 - **El backend no arranca y dice que no puede conectar con PostgreSQL**: la base no está corriendo. Ejecuta `docker compose up -d` en la raíz del repo y revisa que `DATABASE_URL` en `backend/.env` apunte a ella.
 - **`password authentication failed for user "rumbo"`**: el backend está hablando con otro PostgreSQL (por ejemplo, uno instalado en tu computador en el puerto 5432). El de Docker usa el puerto 5433: revisa que `DATABASE_URL` en `backend/.env` diga `localhost:5433`.
 - **El backend dice que falta el esquema de Rumbo**: ejecuta `npm run db:setup` en `backend/`.
-- **La web abre en otro puerto (3002, por ejemplo)**: Next.js usa el siguiente puerto libre si el 3000 está ocupado. Usa la dirección que muestra la terminal del frontend, terminada en `/paises`.
-- **La página de países muestra un error**: el mensaje indica la URL del backend que intentó usar. Comprueba que el backend esté corriendo en esa dirección (por defecto `http://localhost:3001`) o cambia `API_URL` en `frontend/.env.local`.
+- **La web abre en otro puerto (3002, por ejemplo)**: Next.js usa el siguiente puerto libre si el 3000 está ocupado. Usa la dirección que muestra la terminal del frontend.
+- **La página de países o de la lección muestra un error**: el mensaje indica la URL del backend que intentó usar. Comprueba que el backend esté corriendo en esa dirección (por defecto `http://localhost:3001`) o cambia `API_URL` en `frontend/.env.local`.
+
+## Qué se puede probar
+
+- `/leccion`: elige un continente y juega una lección de 10 preguntas de opción múltiple (país → capital con la bandera, y capital → país con banderas en las opciones). Teclas 1-4 para responder y Enter para continuar.
+- `/paises`: lista completa de países para revisar los datos.
+
+API del backend: `GET /countries`, `GET /continents` y `GET /lessons/quiz?continent=europa` (una lección nueva con países al azar; las opciones incorrectas salen primero de la misma región).
 
 ## Datos de países
 
@@ -44,8 +51,8 @@ npm run dev                          # web en http://localhost:3000/paises
 
 En `backend/`:
 
-- `npm test`: valida el dataset (197 países, capitales, variantes, banderas y formas del mapa) y la lógica del servicio.
-- `npm run test:e2e`: levanta la API contra PostgreSQL real (`TEST_DATABASE_URL`, base desechable).
+- `npm test`: valida el dataset (197 países, capitales, variantes, banderas y formas del mapa), el motor de preguntas y la lógica de los servicios.
+- `npm run test:e2e`: levanta la API contra PostgreSQL real (`TEST_DATABASE_URL`, base desechable; los archivos corren uno a la vez porque cada uno recrea el esquema).
 - `npm run lint` y `npm run typecheck`.
 
 En `frontend/`: `npm run lint`, `npm run typecheck` y `npm run build`.

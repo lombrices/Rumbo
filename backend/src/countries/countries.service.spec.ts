@@ -90,4 +90,26 @@ describe('CountriesService', () => {
       'Zambia',
     ]);
   });
+
+  it('filtra por continente y convierte el conteo de países en número', async () => {
+    const repository = {
+      findAll: vi.fn().mockResolvedValue([bolivia]),
+      findContinents: vi
+        .fn()
+        .mockResolvedValue([
+          { code: 'america', name: 'América', country_count: '35' },
+        ]),
+    };
+    const service = new CountriesService(
+      repository as unknown as CountriesRepository,
+    );
+
+    await service.findAll('america');
+    expect(repository.findAll).toHaveBeenCalledWith({
+      continentCode: 'america',
+    });
+    expect(await service.findContinents()).toEqual([
+      { code: 'america', name: 'América', countryCount: 35 },
+    ]);
+  });
 });

@@ -35,3 +35,8 @@
   transform: translateY(4px);
   box-shadow: none;
 }
+
+.link {
+  font-weight: 700;
+  opacity: 0.8;
+}

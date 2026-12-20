@@ -19,3 +19,9 @@ export interface CountryDto {
   areaKm2: number;
   mapShapeId: string | null;
 }
+
+export interface ContinentDto {
+  code: string;
+  name: string;
+  countryCount: number;
+}

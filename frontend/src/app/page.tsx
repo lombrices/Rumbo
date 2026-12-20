@@ -6,7 +6,10 @@ export default function Home() {
     <main className={styles.main}>
       <h1 className={styles.title}>Rumbo</h1>
       <p className={styles.subtitle}>Aprende las capitales del mundo jugando.</p>
-      <Link href="/paises" className={styles.button}>
+      <Link href="/leccion" className={styles.button}>
+        Jugar una lección
+      </Link>
+      <Link href="/paises" className={styles.link}>
         Revisar la lista de países
       </Link>
     </main>
