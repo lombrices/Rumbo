@@ -3,7 +3,7 @@ import {
   CountriesRepository,
   type CountryRow,
 } from './countries.repository.js';
-import type { CountryDto } from './country.types.js';
+import type { ContinentDto, CountryDto } from './country.types.js';
 
 const spanishCollator = new Intl.Collator('es');
 
@@ -11,12 +11,25 @@ const spanishCollator = new Intl.Collator('es');
 export class CountriesService {
   constructor(private readonly repository: CountriesRepository) {}
 
-  /** Países ordenados por continente, región y nombre en español. */
-  async findAll(): Promise<CountryDto[]> {
-    const rows = await this.repository.findAll();
+  /**
+   * Países ordenados por continente, región y nombre en español.
+   * Con `continentCode`, solo los de ese continente.
+   */
+  async findAll(continentCode?: string): Promise<CountryDto[]> {
+    const rows = await this.repository.findAll({ continentCode });
     // El orden alfabético se hace aquí con reglas del español (Á junto a A)
     // para no depender de la colación con que se instaló PostgreSQL.
     return [...rows].sort(compareRows).map(toCountryDto);
+  }
+
+  /** Continentes en su orden de juego. */
+  async findContinents(): Promise<ContinentDto[]> {
+    const rows = await this.repository.findContinents();
+    return rows.map((row) => ({
+      code: row.code,
+      name: row.name,
+      countryCount: Number(row.country_count),
+    }));
   }
 }
 

@@ -25,13 +25,26 @@ export interface CountryRow {
   }[];
 }
 
+export interface ContinentRow {
+  code: string;
+  name: string;
+  /** COUNT llega como string desde pg. */
+  country_count: string;
+}
+
 @Injectable()
 export class CountriesRepository {
   constructor(@Inject(PG_POOL) private readonly pool: Pool) {}
 
-  /** Todos los países con sus capitales y el orden de su continente y región. */
-  async findAll(): Promise<CountryRow[]> {
-    const { rows } = await this.pool.query<CountryRow>(`
+  /**
+   * Países con sus capitales y el orden de su continente y región.
+   * Con `continentCode`, solo los de ese continente.
+   */
+  async findAll(
+    filter: { continentCode?: string } = {},
+  ): Promise<CountryRow[]> {
+    const { rows } = await this.pool.query<CountryRow>(
+      `
       SELECT c.iso_alpha3, c.iso_alpha2, c.name, c.official_name,
              ct.code AS continent_code, ct.name AS continent_name,
              r.code AS region_code, r.name AS region_name,
@@ -50,6 +63,22 @@ export class CountriesRepository {
         FROM capitals k
         WHERE k.country_id = c.id
       ) cap
+      WHERE $1::text IS NULL OR ct.code = $1
+    `,
+      [filter.continentCode ?? null],
+    );
+    return rows;
+  }
+
+  /** Continentes en su orden de juego, con cuántos países tiene cada uno. */
+  async findContinents(): Promise<ContinentRow[]> {
+    const { rows } = await this.pool.query<ContinentRow>(`
+      SELECT ct.code, ct.name, COUNT(c.id) AS country_count
+      FROM continents ct
+      LEFT JOIN regions r ON r.continent_id = ct.id
+      LEFT JOIN countries c ON c.region_id = r.id
+      GROUP BY ct.id
+      ORDER BY ct.sort_order
     `);
     return rows;
   }

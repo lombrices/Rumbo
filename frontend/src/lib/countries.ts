@@ -1,3 +1,5 @@
+import { apiGet } from "./api";
+
 /** Contrato de GET /countries (backend/src/countries/country.types.ts). */
 export interface Capital {
   name: string;
@@ -20,23 +22,17 @@ export interface Country {
   mapShapeId: string | null;
 }
 
-const API_URL = process.env.API_URL ?? "http://localhost:3001";
+/** Contrato de GET /continents. */
+export interface Continent {
+  code: string;
+  name: string;
+  countryCount: number;
+}
 
-export async function getCountries(): Promise<Country[]> {
-  const url = `${API_URL}/countries`;
-  let res: Response;
-  try {
-    res = await fetch(url);
-  } catch (error) {
-    throw new Error(
-      `No se pudo conectar con el backend en ${url}. ¿Está corriendo (npm run start:dev en backend/)?`,
-      { cause: error },
-    );
-  }
-  if (!res.ok) {
-    throw new Error(
-      `El backend respondió HTTP ${res.status} en ${url}. Revisa el error en la terminal del backend.`,
-    );
-  }
-  return res.json();
+export function getCountries(): Promise<Country[]> {
+  return apiGet<Country[]>("/countries");
+}
+
+export function getContinents(): Promise<Continent[]> {
+  return apiGet<Continent[]>("/continents");
 }

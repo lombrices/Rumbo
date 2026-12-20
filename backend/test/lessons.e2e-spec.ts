@@ -1,0 +1,91 @@
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { Client } from 'pg';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { AppModule } from '../src/app.module.js';
+import type { ContinentDto } from '../src/countries/country.types.js';
+import { migrate } from '../src/database/migrate.js';
+import { seedCountries } from '../src/database/seeds/seed-countries.js';
+import type { QuizLessonDto } from '../src/lessons/quiz.types.js';
+
+// Usa una base desechable: el test borra y recrea su esquema.
+const databaseUrl = process.env.TEST_DATABASE_URL;
+
+describe.skipIf(!databaseUrl)('Lecciones (e2e, PostgreSQL)', () => {
+  let app: INestApplication<App>;
+
+  beforeAll(async () => {
+    const client = new Client({ connectionString: databaseUrl });
+    await client.connect();
+    try {
+      await migrate(client, { reset: true });
+      await seedCountries(client);
+    } finally {
+      await client.end();
+    }
+
+    process.env.DATABASE_URL = databaseUrl;
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    app = moduleRef.createNestApplication();
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app?.close();
+  });
+
+  it('GET /continents devuelve los 5 continentes con sus países', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/continents')
+      .expect(200);
+    const continents = res.body as ContinentDto[];
+
+    expect(continents.map((c) => c.code)).toEqual([
+      'europa',
+      'america',
+      'asia',
+      'africa',
+      'oceania',
+    ]);
+    expect(continents.reduce((sum, c) => sum + c.countryCount, 0)).toBe(197);
+  });
+
+  it('GET /lessons/quiz arma 10 preguntas del continente pedido', async () => {
+    const [countriesRes, quizRes] = await Promise.all([
+      request(app.getHttpServer()).get('/countries').expect(200),
+      request(app.getHttpServer())
+        .get('/lessons/quiz?continent=oceania')
+        .expect(200),
+    ]);
+    const oceania = new Set(
+      (
+        countriesRes.body as {
+          isoAlpha3: string;
+          continent: { code: string };
+        }[]
+      )
+        .filter((c) => c.continent.code === 'oceania')
+        .map((c) => c.isoAlpha3),
+    );
+    const lesson = quizRes.body as QuizLessonDto;
+
+    expect(lesson.continent).toEqual({ code: 'oceania', name: 'Oceanía' });
+    expect(lesson.questions).toHaveLength(10);
+    for (const q of lesson.questions) {
+      expect(oceania.has(q.country.isoAlpha3)).toBe(true);
+      expect(q.options).toHaveLength(4);
+      expect(q.options.every((o) => oceania.has(o.id))).toBe(true);
+      expect(q.options.map((o) => o.id)).toContain(q.correctOptionId);
+    }
+  });
+
+  it('responde 404 con un continente que no existe y 400 sin continente', async () => {
+    await request(app.getHttpServer())
+      .get('/lessons/quiz?continent=atlantida')
+      .expect(404);
+    await request(app.getHttpServer()).get('/lessons/quiz').expect(400);
+  });
+});
