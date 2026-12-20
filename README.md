@@ -26,6 +26,13 @@ npm run dev                          # web en http://localhost:3000/paises
 
 `npm run db:setup -- --reset` borra el esquema y lo vuelve a crear (solo desarrollo).
 
+### Si algo falla
+
+- **El backend no arranca y dice que no puede conectar con PostgreSQL**: la base no está corriendo. Ejecuta `docker compose up -d` en la raíz del repo y revisa que `DATABASE_URL` en `backend/.env` apunte a ella.
+- **El backend dice que falta el esquema de Rumbo**: ejecuta `npm run db:setup` en `backend/`.
+- **La web abre en otro puerto (3002, por ejemplo)**: Next.js usa el siguiente puerto libre si el 3000 está ocupado. Usa la dirección que muestra la terminal del frontend, terminada en `/paises`.
+- **La página de países muestra un error**: el mensaje indica la URL del backend que intentó usar. Comprueba que el backend esté corriendo en esa dirección (por defecto `http://localhost:3001`) o cambia `API_URL` en `frontend/.env.local`.
+
 ## Datos de países
 
 - Esquema: `backend/src/database/migrations/001_create_database_completo.sql` es la fuente de verdad de la base de datos.

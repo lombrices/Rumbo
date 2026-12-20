@@ -11,6 +11,8 @@ export interface CountryRow {
   continent_name: string;
   region_code: string;
   region_name: string;
+  continent_sort_order: number;
+  region_sort_order: number;
   /** NUMERIC llega como string desde pg. */
   latitude: string;
   longitude: string;
@@ -27,12 +29,13 @@ export interface CountryRow {
 export class CountriesRepository {
   constructor(@Inject(PG_POOL) private readonly pool: Pool) {}
 
-  /** Todos los países con sus capitales, ordenados por continente, región y nombre. */
+  /** Todos los países con sus capitales y el orden de su continente y región. */
   async findAll(): Promise<CountryRow[]> {
     const { rows } = await this.pool.query<CountryRow>(`
       SELECT c.iso_alpha3, c.iso_alpha2, c.name, c.official_name,
              ct.code AS continent_code, ct.name AS continent_name,
              r.code AS region_code, r.name AS region_name,
+             ct.sort_order AS continent_sort_order, r.sort_order AS region_sort_order,
              c.latitude, c.longitude, c.area_km2, c.map_shape_id,
              cap.capitals
       FROM countries c
@@ -47,7 +50,6 @@ export class CountriesRepository {
         FROM capitals k
         WHERE k.country_id = c.id
       ) cap
-      ORDER BY ct.sort_order, r.sort_order, c.name COLLATE "es-x-icu"
     `);
     return rows;
   }

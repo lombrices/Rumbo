@@ -23,9 +23,20 @@ export interface Country {
 const API_URL = process.env.API_URL ?? "http://localhost:3001";
 
 export async function getCountries(): Promise<Country[]> {
-  const res = await fetch(`${API_URL}/countries`);
+  const url = `${API_URL}/countries`;
+  let res: Response;
+  try {
+    res = await fetch(url);
+  } catch (error) {
+    throw new Error(
+      `No se pudo conectar con el backend en ${url}. ¿Está corriendo (npm run start:dev en backend/)?`,
+      { cause: error },
+    );
+  }
   if (!res.ok) {
-    throw new Error(`No se pudo cargar la lista de países (HTTP ${res.status})`);
+    throw new Error(
+      `El backend respondió HTTP ${res.status} en ${url}. Revisa el error en la terminal del backend.`,
+    );
   }
   return res.json();
 }

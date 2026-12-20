@@ -13,6 +13,8 @@ const bolivia: CountryRow = {
   continent_name: 'América',
   region_code: 'sudamerica',
   region_name: 'Sudamérica',
+  continent_sort_order: 2,
+  region_sort_order: 8,
   latitude: '-17.00000',
   longitude: '-65.00000',
   area_km2: '1098581.00',
@@ -49,5 +51,43 @@ describe('CountriesService', () => {
       areaKm2: 1098581,
       mapShapeId: '068',
     });
+  });
+
+  it('ordena por continente, región y nombre en español', async () => {
+    const row = (
+      name: string,
+      continent: number,
+      region: number,
+    ): CountryRow => ({
+      ...bolivia,
+      iso_alpha3: name.slice(0, 3).toUpperCase(),
+      name,
+      continent_sort_order: continent,
+      region_sort_order: region,
+    });
+    const repository = {
+      findAll: vi
+        .fn()
+        .mockResolvedValue([
+          row('Zambia', 4, 18),
+          row('Österreich', 1, 4),
+          row('Brasil', 2, 8),
+          row('Argentina', 2, 8),
+          row('Ávila', 2, 8),
+        ]),
+    };
+    const service = new CountriesService(
+      repository as unknown as CountriesRepository,
+    );
+
+    const names = (await service.findAll()).map((c) => c.name);
+
+    expect(names).toEqual([
+      'Österreich',
+      'Argentina',
+      'Ávila',
+      'Brasil',
+      'Zambia',
+    ]);
   });
 });
