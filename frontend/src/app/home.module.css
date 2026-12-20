@@ -1,137 +1,119 @@
-.main {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 32px 16px;
+/* Inicio: el juego primero (elegir continente), con el acceso a la cuenta arriba. */
+
+.hero {
   background: var(--ocean);
   color: #fff;
-  text-align: center;
+  padding: 16px 16px 72px;
 }
 
-.title {
-  font-size: 3.5rem;
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.brand {
+  font-size: 1.4rem;
   font-weight: 900;
 }
 
-.subtitle {
-  font-size: 1.15rem;
+.heroText {
+  max-width: 640px;
+  margin: 40px auto 0;
+  text-align: center;
+}
+
+.heroText h1 {
+  font-size: 2.6rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.heroText p {
+  margin-top: 12px;
+  font-size: 1.1rem;
   opacity: 0.85;
 }
 
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  max-width: 400px;
-  min-height: 120px;
-  margin-top: 16px;
-  padding: 24px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 6px 0 rgb(0 0 0 / 0.2);
+.content {
+  max-width: 640px;
+  margin: -48px auto 0;
+  padding: 0 16px 48px;
 }
 
-.greeting {
+.panel {
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 6px 0 rgb(0 0 0 / 0.08);
+}
+
+.panel h2 {
   font-size: 1.4rem;
   font-weight: 900;
   color: var(--ocean);
 }
 
-.cardText {
+.lead {
   color: var(--muted);
-  font-size: 0.95rem;
+  margin-top: 4px;
 }
 
-.primary,
-.secondary,
-.google {
+.status {
+  color: var(--muted);
+  padding: 32px 0;
+  text-align: center;
+}
+
+.continents {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.continent {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 14px 24px;
+  padding: 18px 20px;
+  border: 2px solid var(--unseen);
   border-radius: var(--radius);
-  font-weight: 900;
-  font-size: 1.05rem;
-  text-decoration: none;
-}
-
-.primary {
-  background: var(--turquoise);
-  box-shadow: 0 4px 0 #0f8f81;
-  color: #fff;
-}
-
-.google {
   background: var(--surface);
-  border: 2px solid var(--unseen);
   box-shadow: 0 4px 0 var(--unseen);
-  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s;
 }
 
-.secondary {
-  background: var(--background);
-  border: 2px solid var(--unseen);
-  box-shadow: 0 4px 0 var(--unseen);
-  color: var(--ocean);
+.continent:hover,
+.continent:focus-visible {
+  border-color: var(--turquoise);
+  outline: none;
 }
 
-.primary:active,
-.secondary:active,
-.google:active {
+.continent:active {
   transform: translateY(4px);
   box-shadow: none;
 }
 
-.divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.continentName {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--ocean);
+}
+
+.continentCount {
   color: var(--muted);
-  font-weight: 800;
-}
-
-.divider::before,
-.divider::after {
-  content: "";
-  flex: 1;
-  height: 2px;
-  background: var(--unseen);
-}
-
-.warning {
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: #fff7e0;
-  color: #854d0e;
-  font-size: 0.9rem;
-  text-align: left;
-}
-
-.error {
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: #feeeee;
-  color: #b42318;
   font-weight: 700;
 }
 
-.textButton {
-  border: none;
-  background: none;
-  font: inherit;
-  color: var(--muted);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.link {
+.footerLink {
+  display: block;
+  margin-top: 24px;
+  text-align: center;
   font-weight: 700;
-  opacity: 0.8;
+  color: var(--muted);
 }

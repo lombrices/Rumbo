@@ -1,15 +1,9 @@
-.guest,
 .user {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
   font-weight: 800;
-}
-
-.guestNote {
-  color: #a16207;
-  font-size: 0.85rem;
 }
 
 .login {
@@ -37,7 +31,7 @@
 }
 
 .name {
-  color: var(--ocean);
+  color: #fff;
 }
 
 .logout {
@@ -47,5 +41,6 @@
   font-weight: 800;
   text-decoration: underline;
   cursor: pointer;
-  color: var(--muted);
+  color: #fff;
+  opacity: 0.8;
 }

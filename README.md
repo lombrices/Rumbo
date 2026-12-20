@@ -48,14 +48,15 @@ La sesión es una cookie `httpOnly` (`rumbo_session`) que crea el backend; en la
 - **La web abre en otro puerto (3002, por ejemplo)**: Next.js usa el siguiente puerto libre si el 3000 está ocupado. Usa la dirección que muestra la terminal del frontend, y pon esa misma URL en `FRONTEND_ORIGIN` (`backend/.env`) y como origen autorizado en Google.
 - **"El login con Google no está configurado"** (HTTP 503 en `/auth/google`): faltan `GOOGLE_CLIENT_ID` o `GOOGLE_CLIENT_SECRET` en `backend/.env`. Reinicia el backend después de agregarlos.
 - **Google dice `redirect_uri_mismatch`**: el URI de redireccionamiento del cliente en Google debe ser exactamente `GOOGLE_CALLBACK_URL` (por defecto `http://localhost:3001/auth/google/callback`).
-- **Vuelves a la web con "No se pudo entrar con Google"**: cancelaste el login, tu correo no está en los usuarios de prueba, o la cookie del login venció (hay 10 minutos). La terminal del backend dice el motivo.
+- **Vuelves a `/entrar` con "No se pudo entrar con Google"**: cancelaste el login, tu correo no está en los usuarios de prueba, o la cookie del login venció (hay 10 minutos). La terminal del backend dice el motivo.
 - **El backend falla con `relation "users" does not exist`**: tu base es de antes de las cuentas. Ejecuta `npm run db:setup -- --reset` en `backend/`.
 - **La página de países o de la lección muestra un error**: el mensaje indica la URL del backend que intentó usar. Comprueba que el backend esté corriendo en esa dirección (por defecto `http://localhost:3001`) o cambia `API_URL` en `frontend/.env.local`.
 
 ## Qué se puede probar
 
-- `/leccion`: elige un continente y juega una lección de 10 preguntas de opción múltiple (país → capital con la bandera, y capital → país con banderas en las opciones). Teclas 1-4 para responder y Enter para continuar. Lo que fallas vuelve al final de la misma lección hasta que lo aciertes.
-- `/`: inicio para **entrar con Google** o **jugar como invitado** (sin guardar el progreso; la página lo advierte).
+- `/leccion/<continente>`: una lección de 10 preguntas de opción múltiple (país → capital con la bandera, y capital → país con banderas en las opciones). Teclas 1-4 para responder y Enter para continuar. Lo que fallas vuelve al final de la misma lección hasta que lo aciertes.
+- `/`: inicio con el juego: eliges un continente y empiezas. Arriba a la derecha, **Iniciar sesión** lleva a `/entrar`.
+- `/entrar`: entrar con Google o jugar como invitado (sin guardar el progreso; la página lo advierte).
 - **Con cuenta de Google**: cada respuesta se guarda en PostgreSQL y cada país tiene un dominio de 0 a 5. Acertar a la primera sube un nivel y aleja el próximo repaso (10 minutos, 1, 3, 7 y 21 días); fallar baja dos niveles y deja el país para repasar ya. Las lecciones siguientes traen primero hasta 6 repasos pendientes (marcados "Repaso") y el resto son países nuevos.
 - `/paises`: lista completa de países para revisar los datos.
 

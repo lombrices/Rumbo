@@ -25,10 +25,9 @@ interface QuizProps {
   lesson: QuizLesson;
   /** El jugador tiene sesión: cada primer intento se guarda en su progreso. */
   saveProgress: boolean;
-  loginUrl: string;
 }
 
-export function Quiz({ lesson, saveProgress, loginUrl }: QuizProps) {
+export function Quiz({ lesson, saveProgress }: QuizProps) {
   const [queue, setQueue] = useState<Turn[]>(() =>
     lesson.questions.map((question) => ({ key: question.id, question, retry: false })),
   );
@@ -105,7 +104,6 @@ export function Quiz({ lesson, saveProgress, loginUrl }: QuizProps) {
         levels={levels}
         saveProgress={saveProgress}
         saveFailed={saveFailed}
-        loginUrl={loginUrl}
       />
     );
   }
@@ -119,7 +117,7 @@ export function Quiz({ lesson, saveProgress, loginUrl }: QuizProps) {
   return (
     <div className={styles.quiz}>
       <header className={styles.quizHeader}>
-        <Link href="/leccion" className={styles.close} aria-label="Salir de la lección">
+        <Link href="/" className={styles.close} aria-label="Salir de la lección">
           ✕
         </Link>
         <div
@@ -237,10 +235,9 @@ interface ResultsProps {
   levels: Record<string, number>;
   saveProgress: boolean;
   saveFailed: boolean;
-  loginUrl: string;
 }
 
-function Results({ lesson, answers, levels, saveProgress, saveFailed, loginUrl }: ResultsProps) {
+function Results({ lesson, answers, levels, saveProgress, saveFailed }: ResultsProps) {
   const router = useRouter();
   const [loading, startTransition] = useTransition();
   const score = answers.filter((a) => a.correct).length;
@@ -309,7 +306,7 @@ function Results({ lesson, answers, levels, saveProgress, saveFailed, loginUrl }
             </section>
           )}
           <p className={styles.saveNotice}>
-            <a href={loginUrl}>Entra con Google</a> para guardar tu avance: así las capitales que
+            <Link href="/entrar">Inicia sesión</Link> para guardar tu avance: así las capitales que
             fallas vuelven más seguido y las que ya sabes, menos.
           </p>
         </>
@@ -324,7 +321,7 @@ function Results({ lesson, answers, levels, saveProgress, saveFailed, loginUrl }
         >
           {loading ? "Preparando…" : "Jugar otra vez"}
         </button>
-        <Link href="/leccion" className={styles.secondaryButton}>
+        <Link href="/" className={styles.secondaryButton}>
           Elegir otro continente
         </Link>
       </div>

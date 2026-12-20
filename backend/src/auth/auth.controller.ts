@@ -42,7 +42,7 @@ export class AuthController {
   ): Promise<void> {
     const origin = frontendOrigin(this.config);
     if (!req.user) {
-      res.redirect(`${origin}/?login=error`);
+      res.redirect(`${origin}/entrar?login=error`);
       return;
     }
     const { token, expiresAt } = await this.auth.startSession(req.user.id);

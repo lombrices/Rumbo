@@ -1,21 +1,19 @@
+import Link from "next/link";
 import { logout } from "@/app/actions/auth";
-import { getCurrentUser, googleLoginUrl } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { GoogleIcon } from "./google-icon";
 import styles from "./user-menu.module.css";
 
-/** El jugador con sesión y el botón para salir, o el aviso de invitado con "Entrar con Google". */
+/** "Iniciar sesión" (lleva a /entrar) o el jugador con sesión y el botón para salir. */
 export async function UserMenu() {
   const user = await getCurrentUser();
 
   if (!user) {
     return (
-      <div className={styles.guest}>
-        <span className={styles.guestNote}>Juegas como invitado</span>
-        <a href={googleLoginUrl()} className={styles.login}>
-          <GoogleIcon />
-          Entrar con Google
-        </a>
-      </div>
+      <Link href="/entrar" className={styles.login}>
+        <GoogleIcon />
+        Iniciar sesión
+      </Link>
     );
   }
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getCurrentUser, googleLoginUrl } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { getQuizLesson } from "@/lib/lessons";
 import styles from "../leccion.module.css";
 import { Quiz } from "./quiz";
@@ -20,7 +20,6 @@ async function Lesson({ params }: { params: PageProps<"/leccion/[continente]">["
       key={lesson.id}
       lesson={lesson}
       saveProgress={user !== null}
-      loginUrl={googleLoginUrl()}
     />
   );
 }
