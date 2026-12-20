@@ -263,7 +263,7 @@ export const COUNTRIES: Record<string, CountryCuration> = {
   IRN: { region: 'asia-sur', name: 'Irán', capitals: 'Teherán|Tehran' },
   LKA: {
     region: 'asia-sur',
-    capitals: 'Colombo;Sri Jayawardenepura Kotte|Kotte',
+    capitals: 'Sri Jayawardenepura Kotte|Kotte;Colombo',
   },
   MDV: { region: 'asia-sur', capitals: 'Malé' },
   NPL: { region: 'asia-sur', capitals: 'Katmandú|Kathmandu' },

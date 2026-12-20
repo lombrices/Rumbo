@@ -2106,14 +2106,14 @@
       "regionCode": "asia-sur",
       "capitals": [
         {
-          "name": "Colombo",
-          "variants": []
-        },
-        {
           "name": "Sri Jayawardenepura Kotte",
           "variants": [
             "Kotte"
           ]
+        },
+        {
+          "name": "Colombo",
+          "variants": []
         }
       ],
       "latitude": 7,
