@@ -1,0 +1,3963 @@
+{
+  "attribution": [
+    "Países, códigos, nombres en español, coordenadas y área: mledoze/countries (https://github.com/mledoze/countries), ODbL 1.0.",
+    "Formas del mapa: world-atlas (https://github.com/topojson/world-atlas), ISC, con datos de Natural Earth (dominio público).",
+    "Banderas: flag-icons (https://github.com/lipis/flag-icons), MIT.",
+    "Capitales en español, variantes y regiones: curación propia de Rumbo, publicada bajo ODbL 1.0 como base derivada."
+  ],
+  "continents": [
+    {
+      "code": "europa",
+      "name": "Europa",
+      "sortOrder": 1
+    },
+    {
+      "code": "america",
+      "name": "América",
+      "sortOrder": 2
+    },
+    {
+      "code": "asia",
+      "name": "Asia",
+      "sortOrder": 3
+    },
+    {
+      "code": "africa",
+      "name": "África",
+      "sortOrder": 4
+    },
+    {
+      "code": "oceania",
+      "name": "Oceanía",
+      "sortOrder": 5
+    }
+  ],
+  "regions": [
+    {
+      "code": "europa-norte",
+      "continentCode": "europa",
+      "name": "Norte de Europa",
+      "sortOrder": 1
+    },
+    {
+      "code": "europa-occidental",
+      "continentCode": "europa",
+      "name": "Europa Occidental",
+      "sortOrder": 2
+    },
+    {
+      "code": "europa-sur",
+      "continentCode": "europa",
+      "name": "Europa del Sur",
+      "sortOrder": 3
+    },
+    {
+      "code": "europa-central-este",
+      "continentCode": "europa",
+      "name": "Europa Central y del Este",
+      "sortOrder": 4
+    },
+    {
+      "code": "balcanes",
+      "continentCode": "europa",
+      "name": "Balcanes",
+      "sortOrder": 5
+    },
+    {
+      "code": "norteamerica-centroamerica",
+      "continentCode": "america",
+      "name": "Norteamérica y Centroamérica",
+      "sortOrder": 6
+    },
+    {
+      "code": "caribe",
+      "continentCode": "america",
+      "name": "Caribe",
+      "sortOrder": 7
+    },
+    {
+      "code": "sudamerica",
+      "continentCode": "america",
+      "name": "Sudamérica",
+      "sortOrder": 8
+    },
+    {
+      "code": "oriente-medio",
+      "continentCode": "asia",
+      "name": "Oriente Medio",
+      "sortOrder": 9
+    },
+    {
+      "code": "caucaso-asia-central",
+      "continentCode": "asia",
+      "name": "Cáucaso y Asia Central",
+      "sortOrder": 10
+    },
+    {
+      "code": "asia-sur",
+      "continentCode": "asia",
+      "name": "Asia del Sur",
+      "sortOrder": 11
+    },
+    {
+      "code": "asia-oriental",
+      "continentCode": "asia",
+      "name": "Asia Oriental",
+      "sortOrder": 12
+    },
+    {
+      "code": "sudeste-asiatico",
+      "continentCode": "asia",
+      "name": "Sudeste Asiático",
+      "sortOrder": 13
+    },
+    {
+      "code": "africa-norte",
+      "continentCode": "africa",
+      "name": "Norte de África",
+      "sortOrder": 14
+    },
+    {
+      "code": "africa-occidental",
+      "continentCode": "africa",
+      "name": "África Occidental",
+      "sortOrder": 15
+    },
+    {
+      "code": "africa-central",
+      "continentCode": "africa",
+      "name": "África Central",
+      "sortOrder": 16
+    },
+    {
+      "code": "africa-oriental",
+      "continentCode": "africa",
+      "name": "África Oriental",
+      "sortOrder": 17
+    },
+    {
+      "code": "africa-austral",
+      "continentCode": "africa",
+      "name": "África Austral",
+      "sortOrder": 18
+    },
+    {
+      "code": "australia-melanesia",
+      "continentCode": "oceania",
+      "name": "Australia y Melanesia",
+      "sortOrder": 19
+    },
+    {
+      "code": "micronesia-polinesia",
+      "continentCode": "oceania",
+      "name": "Micronesia y Polinesia",
+      "sortOrder": 20
+    }
+  ],
+  "countries": [
+    {
+      "isoAlpha3": "AFG",
+      "isoAlpha2": "AF",
+      "isoNumeric": "004",
+      "name": "Afganistán",
+      "officialName": "República Islámica de Afganistán",
+      "regionCode": "asia-sur",
+      "capitals": [
+        {
+          "name": "Kabul",
+          "variants": []
+        }
+      ],
+      "latitude": 33,
+      "longitude": 65,
+      "areaKm2": 652230,
+      "mapShapeId": "004"
+    },
+    {
+      "isoAlpha3": "AGO",
+      "isoAlpha2": "AO",
+      "isoNumeric": "024",
+      "name": "Angola",
+      "officialName": "República de Angola",
+      "regionCode": "africa-central",
+      "capitals": [
+        {
+          "name": "Luanda",
+          "variants": []
+        }
+      ],
+      "latitude": -12.5,
+      "longitude": 18.5,
+      "areaKm2": 1246700,
+      "mapShapeId": "024"
+    },
+    {
+      "isoAlpha3": "ALB",
+      "isoAlpha2": "AL",
+      "isoNumeric": "008",
+      "name": "Albania",
+      "officialName": "República de Albania",
+      "regionCode": "balcanes",
+      "capitals": [
+        {
+          "name": "Tirana",
+          "variants": []
+        }
+      ],
+      "latitude": 41,
+      "longitude": 20,
+      "areaKm2": 28748,
+      "mapShapeId": "008"
+    },
+    {
+      "isoAlpha3": "AND",
+      "isoAlpha2": "AD",
+      "isoNumeric": "020",
+      "name": "Andorra",
+      "officialName": "Principado de Andorra",
+      "regionCode": "europa-sur",
+      "capitals": [
+        {
+          "name": "Andorra la Vieja",
+          "variants": [
+            "Andorra la Vella"
+          ]
+        }
+      ],
+      "latitude": 42.5,
+      "longitude": 1.5,
+      "areaKm2": 468,
+      "mapShapeId": "020"
+    },
+    {
+      "isoAlpha3": "ARE",
+      "isoAlpha2": "AE",
+      "isoNumeric": "784",
+      "name": "Emiratos Árabes Unidos",
+      "officialName": "Emiratos Árabes Unidos",
+      "regionCode": "oriente-medio",
+      "capitals": [
+        {
+          "name": "Abu Dabi",
+          "variants": [
+            "Abu Dhabi"
+          ]
+        }
+      ],
+      "latitude": 24,
+      "longitude": 54,
+      "areaKm2": 83600,
+      "mapShapeId": "784"
+    },
+    {
+      "isoAlpha3": "ARG",
+      "isoAlpha2": "AR",
+      "isoNumeric": "032",
+      "name": "Argentina",
+      "officialName": "República Argentina",
+      "regionCode": "sudamerica",
+      "capitals": [
+        {
+          "name": "Buenos Aires",
+          "variants": []
+        }
+      ],
+      "latitude": -34,
+      "longitude": -64,
+      "areaKm2": 2780400,
+      "mapShapeId": "032"
+    },
+    {
+      "isoAlpha3": "ARM",
+      "isoAlpha2": "AM",
+      "isoNumeric": "051",
+      "name": "Armenia",
+      "officialName": "República de Armenia",
+      "regionCode": "caucaso-asia-central",
+      "capitals": [
+        {
+          "name": "Ereván",
+          "variants": [
+            "Yerevan"
+          ]
+        }
+      ],
+      "latitude": 40,
+      "longitude": 45,
+      "areaKm2": 29743,
+      "mapShapeId": "051"
+    },
+    {
+      "isoAlpha3": "ATG",
+      "isoAlpha2": "AG",
+      "isoNumeric": "028",
+      "name": "Antigua y Barbuda",
+      "officialName": "Antigua y Barbuda",
+      "regionCode": "caribe",
+      "capitals": [
+        {
+          "name": "Saint John's",
+          "variants": [
+            "St. John's"
+          ]
+        }
+      ],
+      "latitude": 17.05,
+      "longitude": -61.8,
+      "areaKm2": 442,
+      "mapShapeId": "028"
+    },
+    {
+      "isoAlpha3": "AUS",
+      "isoAlpha2": "AU",
+      "isoNumeric": "036",
+      "name": "Australia",
+      "officialName": "Mancomunidad de Australia",
+      "regionCode": "australia-melanesia",
+      "capitals": [
+        {
+          "name": "Canberra",
+          "variants": []
+        }
+      ],
+      "latitude": -27,
+      "longitude": 133,
+      "areaKm2": 7692024,
+      "mapShapeId": "036"
+    },
+    {
+      "isoAlpha3": "AUT",
+      "isoAlpha2": "AT",
+      "isoNumeric": "040",
+      "name": "Austria",
+      "officialName": "República de Austria",
+      "regionCode": "europa-central-este",
+      "capitals": [
+        {
+          "name": "Viena",
+          "variants": [
+            "Vienna",
+            "Wien"
+          ]
+        }
+      ],
+      "latitude": 47.33333333,
+      "longitude": 13.33333333,
+      "areaKm2": 83871,
+      "mapShapeId": "040"
+    },
+    {
+      "isoAlpha3": "AZE",
+      "isoAlpha2": "AZ",
+      "isoNumeric": "031",
+      "name": "Azerbaiyán",
+      "officialName": "República de Azerbaiyán",
+      "regionCode": "caucaso-asia-central",
+      "capitals": [
+        {
+          "name": "Bakú",
+          "variants": []
+        }
+      ],
+      "latitude": 40.5,
+      "longitude": 47.5,
+      "areaKm2": 86600,
+      "mapShapeId": "031"
+    },
+    {
+      "isoAlpha3": "BDI",
+      "isoAlpha2": "BI",
+      "isoNumeric": "108",
+      "name": "Burundi",
+      "officialName": "República de Burundi",
+      "regionCode": "africa-oriental",
+      "capitals": [
+        {
+          "name": "Gitega",
+          "variants": []
+        }
+      ],
+      "latitude": -3.5,
+      "longitude": 30,
+      "areaKm2": 27834,
+      "mapShapeId": "108"
+    },
+    {
+      "isoAlpha3": "BEL",
+      "isoAlpha2": "BE",
+      "isoNumeric": "056",
+      "name": "Bélgica",
+      "officialName": "Reino de Bélgica",
+      "regionCode": "europa-occidental",
+      "capitals": [
+        {
+          "name": "Bruselas",
+          "variants": [
+            "Brussels",
+            "Bruxelles"
+          ]
+        }
+      ],
+      "latitude": 50.83333333,
+      "longitude": 4,
+      "areaKm2": 30528,
+      "mapShapeId": "056"
+    },
+    {
+      "isoAlpha3": "BEN",
+      "isoAlpha2": "BJ",
+      "isoNumeric": "204",
+      "name": "Benín",
+      "officialName": "República de Benin",
+      "regionCode": "africa-occidental",
+      "capitals": [
+        {
+          "name": "Porto Novo",
+          "variants": []
+        }
+      ],
+      "latitude": 9.5,
+      "longitude": 2.25,
+      "areaKm2": 112622,
+      "mapShapeId": "204"
+    },
+    {
+      "isoAlpha3": "BFA",
+      "isoAlpha2": "BF",
+      "isoNumeric": "854",
+      "name": "Burkina Faso",
+      "officialName": "Burkina Faso",
+      "regionCode": "africa-occidental",
+      "capitals": [
+        {
+          "name": "Uagadugú",
+          "variants": [
+            "Ouagadougou"
+          ]
+        }
+      ],
+      "latitude": 13,
+      "longitude": -2,
+      "areaKm2": 272967,
+      "mapShapeId": "854"
+    },
+    {
+      "isoAlpha3": "BGD",
+      "isoAlpha2": "BD",
+      "isoNumeric": "050",
+      "name": "Bangladés",
+      "officialName": "República Popular de Bangladesh",
+      "regionCode": "asia-sur",
+      "capitals": [
+        {
+          "name": "Daca",
+          "variants": [
+            "Dhaka",
+            "Dacca"
+          ]
+        }
+      ],
+      "latitude": 24,
+      "longitude": 90,
+      "areaKm2": 147570,
+      "mapShapeId": "050"
+    },
+    {
+      "isoAlpha3": "BGR",
+      "isoAlpha2": "BG",
+      "isoNumeric": "100",
+      "name": "Bulgaria",
+      "officialName": "República de Bulgaria",
+      "regionCode": "balcanes",
+      "capitals": [
+        {
+          "name": "Sofía",
+          "variants": []
+        }
+      ],
+      "latitude": 43,
+      "longitude": 25,
+      "areaKm2": 110879,
+      "mapShapeId": "100"
+    },
+    {
+      "isoAlpha3": "BHR",
+      "isoAlpha2": "BH",
+      "isoNumeric": "048",
+      "name": "Baréin",
+      "officialName": "Reino de Bahrein",
+      "regionCode": "oriente-medio",
+      "capitals": [
+        {
+          "name": "Manama",
+          "variants": []
+        }
+      ],
+      "latitude": 26,
+      "longitude": 50.55,
+      "areaKm2": 765,
+      "mapShapeId": "048"
+    },
+    {
+      "isoAlpha3": "BHS",
+      "isoAlpha2": "BS",
+      "isoNumeric": "044",
+      "name": "Bahamas",
+      "officialName": "Commonwealth de las Bahamas",
+      "regionCode": "caribe",
+      "capitals": [
+        {
+          "name": "Nasáu",
+          "variants": [
+            "Nassau"
+          ]
+        }
+      ],
+      "latitude": 24.25,
+      "longitude": -76,
+      "areaKm2": 13943,
+      "mapShapeId": "044"
+    },
+    {
+      "isoAlpha3": "BIH",
+      "isoAlpha2": "BA",
+      "isoNumeric": "070",
+      "name": "Bosnia y Herzegovina",
+      "officialName": "Bosnia y Herzegovina",
+      "regionCode": "balcanes",
+      "capitals": [
+        {
+          "name": "Sarajevo",
+          "variants": []
+        }
+      ],
+      "latitude": 44,
+      "longitude": 18,
+      "areaKm2": 51209,
+      "mapShapeId": "070"
+    },
+    {
+      "isoAlpha3": "BLR",
+      "isoAlpha2": "BY",
+      "isoNumeric": "112",
+      "name": "Bielorrusia",
+      "officialName": "República de Belarús",
+      "regionCode": "europa-central-este",
+      "capitals": [
+        {
+          "name": "Minsk",
+          "variants": []
+        }
+      ],
+      "latitude": 53,
+      "longitude": 28,
+      "areaKm2": 207600,
+      "mapShapeId": "112"
+    },
+    {
+      "isoAlpha3": "BLZ",
+      "isoAlpha2": "BZ",
+      "isoNumeric": "084",
+      "name": "Belice",
+      "officialName": "Belice",
+      "regionCode": "norteamerica-centroamerica",
+      "capitals": [
+        {
+          "name": "Belmopán",
+          "variants": []
+        }
+      ],
+      "latitude": 17.25,
+      "longitude": -88.75,
+      "areaKm2": 22966,
+      "mapShapeId": "084"
+    },
+    {
+      "isoAlpha3": "BOL",
+      "isoAlpha2": "BO",
+      "isoNumeric": "068",
+      "name": "Bolivia",
+      "officialName": "Estado Plurinacional de Bolivia",
+      "regionCode": "sudamerica",
+      "capitals": [
+        {
+          "name": "Sucre",
+          "variants": []
+        },
+        {
+          "name": "La Paz",
+          "variants": []
+        }
+      ],
+      "latitude": -17,
+      "longitude": -65,
+      "areaKm2": 1098581,
+      "mapShapeId": "068"
+    },
+    {
+      "isoAlpha3": "BRA",
+      "isoAlpha2": "BR",
+      "isoNumeric": "076",
+      "name": "Brasil",
+      "officialName": "República Federativa del Brasil",
+      "regionCode": "sudamerica",
+      "capitals": [
+        {
+          "name": "Brasilia",
+          "variants": []
+        }
+      ],
+      "latitude": -10,
+      "longitude": -55,
+      "areaKm2": 8515767,
+      "mapShapeId": "076"
+    },
+    {
+      "isoAlpha3": "BRB",
+      "isoAlpha2": "BB",
+      "isoNumeric": "052",
+      "name": "Barbados",
+      "officialName": "Barbados",
+      "regionCode": "caribe",
+      "capitals": [
+        {
+          "name": "Bridgetown",
+          "variants": []
+        }
+      ],
+      "latitude": 13.16666666,
+      "longitude": -59.53333333,
+      "areaKm2": 430,
+      "mapShapeId": "052"
+    },
+    {
+      "isoAlpha3": "BRN",
+      "isoAlpha2": "BN",
+      "isoNumeric": "096",
+      "name": "Brunei",
+      "officialName": "Nación de Brunei, Morada de la Paz",
+      "regionCode": "sudeste-asiatico",
+      "capitals": [
+        {
+          "name": "Bandar Seri Begawan",
+          "variants": []
+        }
+      ],
+      "latitude": 4.5,
+      "longitude": 114.66666666,
+      "areaKm2": 5765,
+      "mapShapeId": "096"
+    },
+    {
+      "isoAlpha3": "BTN",
+      "isoAlpha2": "BT",
+      "isoNumeric": "064",
+      "name": "Bután",
+      "officialName": "Reino de Bután",
+      "regionCode": "asia-sur",
+      "capitals": [
+        {
+          "name": "Timbu",
+          "variants": [
+            "Thimphu",
+            "Thimbu"
+          ]
+        }
+      ],
+      "latitude": 27.5,
+      "longitude": 90.5,
+      "areaKm2": 38394,
+      "mapShapeId": "064"
+    },
+    {
+      "isoAlpha3": "BWA",
+      "isoAlpha2": "BW",
+      "isoNumeric": "072",
+      "name": "Botsuana",
+      "officialName": "República de Botswana",
+      "regionCode": "africa-austral",
+      "capitals": [
+        {
+          "name": "Gaborone",
+          "variants": []
+        }
+      ],
+      "latitude": -22,
+      "longitude": 24,
+      "areaKm2": 582000,
+      "mapShapeId": "072"
+    },
+    {
+      "isoAlpha3": "CAF",
+      "isoAlpha2": "CF",
+      "isoNumeric": "140",
+      "name": "República Centroafricana",
+      "officialName": "República Centroafricana",
+      "regionCode": "africa-central",
+      "capitals": [
+        {
+          "name": "Bangui",
+          "variants": []
+        }
+      ],
+      "latitude": 7,
+      "longitude": 21,
+      "areaKm2": 622984,
+      "mapShapeId": "140"
+    },
+    {
+      "isoAlpha3": "CAN",
+      "isoAlpha2": "CA",
+      "isoNumeric": "124",
+      "name": "Canadá",
+      "officialName": "Canadá",
+      "regionCode": "norteamerica-centroamerica",
+      "capitals": [
+        {
+          "name": "Ottawa",
+          "variants": [
+            "Otawa"
+          ]
+        }
+      ],
+      "latitude": 60,
+      "longitude": -95,
+      "areaKm2": 9984670,
+      "mapShapeId": "124"
+    },
+    {
+      "isoAlpha3": "CHE",
+      "isoAlpha2": "CH",
+      "isoNumeric": "756",
+      "name": "Suiza",
+      "officialName": "Confederación Suiza",
+      "regionCode": "europa-occidental",
+      "capitals": [
+        {
+          "name": "Berna",
+          "variants": [
+            "Bern",
+            "Berne"
+          ]
+        }
+      ],
+      "latitude": 47,
+      "longitude": 8,
+      "areaKm2": 41284,
+      "mapShapeId": "756"
+    },
+    {
+      "isoAlpha3": "CHL",
+      "isoAlpha2": "CL",
+      "isoNumeric": "152",
+      "name": "Chile",
+      "officialName": "República de Chile",
+      "regionCode": "sudamerica",
+      "capitals": [
+        {
+          "name": "Santiago",
+          "variants": [
+            "Santiago de Chile"
+          ]
+        }
+      ],
+      "latitude": -30,
+      "longitude": -71,
+      "areaKm2": 756102,
+      "mapShapeId": "152"
+    },
+    {
+      "isoAlpha3": "CHN",
+      "isoAlpha2": "CN",
+      "isoNumeric": "156",
+      "name": "China",
+      "officialName": "República Popular de China",
+      "regionCode": "asia-oriental",
+      "capitals": [
+        {
+          "name": "Pekín",
+          "variants": [
+            "Beijing",
+            "Beiying"
+          ]
+        }
+      ],
+      "latitude": 35,
+      "longitude": 105,
+      "areaKm2": 9706961,
+      "mapShapeId": "156"
+    },
+    {
+      "isoAlpha3": "CIV",
+      "isoAlpha2": "CI",
+      "isoNumeric": "384",
+      "name": "Costa de Marfil",
+      "officialName": "República de Côte d'Ivoire",
+      "regionCode": "africa-occidental",
+      "capitals": [
+        {
+          "name": "Yamusukro",
+          "variants": [
+            "Yamoussoukro"
+          ]
+        }
+      ],
+      "latitude": 8,
+      "longitude": -5,
+      "areaKm2": 322463,
+      "mapShapeId": "384"
+    },
+    {
+      "isoAlpha3": "CMR",
+      "isoAlpha2": "CM",
+      "isoNumeric": "120",
+      "name": "Camerún",
+      "officialName": "República de Camerún",
+      "regionCode": "africa-central",
+      "capitals": [
+        {
+          "name": "Yaundé",
+          "variants": [
+            "Yaoundé"
+          ]
+        }
+      ],
+      "latitude": 6,
+      "longitude": 12,
+      "areaKm2": 475442,
+      "mapShapeId": "120"
+    },
+    {
+      "isoAlpha3": "COD",
+      "isoAlpha2": "CD",
+      "isoNumeric": "180",
+      "name": "República Democrática del Congo",
+      "officialName": "República Democrática del Congo",
+      "regionCode": "africa-central",
+      "capitals": [
+        {
+          "name": "Kinsasa",
+          "variants": [
+            "Kinshasa"
+          ]
+        }
+      ],
+      "latitude": 0,
+      "longitude": 25,
+      "areaKm2": 2344858,
+      "mapShapeId": "180"
+    },
+    {
+      "isoAlpha3": "COG",
+      "isoAlpha2": "CG",
+      "isoNumeric": "178",
+      "name": "República del Congo",
+      "officialName": "República del Congo",
+      "regionCode": "africa-central",
+      "capitals": [
+        {
+          "name": "Brazzaville",
+          "variants": []
+        }
+      ],
+      "latitude": -1,
+      "longitude": 15,
+      "areaKm2": 342000,
+      "mapShapeId": "178"
+    },
+    {
+      "isoAlpha3": "COL",
+      "isoAlpha2": "CO",
+      "isoNumeric": "170",
+      "name": "Colombia",
+      "officialName": "República de Colombia",
+      "regionCode": "sudamerica",
+      "capitals": [
+        {
+          "name": "Bogotá",
+          "variants": [
+            "Santa Fe de Bogotá"
+          ]
+        }
+      ],
+      "latitude": 4,
+      "longitude": -72,
+      "areaKm2": 1141748,
+      "mapShapeId": "170"
+    },
+    {
+      "isoAlpha3": "COM",
+      "isoAlpha2": "KM",
+      "isoNumeric": "174",
+      "name": "Comoras",
+      "officialName": "Unión de las Comoras",
+      "regionCode": "africa-oriental",
+      "capitals": [
+        {
+          "name": "Moroni",
+          "variants": []
+        }
+      ],
+      "latitude": -12.16666666,
+      "longitude": 44.25,
+      "areaKm2": 1862,
+      "mapShapeId": "174"
+    },
+    {
+      "isoAlpha3": "CPV",
+      "isoAlpha2": "CV",
+      "isoNumeric": "132",
+      "name": "Cabo Verde",
+      "officialName": "República de Cabo Verde",
+      "regionCode": "africa-occidental",
+      "capitals": [
+        {
+          "name": "Praia",
+          "variants": []
+        }
+      ],
+      "latitude": 16,
+      "longitude": -24,
+      "areaKm2": 4033,
+      "mapShapeId": "132"
+    },
+    {
+      "isoAlpha3": "CRI",
+      "isoAlpha2": "CR",
+      "isoNumeric": "188",
+      "name": "Costa Rica",
+      "officialName": "República de Costa Rica",
+      "regionCode": "norteamerica-centroamerica",
+      "capitals": [
+        {
+          "name": "San José",
+          "variants": []
+        }
+      ],
+      "latitude": 10,
+      "longitude": -84,
+      "areaKm2": 51100,
+      "mapShapeId": "188"
+    },
+    {
+      "isoAlpha3": "CUB",
+      "isoAlpha2": "CU",
+      "isoNumeric": "192",
+      "name": "Cuba",
+      "officialName": "República de Cuba",
+      "regionCode": "caribe",
+      "capitals": [
+        {
+          "name": "La Habana",
+          "variants": [
+            "Habana",
+            "Havana"
+          ]
+        }
+      ],
+      "latitude": 21.5,
+      "longitude": -80,
+      "areaKm2": 109884,
+      "mapShapeId": "192"
+    },
+    {
+      "isoAlpha3": "CYP",
+      "isoAlpha2": "CY",
+      "isoNumeric": "196",
+      "name": "Chipre",
+      "officialName": "República de Chipre",
+      "regionCode": "europa-sur",
+      "capitals": [
+        {
+          "name": "Nicosia",
+          "variants": []
+        }
+      ],
+      "latitude": 35,
+      "longitude": 33,
+      "areaKm2": 9251,
+      "mapShapeId": "196"
+    },
+    {
+      "isoAlpha3": "CZE",
+      "isoAlpha2": "CZ",
+      "isoNumeric": "203",
+      "name": "Chequia",
+      "officialName": "República Checa",
+      "regionCode": "europa-central-este",
+      "capitals": [
+        {
+          "name": "Praga",
+          "variants": [
+            "Prague",
+            "Praha"
+          ]
+        }
+      ],
+      "latitude": 49.75,
+      "longitude": 15.5,
+      "areaKm2": 78865,
+      "mapShapeId": "203"
+    },
+    {
+      "isoAlpha3": "DEU",
+      "isoAlpha2": "DE",
+      "isoNumeric": "276",
+      "name": "Alemania",
+      "officialName": "República Federal de Alemania",
+      "regionCode": "europa-occidental",
+      "capitals": [
+        {
+          "name": "Berlín",
+          "variants": []
+        }
+      ],
+      "latitude": 51,
+      "longitude": 9,
+      "areaKm2": 357114,
+      "mapShapeId": "276"
+    },
+    {
+      "isoAlpha3": "DJI",
+      "isoAlpha2": "DJ",
+      "isoNumeric": "262",
+      "name": "Yibuti",
+      "officialName": "República de Djibouti",
+      "regionCode": "africa-oriental",
+      "capitals": [
+        {
+          "name": "Yibuti",
+          "variants": [
+            "Djibouti",
+            "Ciudad de Yibuti"
+          ]
+        }
+      ],
+      "latitude": 11.5,
+      "longitude": 43,
+      "areaKm2": 23200,
+      "mapShapeId": "262"
+    },
+    {
+      "isoAlpha3": "DMA",
+      "isoAlpha2": "DM",
+      "isoNumeric": "212",
+      "name": "Dominica",
+      "officialName": "Mancomunidad de Dominica",
+      "regionCode": "caribe",
+      "capitals": [
+        {
+          "name": "Roseau",
+          "variants": []
+        }
+      ],
+      "latitude": 15.41666666,
+      "longitude": -61.33333333,
+      "areaKm2": 751,
+      "mapShapeId": "212"
+    },
+    {
+      "isoAlpha3": "DNK",
+      "isoAlpha2": "DK",
+      "isoNumeric": "208",
+      "name": "Dinamarca",
+      "officialName": "Reino de Dinamarca",
+      "regionCode": "europa-norte",
+      "capitals": [
+        {
+          "name": "Copenhague",
+          "variants": [
+            "Copenhagen",
+            "Kobenhavn"
+          ]
+        }
+      ],
+      "latitude": 56,
+      "longitude": 10,
+      "areaKm2": 43094,
+      "mapShapeId": "208"
+    },
+    {
+      "isoAlpha3": "DOM",
+      "isoAlpha2": "DO",
+      "isoNumeric": "214",
+      "name": "República Dominicana",
+      "officialName": "República Dominicana",
+      "regionCode": "caribe",
+      "capitals": [
+        {
+          "name": "Santo Domingo",
+          "variants": []
+        }
+      ],
+      "latitude": 19,
+      "longitude": -70.66666666,
+      "areaKm2": 48671,
+      "mapShapeId": "214"
+    },
+    {
+      "isoAlpha3": "DZA",
+      "isoAlpha2": "DZ",
+      "isoNumeric": "012",
+      "name": "Argelia",
+      "officialName": "República Argelina Democrática y Popular",
+      "regionCode": "africa-norte",
+      "capitals": [
+        {
+          "name": "Argel",
+          "variants": [
+            "Algiers"
+          ]
+        }
+      ],
+      "latitude": 28,
+      "longitude": 3,
+      "areaKm2": 2381741,
+      "mapShapeId": "012"
+    },
+    {
+      "isoAlpha3": "ECU",
+      "isoAlpha2": "EC",
+      "isoNumeric": "218",
+      "name": "Ecuador",
+      "officialName": "República del Ecuador",
+      "regionCode": "sudamerica",
+      "capitals": [
+        {
+          "name": "Quito",
+          "variants": []
+        }
+      ],
+      "latitude": -2,
+      "longitude": -77.5,
+      "areaKm2": 276841,
+      "mapShapeId": "218"
+    },
+    {
+      "isoAlpha3": "EGY",
+      "isoAlpha2": "EG",
+      "isoNumeric": "818",
+      "name": "Egipto",
+      "officialName": "República Árabe de Egipto",
+      "regionCode": "africa-norte",
+      "capitals": [
+        {
+          "name": "El Cairo",
+          "variants": [
+            "Cairo"
+          ]
+        }
+      ],
+      "latitude": 27,
+      "longitude": 30,
+      "areaKm2": 1002450,
+      "mapShapeId": "818"
+    },
+    {
+      "isoAlpha3": "ERI",
+      "isoAlpha2": "ER",
+      "isoNumeric": "232",
+      "name": "Eritrea",
+      "officialName": "Estado de Eritrea",
+      "regionCode": "africa-oriental",
+      "capitals": [
+        {
+          "name": "Asmara",
+          "variants": []
+        }
+      ],
+      "latitude": 15,
+      "longitude": 39,
+      "areaKm2": 117600,
+      "mapShapeId": "232"
+    },
+    {
+      "isoAlpha3": "ESP",
+      "isoAlpha2": "ES",
+      "isoNumeric": "724",
+      "name": "España",
+      "officialName": "Reino de España",
+      "regionCode": "europa-sur",
+      "capitals": [
+        {
+          "name": "Madrid",
+          "variants": []
+        }
+      ],
+      "latitude": 40,
+      "longitude": -4,
+      "areaKm2": 505992,
+      "mapShapeId": "724"
+    },
+    {
+      "isoAlpha3": "EST",
+      "isoAlpha2": "EE",
+      "isoNumeric": "233",
+      "name": "Estonia",
+      "officialName": "República de Estonia",
+      "regionCode": "europa-norte",
+      "capitals": [
+        {
+          "name": "Tallin",
+          "variants": [
+            "Tallinn"
+          ]
+        }
+      ],
+      "latitude": 59,
+      "longitude": 26,
+      "areaKm2": 45227,
+      "mapShapeId": "233"
+    },
+    {
+      "isoAlpha3": "ETH",
+      "isoAlpha2": "ET",
+      "isoNumeric": "231",
+      "name": "Etiopía",
+      "officialName": "República Democrática Federal de Etiopía",
+      "regionCode": "africa-oriental",
+      "capitals": [
+        {
+          "name": "Adís Abeba",
+          "variants": [
+            "Addis Abeba",
+            "Addis Ababa"
+          ]
+        }
+      ],
+      "latitude": 8,
+      "longitude": 38,
+      "areaKm2": 1104300,
+      "mapShapeId": "231"
+    },
+    {
+      "isoAlpha3": "FIN",
+      "isoAlpha2": "FI",
+      "isoNumeric": "246",
+      "name": "Finlandia",
+      "officialName": "República de Finlandia",
+      "regionCode": "europa-norte",
+      "capitals": [
+        {
+          "name": "Helsinki",
+          "variants": [
+            "Helsingfors"
+          ]
+        }
+      ],
+      "latitude": 64,
+      "longitude": 26,
+      "areaKm2": 338424,
+      "mapShapeId": "246"
+    },
+    {
+      "isoAlpha3": "FJI",
+      "isoAlpha2": "FJ",
+      "isoNumeric": "242",
+      "name": "Fiyi",
+      "officialName": "República de Fiji",
+      "regionCode": "australia-melanesia",
+      "capitals": [
+        {
+          "name": "Suva",
+          "variants": []
+        }
+      ],
+      "latitude": -18,
+      "longitude": 175,
+      "areaKm2": 18272,
+      "mapShapeId": "242"
+    },
+    {
+      "isoAlpha3": "FRA",
+      "isoAlpha2": "FR",
+      "isoNumeric": "250",
+      "name": "Francia",
+      "officialName": "República Francesa",
+      "regionCode": "europa-occidental",
+      "capitals": [
+        {
+          "name": "París",
+          "variants": []
+        }
+      ],
+      "latitude": 46,
+      "longitude": 2,
+      "areaKm2": 551695,
+      "mapShapeId": "250"
+    },
+    {
+      "isoAlpha3": "FSM",
+      "isoAlpha2": "FM",
+      "isoNumeric": "583",
+      "name": "Micronesia",
+      "officialName": "Estados Federados de Micronesia",
+      "regionCode": "micronesia-polinesia",
+      "capitals": [
+        {
+          "name": "Palikir",
+          "variants": []
+        }
+      ],
+      "latitude": 6.91666666,
+      "longitude": 158.25,
+      "areaKm2": 702,
+      "mapShapeId": "583"
+    },
+    {
+      "isoAlpha3": "GAB",
+      "isoAlpha2": "GA",
+      "isoNumeric": "266",
+      "name": "Gabón",
+      "officialName": "República de Gabón",
+      "regionCode": "africa-central",
+      "capitals": [
+        {
+          "name": "Libreville",
+          "variants": []
+        }
+      ],
+      "latitude": -1,
+      "longitude": 11.75,
+      "areaKm2": 267668,
+      "mapShapeId": "266"
+    },
+    {
+      "isoAlpha3": "GBR",
+      "isoAlpha2": "GB",
+      "isoNumeric": "826",
+      "name": "Reino Unido",
+      "officialName": "Reino Unido de Gran Bretaña e Irlanda del Norte",
+      "regionCode": "europa-norte",
+      "capitals": [
+        {
+          "name": "Londres",
+          "variants": [
+            "London"
+          ]
+        }
+      ],
+      "latitude": 54,
+      "longitude": -2,
+      "areaKm2": 242900,
+      "mapShapeId": "826"
+    },
+    {
+      "isoAlpha3": "GEO",
+      "isoAlpha2": "GE",
+      "isoNumeric": "268",
+      "name": "Georgia",
+      "officialName": "Georgia",
+      "regionCode": "caucaso-asia-central",
+      "capitals": [
+        {
+          "name": "Tiflis",
+          "variants": [
+            "Tbilisi"
+          ]
+        }
+      ],
+      "latitude": 42,
+      "longitude": 43.5,
+      "areaKm2": 69700,
+      "mapShapeId": "268"
+    },
+    {
+      "isoAlpha3": "GHA",
+      "isoAlpha2": "GH",
+      "isoNumeric": "288",
+      "name": "Ghana",
+      "officialName": "República de Ghana",
+      "regionCode": "africa-occidental",
+      "capitals": [
+        {
+          "name": "Acra",
+          "variants": [
+            "Accra"
+          ]
+        }
+      ],
+      "latitude": 8,
+      "longitude": -2,
+      "areaKm2": 238533,
+      "mapShapeId": "288"
+    },
+    {
+      "isoAlpha3": "GIN",
+      "isoAlpha2": "GN",
+      "isoNumeric": "324",
+      "name": "Guinea",
+      "officialName": "República de Guinea",
+      "regionCode": "africa-occidental",
+      "capitals": [
+        {
+          "name": "Conakri",
+          "variants": [
+            "Conakry"
+          ]
+        }
+      ],
+      "latitude": 11,
+      "longitude": -10,
+      "areaKm2": 245857,
+      "mapShapeId": "324"
+    },
+    {
+      "isoAlpha3": "GMB",
+      "isoAlpha2": "GM",
+      "isoNumeric": "270",
+      "name": "Gambia",
+      "officialName": "República de Gambia",
+      "regionCode": "africa-occidental",
+      "capitals": [
+        {
+          "name": "Banjul",
+          "variants": []
+        }
+      ],
+      "latitude": 13.46666666,
+      "longitude": -16.56666666,
+      "areaKm2": 10689,
+      "mapShapeId": "270"
+    },
+    {
+      "isoAlpha3": "GNB",
+      "isoAlpha2": "GW",
+      "isoNumeric": "624",
+      "name": "Guinea-Bisáu",
+      "officialName": "República de Guinea-Bissau",
+      "regionCode": "africa-occidental",
+      "capitals": [
+        {
+          "name": "Bisáu",
+          "variants": [
+            "Bissau"
+          ]
+        }
+      ],
+      "latitude": 12,
+      "longitude": -15,
+      "areaKm2": 36125,
+      "mapShapeId": "624"
+    },
+    {
+      "isoAlpha3": "GNQ",
+      "isoAlpha2": "GQ",
+      "isoNumeric": "226",
+      "name": "Guinea Ecuatorial",
+      "officialName": "República de Guinea Ecuatorial",
+      "regionCode": "africa-central",
+      "capitals": [
+        {
+          "name": "Malabo",
+          "variants": []
+        }
+      ],
+      "latitude": 2,
+      "longitude": 10,
+      "areaKm2": 28051,
+      "mapShapeId": "226"
+    },
+    {
+      "isoAlpha3": "GRC",
+      "isoAlpha2": "GR",
+      "isoNumeric": "300",
+      "name": "Grecia",
+      "officialName": "República Helénica",
+      "regionCode": "europa-sur",
+      "capitals": [
+        {
+          "name": "Atenas",
+          "variants": [
+            "Athens"
+          ]
+        }
+      ],
+      "latitude": 39,
+      "longitude": 22,
+      "areaKm2": 131990,
+      "mapShapeId": "300"
+    },
+    {
+      "isoAlpha3": "GRD",
+      "isoAlpha2": "GD",
+      "isoNumeric": "308",
+      "name": "Granada",
+      "officialName": "Granada",
+      "regionCode": "caribe",
+      "capitals": [
+        {
+          "name": "Saint George's",
+          "variants": [
+            "St. George's"
+          ]
+        }
+      ],
+      "latitude": 12.11666666,
+      "longitude": -61.66666666,
+      "areaKm2": 344,
+      "mapShapeId": "308"
+    },
+    {
+      "isoAlpha3": "GTM",
+      "isoAlpha2": "GT",
+      "isoNumeric": "320",
+      "name": "Guatemala",
+      "officialName": "República de Guatemala",
+      "regionCode": "norteamerica-centroamerica",
+      "capitals": [
+        {
+          "name": "Ciudad de Guatemala",
+          "variants": [
+            "Guatemala",
+            "Guatemala City"
+          ]
+        }
+      ],
+      "latitude": 15.5,
+      "longitude": -90.25,
+      "areaKm2": 108889,
+      "mapShapeId": "320"
+    },
+    {
+      "isoAlpha3": "GUY",
+      "isoAlpha2": "GY",
+      "isoNumeric": "328",
+      "name": "Guyana",
+      "officialName": "República Cooperativa de Guyana",
+      "regionCode": "sudamerica",
+      "capitals": [
+        {
+          "name": "Georgetown",
+          "variants": []
+        }
+      ],
+      "latitude": 5,
+      "longitude": -59,
+      "areaKm2": 214969,
+      "mapShapeId": "328"
+    },
+    {
+      "isoAlpha3": "HND",
+      "isoAlpha2": "HN",
+      "isoNumeric": "340",
+      "name": "Honduras",
+      "officialName": "República de Honduras",
+      "regionCode": "norteamerica-centroamerica",
+      "capitals": [
+        {
+          "name": "Tegucigalpa",
+          "variants": []
+        }
+      ],
+      "latitude": 15,
+      "longitude": -86.5,
+      "areaKm2": 112492,
+      "mapShapeId": "340"
+    },
+    {
+      "isoAlpha3": "HRV",
+      "isoAlpha2": "HR",
+      "isoNumeric": "191",
+      "name": "Croacia",
+      "officialName": "República de Croacia",
+      "regionCode": "balcanes",
+      "capitals": [
+        {
+          "name": "Zagreb",
+          "variants": []
+        }
+      ],
+      "latitude": 45.16666666,
+      "longitude": 15.5,
+      "areaKm2": 56594,
+      "mapShapeId": "191"
+    },
+    {
+      "isoAlpha3": "HTI",
+      "isoAlpha2": "HT",
+      "isoNumeric": "332",
+      "name": "Haití",
+      "officialName": "República de Haití",
+      "regionCode": "caribe",
+      "capitals": [
+        {
+          "name": "Puerto Príncipe",
+          "variants": [
+            "Port-au-Prince"
+          ]
+        }
+      ],
+      "latitude": 19,
+      "longitude": -72.41666666,
+      "areaKm2": 27750,
+      "mapShapeId": "332"
+    },
+    {
+      "isoAlpha3": "HUN",
+      "isoAlpha2": "HU",
+      "isoNumeric": "348",
+      "name": "Hungría",
+      "officialName": "Hungría",
+      "regionCode": "europa-central-este",
+      "capitals": [
+        {
+          "name": "Budapest",
+          "variants": []
+        }
+      ],
+      "latitude": 47,
+      "longitude": 20,
+      "areaKm2": 93028,
+      "mapShapeId": "348"
+    },
+    {
+      "isoAlpha3": "IDN",
+      "isoAlpha2": "ID",
+      "isoNumeric": "360",
+      "name": "Indonesia",
+      "officialName": "República de Indonesia",
+      "regionCode": "sudeste-asiatico",
+      "capitals": [
+        {
+          "name": "Yakarta",
+          "variants": [
+            "Jakarta"
+          ]
+        }
+      ],
+      "latitude": -5,
+      "longitude": 120,
+      "areaKm2": 1904569,
+      "mapShapeId": "360"
+    },
+    {
+      "isoAlpha3": "IND",
+      "isoAlpha2": "IN",
+      "isoNumeric": "356",
+      "name": "India",
+      "officialName": "República de la India",
+      "regionCode": "asia-sur",
+      "capitals": [
+        {
+          "name": "Nueva Delhi",
+          "variants": [
+            "Delhi",
+            "New Delhi"
+          ]
+        }
+      ],
+      "latitude": 20,
+      "longitude": 77,
+      "areaKm2": 3287590,
+      "mapShapeId": "356"
+    },
+    {
+      "isoAlpha3": "IRL",
+      "isoAlpha2": "IE",
+      "isoNumeric": "372",
+      "name": "Irlanda",
+      "officialName": "República de Irlanda",
+      "regionCode": "europa-norte",
+      "capitals": [
+        {
+          "name": "Dublín",
+          "variants": []
+        }
+      ],
+      "latitude": 53,
+      "longitude": -8,
+      "areaKm2": 70273,
+      "mapShapeId": "372"
+    },
+    {
+      "isoAlpha3": "IRN",
+      "isoAlpha2": "IR",
+      "isoNumeric": "364",
+      "name": "Irán",
+      "officialName": "República Islámica de Irán",
+      "regionCode": "asia-sur",
+      "capitals": [
+        {
+          "name": "Teherán",
+          "variants": [
+            "Tehran"
+          ]
+        }
+      ],
+      "latitude": 32,
+      "longitude": 53,
+      "areaKm2": 1648195,
+      "mapShapeId": "364"
+    },
+    {
+      "isoAlpha3": "IRQ",
+      "isoAlpha2": "IQ",
+      "isoNumeric": "368",
+      "name": "Irak",
+      "officialName": "República de Irak",
+      "regionCode": "oriente-medio",
+      "capitals": [
+        {
+          "name": "Bagdad",
+          "variants": [
+            "Baghdad"
+          ]
+        }
+      ],
+      "latitude": 33,
+      "longitude": 44,
+      "areaKm2": 438317,
+      "mapShapeId": "368"
+    },
+    {
+      "isoAlpha3": "ISL",
+      "isoAlpha2": "IS",
+      "isoNumeric": "352",
+      "name": "Islandia",
+      "officialName": "Islandia",
+      "regionCode": "europa-norte",
+      "capitals": [
+        {
+          "name": "Reikiavik",
+          "variants": [
+            "Reykjavik",
+            "Reikiavic"
+          ]
+        }
+      ],
+      "latitude": 65,
+      "longitude": -18,
+      "areaKm2": 103000,
+      "mapShapeId": "352"
+    },
+    {
+      "isoAlpha3": "ISR",
+      "isoAlpha2": "IL",
+      "isoNumeric": "376",
+      "name": "Israel",
+      "officialName": "Estado de Israel",
+      "regionCode": "oriente-medio",
+      "capitals": [
+        {
+          "name": "Jerusalén",
+          "variants": [
+            "Jerusalem"
+          ]
+        }
+      ],
+      "latitude": 31.47,
+      "longitude": 35.13,
+      "areaKm2": 20770,
+      "mapShapeId": "376"
+    },
+    {
+      "isoAlpha3": "ITA",
+      "isoAlpha2": "IT",
+      "isoNumeric": "380",
+      "name": "Italia",
+      "officialName": "República Italiana",
+      "regionCode": "europa-sur",
+      "capitals": [
+        {
+          "name": "Roma",
+          "variants": [
+            "Rome"
+          ]
+        }
+      ],
+      "latitude": 42.83333333,
+      "longitude": 12.83333333,
+      "areaKm2": 301336,
+      "mapShapeId": "380"
+    },
+    {
+      "isoAlpha3": "JAM",
+      "isoAlpha2": "JM",
+      "isoNumeric": "388",
+      "name": "Jamaica",
+      "officialName": "Jamaica",
+      "regionCode": "caribe",
+      "capitals": [
+        {
+          "name": "Kingston",
+          "variants": []
+        }
+      ],
+      "latitude": 18.25,
+      "longitude": -77.5,
+      "areaKm2": 10991,
+      "mapShapeId": "388"
+    },
+    {
+      "isoAlpha3": "JOR",
+      "isoAlpha2": "JO",
+      "isoNumeric": "400",
+      "name": "Jordania",
+      "officialName": "Reino Hachemita de Jordania",
+      "regionCode": "oriente-medio",
+      "capitals": [
+        {
+          "name": "Amán",
+          "variants": [
+            "Amman"
+          ]
+        }
+      ],
+      "latitude": 31,
+      "longitude": 36,
+      "areaKm2": 89342,
+      "mapShapeId": "400"
+    },
+    {
+      "isoAlpha3": "JPN",
+      "isoAlpha2": "JP",
+      "isoNumeric": "392",
+      "name": "Japón",
+      "officialName": "Japón",
+      "regionCode": "asia-oriental",
+      "capitals": [
+        {
+          "name": "Tokio",
+          "variants": [
+            "Tokyo"
+          ]
+        }
+      ],
+      "latitude": 36,
+      "longitude": 138,
+      "areaKm2": 377930,
+      "mapShapeId": "392"
+    },
+    {
+      "isoAlpha3": "KAZ",
+      "isoAlpha2": "KZ",
+      "isoNumeric": "398",
+      "name": "Kazajistán",
+      "officialName": "República de Kazajstán",
+      "regionCode": "caucaso-asia-central",
+      "capitals": [
+        {
+          "name": "Astaná",
+          "variants": [
+            "Nur-Sultán"
+          ]
+        }
+      ],
+      "latitude": 48,
+      "longitude": 68,
+      "areaKm2": 2724900,
+      "mapShapeId": "398"
+    },
+    {
+      "isoAlpha3": "KEN",
+      "isoAlpha2": "KE",
+      "isoNumeric": "404",
+      "name": "Kenia",
+      "officialName": "República de Kenya",
+      "regionCode": "africa-oriental",
+      "capitals": [
+        {
+          "name": "Nairobi",
+          "variants": []
+        }
+      ],
+      "latitude": 1,
+      "longitude": 38,
+      "areaKm2": 580367,
+      "mapShapeId": "404"
+    },
+    {
+      "isoAlpha3": "KGZ",
+      "isoAlpha2": "KG",
+      "isoNumeric": "417",
+      "name": "Kirguistán",
+      "officialName": "República Kirguisa",
+      "regionCode": "caucaso-asia-central",
+      "capitals": [
+        {
+          "name": "Biskek",
+          "variants": [
+            "Bishkek"
+          ]
+        }
+      ],
+      "latitude": 41,
+      "longitude": 75,
+      "areaKm2": 199951,
+      "mapShapeId": "417"
+    },
+    {
+      "isoAlpha3": "KHM",
+      "isoAlpha2": "KH",
+      "isoNumeric": "116",
+      "name": "Camboya",
+      "officialName": "Reino de Camboya",
+      "regionCode": "sudeste-asiatico",
+      "capitals": [
+        {
+          "name": "Nom Pen",
+          "variants": [
+            "Phnom Penh"
+          ]
+        }
+      ],
+      "latitude": 13,
+      "longitude": 105,
+      "areaKm2": 181035,
+      "mapShapeId": "116"
+    },
+    {
+      "isoAlpha3": "KIR",
+      "isoAlpha2": "KI",
+      "isoNumeric": "296",
+      "name": "Kiribati",
+      "officialName": "República de Kiribati",
+      "regionCode": "micronesia-polinesia",
+      "capitals": [
+        {
+          "name": "Tarawa Sur",
+          "variants": [
+            "South Tarawa",
+            "Tarawa"
+          ]
+        }
+      ],
+      "latitude": 1.41666666,
+      "longitude": 173,
+      "areaKm2": 811,
+      "mapShapeId": "296"
+    },
+    {
+      "isoAlpha3": "KNA",
+      "isoAlpha2": "KN",
+      "isoNumeric": "659",
+      "name": "San Cristóbal y Nieves",
+      "officialName": "Federación de San Cristóbal y Nevis",
+      "regionCode": "caribe",
+      "capitals": [
+        {
+          "name": "Basseterre",
+          "variants": []
+        }
+      ],
+      "latitude": 17.33333333,
+      "longitude": -62.75,
+      "areaKm2": 261,
+      "mapShapeId": "659"
+    },
+    {
+      "isoAlpha3": "KOR",
+      "isoAlpha2": "KR",
+      "isoNumeric": "410",
+      "name": "Corea del Sur",
+      "officialName": "República de Corea",
+      "regionCode": "asia-oriental",
+      "capitals": [
+        {
+          "name": "Seúl",
+          "variants": [
+            "Seoul"
+          ]
+        }
+      ],
+      "latitude": 37,
+      "longitude": 127.5,
+      "areaKm2": 100210,
+      "mapShapeId": "410"
+    },
+    {
+      "isoAlpha3": "KWT",
+      "isoAlpha2": "KW",
+      "isoNumeric": "414",
+      "name": "Kuwait",
+      "officialName": "Estado de Kuwait",
+      "regionCode": "oriente-medio",
+      "capitals": [
+        {
+          "name": "Kuwait",
+          "variants": [
+            "Ciudad de Kuwait",
+            "Kuwait City"
+          ]
+        }
+      ],
+      "latitude": 29.5,
+      "longitude": 45.75,
+      "areaKm2": 17818,
+      "mapShapeId": "414"
+    },
+    {
+      "isoAlpha3": "LAO",
+      "isoAlpha2": "LA",
+      "isoNumeric": "418",
+      "name": "Laos",
+      "officialName": "República Democrática Popular Lao",
+      "regionCode": "sudeste-asiatico",
+      "capitals": [
+        {
+          "name": "Vientián",
+          "variants": [
+            "Vientiane"
+          ]
+        }
+      ],
+      "latitude": 18,
+      "longitude": 105,
+      "areaKm2": 236800,
+      "mapShapeId": "418"
+    },
+    {
+      "isoAlpha3": "LBN",
+      "isoAlpha2": "LB",
+      "isoNumeric": "422",
+      "name": "Líbano",
+      "officialName": "República Libanesa",
+      "regionCode": "oriente-medio",
+      "capitals": [
+        {
+          "name": "Beirut",
+          "variants": []
+        }
+      ],
+      "latitude": 33.83333333,
+      "longitude": 35.83333333,
+      "areaKm2": 10452,
+      "mapShapeId": "422"
+    },
+    {
+      "isoAlpha3": "LBR",
+      "isoAlpha2": "LR",
+      "isoNumeric": "430",
+      "name": "Liberia",
+      "officialName": "República de Liberia",
+      "regionCode": "africa-occidental",
+      "capitals": [
+        {
+          "name": "Monrovia",
+          "variants": []
+        }
+      ],
+      "latitude": 6.5,
+      "longitude": -9.5,
+      "areaKm2": 111369,
+      "mapShapeId": "430"
+    },
+    {
+      "isoAlpha3": "LBY",
+      "isoAlpha2": "LY",
+      "isoNumeric": "434",
+      "name": "Libia",
+      "officialName": "Estado de Libia",
+      "regionCode": "africa-norte",
+      "capitals": [
+        {
+          "name": "Trípoli",
+          "variants": []
+        }
+      ],
+      "latitude": 25,
+      "longitude": 17,
+      "areaKm2": 1759540,
+      "mapShapeId": "434"
+    },
+    {
+      "isoAlpha3": "LCA",
+      "isoAlpha2": "LC",
+      "isoNumeric": "662",
+      "name": "Santa Lucía",
+      "officialName": "Santa Lucía",
+      "regionCode": "caribe",
+      "capitals": [
+        {
+          "name": "Castries",
+          "variants": []
+        }
+      ],
+      "latitude": 13.88333333,
+      "longitude": -60.96666666,
+      "areaKm2": 616,
+      "mapShapeId": "662"
+    },
+    {
+      "isoAlpha3": "LIE",
+      "isoAlpha2": "LI",
+      "isoNumeric": "438",
+      "name": "Liechtenstein",
+      "officialName": "Principado de Liechtenstein",
+      "regionCode": "europa-occidental",
+      "capitals": [
+        {
+          "name": "Vaduz",
+          "variants": []
+        }
+      ],
+      "latitude": 47.26666666,
+      "longitude": 9.53333333,
+      "areaKm2": 160,
+      "mapShapeId": "438"
+    },
+    {
+      "isoAlpha3": "LKA",
+      "isoAlpha2": "LK",
+      "isoNumeric": "144",
+      "name": "Sri Lanka",
+      "officialName": "República Democrática Socialista de Sri Lanka",
+      "regionCode": "asia-sur",
+      "capitals": [
+        {
+          "name": "Colombo",
+          "variants": []
+        },
+        {
+          "name": "Sri Jayawardenepura Kotte",
+          "variants": [
+            "Kotte"
+          ]
+        }
+      ],
+      "latitude": 7,
+      "longitude": 81,
+      "areaKm2": 65610,
+      "mapShapeId": "144"
+    },
+    {
+      "isoAlpha3": "LSO",
+      "isoAlpha2": "LS",
+      "isoNumeric": "426",
+      "name": "Lesotho",
+      "officialName": "Reino de Lesotho",
+      "regionCode": "africa-austral",
+      "capitals": [
+        {
+          "name": "Maseru",
+          "variants": []
+        }
+      ],
+      "latitude": -29.5,
+      "longitude": 28.5,
+      "areaKm2": 30355,
+      "mapShapeId": "426"
+    },
+    {
+      "isoAlpha3": "LTU",
+      "isoAlpha2": "LT",
+      "isoNumeric": "440",
+      "name": "Lituania",
+      "officialName": "República de Lituania",
+      "regionCode": "europa-norte",
+      "capitals": [
+        {
+          "name": "Vilna",
+          "variants": [
+            "Vilnius"
+          ]
+        }
+      ],
+      "latitude": 56,
+      "longitude": 24,
+      "areaKm2": 65300,
+      "mapShapeId": "440"
+    },
+    {
+      "isoAlpha3": "LUX",
+      "isoAlpha2": "LU",
+      "isoNumeric": "442",
+      "name": "Luxemburgo",
+      "officialName": "Gran Ducado de Luxemburgo",
+      "regionCode": "europa-occidental",
+      "capitals": [
+        {
+          "name": "Luxemburgo",
+          "variants": [
+            "Luxembourg"
+          ]
+        }
+      ],
+      "latitude": 49.75,
+      "longitude": 6.16666666,
+      "areaKm2": 2586,
+      "mapShapeId": "442"
+    },
+    {
+      "isoAlpha3": "LVA",
+      "isoAlpha2": "LV",
+      "isoNumeric": "428",
+      "name": "Letonia",
+      "officialName": "República de Letonia",
+      "regionCode": "europa-norte",
+      "capitals": [
+        {
+          "name": "Riga",
+          "variants": []
+        }
+      ],
+      "latitude": 57,
+      "longitude": 25,
+      "areaKm2": 64559,
+      "mapShapeId": "428"
+    },
+    {
+      "isoAlpha3": "MAR",
+      "isoAlpha2": "MA",
+      "isoNumeric": "504",
+      "name": "Marruecos",
+      "officialName": "Reino de Marruecos",
+      "regionCode": "africa-norte",
+      "capitals": [
+        {
+          "name": "Rabat",
+          "variants": []
+        }
+      ],
+      "latitude": 32,
+      "longitude": -5,
+      "areaKm2": 446550,
+      "mapShapeId": "504"
+    },
+    {
+      "isoAlpha3": "MCO",
+      "isoAlpha2": "MC",
+      "isoNumeric": "492",
+      "name": "Mónaco",
+      "officialName": "Principado de Mónaco",
+      "regionCode": "europa-occidental",
+      "capitals": [
+        {
+          "name": "Mónaco",
+          "variants": []
+        }
+      ],
+      "latitude": 43.73333333,
+      "longitude": 7.4,
+      "areaKm2": 2.02,
+      "mapShapeId": "492"
+    },
+    {
+      "isoAlpha3": "MDA",
+      "isoAlpha2": "MD",
+      "isoNumeric": "498",
+      "name": "Moldavia",
+      "officialName": "República de Moldova",
+      "regionCode": "europa-central-este",
+      "capitals": [
+        {
+          "name": "Chisináu",
+          "variants": [
+            "Kishinev",
+            "Chisinao"
+          ]
+        }
+      ],
+      "latitude": 47,
+      "longitude": 29,
+      "areaKm2": 33846,
+      "mapShapeId": "498"
+    },
+    {
+      "isoAlpha3": "MDG",
+      "isoAlpha2": "MG",
+      "isoNumeric": "450",
+      "name": "Madagascar",
+      "officialName": "República de Madagascar",
+      "regionCode": "africa-oriental",
+      "capitals": [
+        {
+          "name": "Antananarivo",
+          "variants": []
+        }
+      ],
+      "latitude": -20,
+      "longitude": 47,
+      "areaKm2": 587041,
+      "mapShapeId": "450"
+    },
+    {
+      "isoAlpha3": "MDV",
+      "isoAlpha2": "MV",
+      "isoNumeric": "462",
+      "name": "Maldivas",
+      "officialName": "República de las Maldivas",
+      "regionCode": "asia-sur",
+      "capitals": [
+        {
+          "name": "Malé",
+          "variants": []
+        }
+      ],
+      "latitude": 3.25,
+      "longitude": 73,
+      "areaKm2": 300,
+      "mapShapeId": "462"
+    },
+    {
+      "isoAlpha3": "MEX",
+      "isoAlpha2": "MX",
+      "isoNumeric": "484",
+      "name": "México",
+      "officialName": "Estados Unidos Mexicanos",
+      "regionCode": "norteamerica-centroamerica",
+      "capitals": [
+        {
+          "name": "Ciudad de México",
+          "variants": [
+            "México",
+            "CDMX",
+            "México D.F.",
+            "Mexico City"
+          ]
+        }
+      ],
+      "latitude": 23,
+      "longitude": -102,
+      "areaKm2": 1964375,
+      "mapShapeId": "484"
+    },
+    {
+      "isoAlpha3": "MHL",
+      "isoAlpha2": "MH",
+      "isoNumeric": "584",
+      "name": "Islas Marshall",
+      "officialName": "República de las Islas Marshall",
+      "regionCode": "micronesia-polinesia",
+      "capitals": [
+        {
+          "name": "Majuro",
+          "variants": []
+        }
+      ],
+      "latitude": 9,
+      "longitude": 168,
+      "areaKm2": 181,
+      "mapShapeId": "584"
+    },
+    {
+      "isoAlpha3": "MKD",
+      "isoAlpha2": "MK",
+      "isoNumeric": "807",
+      "name": "Macedonia del Norte",
+      "officialName": "República de Macedonia del Norte",
+      "regionCode": "balcanes",
+      "capitals": [
+        {
+          "name": "Skopie",
+          "variants": [
+            "Skopje"
+          ]
+        }
+      ],
+      "latitude": 41.83333333,
+      "longitude": 22,
+      "areaKm2": 25713,
+      "mapShapeId": "807"
+    },
+    {
+      "isoAlpha3": "MLI",
+      "isoAlpha2": "ML",
+      "isoNumeric": "466",
+      "name": "Malí",
+      "officialName": "República de Malí",
+      "regionCode": "africa-occidental",
+      "capitals": [
+        {
+          "name": "Bamako",
+          "variants": []
+        }
+      ],
+      "latitude": 17,
+      "longitude": -4,
+      "areaKm2": 1240192,
+      "mapShapeId": "466"
+    },
+    {
+      "isoAlpha3": "MLT",
+      "isoAlpha2": "MT",
+      "isoNumeric": "470",
+      "name": "Malta",
+      "officialName": "República de Malta",
+      "regionCode": "europa-sur",
+      "capitals": [
+        {
+          "name": "La Valeta",
+          "variants": [
+            "Valletta",
+            "Valeta"
+          ]
+        }
+      ],
+      "latitude": 35.83333333,
+      "longitude": 14.58333333,
+      "areaKm2": 316,
+      "mapShapeId": "470"
+    },
+    {
+      "isoAlpha3": "MMR",
+      "isoAlpha2": "MM",
+      "isoNumeric": "104",
+      "name": "Myanmar",
+      "officialName": "República de la Unión de Myanmar",
+      "regionCode": "sudeste-asiatico",
+      "capitals": [
+        {
+          "name": "Naipyidó",
+          "variants": [
+            "Naypyidaw",
+            "Nay Pyi Taw"
+          ]
+        }
+      ],
+      "latitude": 22,
+      "longitude": 98,
+      "areaKm2": 676578,
+      "mapShapeId": "104"
+    },
+    {
+      "isoAlpha3": "MNE",
+      "isoAlpha2": "ME",
+      "isoNumeric": "499",
+      "name": "Montenegro",
+      "officialName": "Montenegro",
+      "regionCode": "balcanes",
+      "capitals": [
+        {
+          "name": "Podgorica",
+          "variants": []
+        }
+      ],
+      "latitude": 42.5,
+      "longitude": 19.3,
+      "areaKm2": 13812,
+      "mapShapeId": "499"
+    },
+    {
+      "isoAlpha3": "MNG",
+      "isoAlpha2": "MN",
+      "isoNumeric": "496",
+      "name": "Mongolia",
+      "officialName": "Mongolia",
+      "regionCode": "asia-oriental",
+      "capitals": [
+        {
+          "name": "Ulán Bator",
+          "variants": [
+            "Ulaanbaatar"
+          ]
+        }
+      ],
+      "latitude": 46,
+      "longitude": 105,
+      "areaKm2": 1564110,
+      "mapShapeId": "496"
+    },
+    {
+      "isoAlpha3": "MOZ",
+      "isoAlpha2": "MZ",
+      "isoNumeric": "508",
+      "name": "Mozambique",
+      "officialName": "República de Mozambique",
+      "regionCode": "africa-austral",
+      "capitals": [
+        {
+          "name": "Maputo",
+          "variants": []
+        }
+      ],
+      "latitude": -18.25,
+      "longitude": 35,
+      "areaKm2": 801590,
+      "mapShapeId": "508"
+    },
+    {
+      "isoAlpha3": "MRT",
+      "isoAlpha2": "MR",
+      "isoNumeric": "478",
+      "name": "Mauritania",
+      "officialName": "República Islámica de Mauritania",
+      "regionCode": "africa-occidental",
+      "capitals": [
+        {
+          "name": "Nuakchot",
+          "variants": [
+            "Nouakchott"
+          ]
+        }
+      ],
+      "latitude": 20,
+      "longitude": -12,
+      "areaKm2": 1030700,
+      "mapShapeId": "478"
+    },
+    {
+      "isoAlpha3": "MUS",
+      "isoAlpha2": "MU",
+      "isoNumeric": "480",
+      "name": "Mauricio",
+      "officialName": "República de Mauricio",
+      "regionCode": "africa-oriental",
+      "capitals": [
+        {
+          "name": "Port Louis",
+          "variants": [
+            "Puerto Luis"
+          ]
+        }
+      ],
+      "latitude": -20.28333333,
+      "longitude": 57.55,
+      "areaKm2": 2040,
+      "mapShapeId": "480"
+    },
+    {
+      "isoAlpha3": "MWI",
+      "isoAlpha2": "MW",
+      "isoNumeric": "454",
+      "name": "Malaui",
+      "officialName": "República de Malawi",
+      "regionCode": "africa-austral",
+      "capitals": [
+        {
+          "name": "Lilongüe",
+          "variants": [
+            "Lilongwe"
+          ]
+        }
+      ],
+      "latitude": -13.5,
+      "longitude": 34,
+      "areaKm2": 118484,
+      "mapShapeId": "454"
+    },
+    {
+      "isoAlpha3": "MYS",
+      "isoAlpha2": "MY",
+      "isoNumeric": "458",
+      "name": "Malasia",
+      "officialName": "Malasia",
+      "regionCode": "sudeste-asiatico",
+      "capitals": [
+        {
+          "name": "Kuala Lumpur",
+          "variants": []
+        }
+      ],
+      "latitude": 2.5,
+      "longitude": 112.5,
+      "areaKm2": 330803,
+      "mapShapeId": "458"
+    },
+    {
+      "isoAlpha3": "NAM",
+      "isoAlpha2": "NA",
+      "isoNumeric": "516",
+      "name": "Namibia",
+      "officialName": "República de Namibia",
+      "regionCode": "africa-austral",
+      "capitals": [
+        {
+          "name": "Windhoek",
+          "variants": []
+        }
+      ],
+      "latitude": -22,
+      "longitude": 17,
+      "areaKm2": 825615,
+      "mapShapeId": "516"
+    },
+    {
+      "isoAlpha3": "NER",
+      "isoAlpha2": "NE",
+      "isoNumeric": "562",
+      "name": "Níger",
+      "officialName": "República de Níger",
+      "regionCode": "africa-occidental",
+      "capitals": [
+        {
+          "name": "Niamey",
+          "variants": []
+        }
+      ],
+      "latitude": 16,
+      "longitude": 8,
+      "areaKm2": 1267000,
+      "mapShapeId": "562"
+    },
+    {
+      "isoAlpha3": "NGA",
+      "isoAlpha2": "NG",
+      "isoNumeric": "566",
+      "name": "Nigeria",
+      "officialName": "República Federal de Nigeria",
+      "regionCode": "africa-occidental",
+      "capitals": [
+        {
+          "name": "Abuya",
+          "variants": [
+            "Abuja"
+          ]
+        }
+      ],
+      "latitude": 10,
+      "longitude": 8,
+      "areaKm2": 923768,
+      "mapShapeId": "566"
+    },
+    {
+      "isoAlpha3": "NIC",
+      "isoAlpha2": "NI",
+      "isoNumeric": "558",
+      "name": "Nicaragua",
+      "officialName": "República de Nicaragua",
+      "regionCode": "norteamerica-centroamerica",
+      "capitals": [
+        {
+          "name": "Managua",
+          "variants": []
+        }
+      ],
+      "latitude": 13,
+      "longitude": -85,
+      "areaKm2": 130373,
+      "mapShapeId": "558"
+    },
+    {
+      "isoAlpha3": "NLD",
+      "isoAlpha2": "NL",
+      "isoNumeric": "528",
+      "name": "Países Bajos",
+      "officialName": "Países Bajos",
+      "regionCode": "europa-occidental",
+      "capitals": [
+        {
+          "name": "Ámsterdam",
+          "variants": []
+        }
+      ],
+      "latitude": 52.5,
+      "longitude": 5.75,
+      "areaKm2": 41850,
+      "mapShapeId": "528"
+    },
+    {
+      "isoAlpha3": "NOR",
+      "isoAlpha2": "NO",
+      "isoNumeric": "578",
+      "name": "Noruega",
+      "officialName": "Reino de Noruega",
+      "regionCode": "europa-norte",
+      "capitals": [
+        {
+          "name": "Oslo",
+          "variants": []
+        }
+      ],
+      "latitude": 62,
+      "longitude": 10,
+      "areaKm2": 323802,
+      "mapShapeId": "578"
+    },
+    {
+      "isoAlpha3": "NPL",
+      "isoAlpha2": "NP",
+      "isoNumeric": "524",
+      "name": "Nepal",
+      "officialName": "República Democrática Federal de Nepal",
+      "regionCode": "asia-sur",
+      "capitals": [
+        {
+          "name": "Katmandú",
+          "variants": [
+            "Kathmandu"
+          ]
+        }
+      ],
+      "latitude": 28,
+      "longitude": 84,
+      "areaKm2": 147181,
+      "mapShapeId": "524"
+    },
+    {
+      "isoAlpha3": "NRU",
+      "isoAlpha2": "NR",
+      "isoNumeric": "520",
+      "name": "Nauru",
+      "officialName": "República de Nauru",
+      "regionCode": "micronesia-polinesia",
+      "capitals": [
+        {
+          "name": "Yaren",
+          "variants": []
+        }
+      ],
+      "latitude": -0.53333333,
+      "longitude": 166.91666666,
+      "areaKm2": 21,
+      "mapShapeId": "520"
+    },
+    {
+      "isoAlpha3": "NZL",
+      "isoAlpha2": "NZ",
+      "isoNumeric": "554",
+      "name": "Nueva Zelanda",
+      "officialName": "Nueva Zelanda",
+      "regionCode": "australia-melanesia",
+      "capitals": [
+        {
+          "name": "Wellington",
+          "variants": []
+        }
+      ],
+      "latitude": -41,
+      "longitude": 174,
+      "areaKm2": 270467,
+      "mapShapeId": "554"
+    },
+    {
+      "isoAlpha3": "OMN",
+      "isoAlpha2": "OM",
+      "isoNumeric": "512",
+      "name": "Omán",
+      "officialName": "Sultanato de Omán",
+      "regionCode": "oriente-medio",
+      "capitals": [
+        {
+          "name": "Mascate",
+          "variants": [
+            "Muscat"
+          ]
+        }
+      ],
+      "latitude": 21,
+      "longitude": 57,
+      "areaKm2": 309500,
+      "mapShapeId": "512"
+    },
+    {
+      "isoAlpha3": "PAK",
+      "isoAlpha2": "PK",
+      "isoNumeric": "586",
+      "name": "Pakistán",
+      "officialName": "República Islámica de Pakistán",
+      "regionCode": "asia-sur",
+      "capitals": [
+        {
+          "name": "Islamabad",
+          "variants": []
+        }
+      ],
+      "latitude": 30,
+      "longitude": 70,
+      "areaKm2": 881912,
+      "mapShapeId": "586"
+    },
+    {
+      "isoAlpha3": "PAN",
+      "isoAlpha2": "PA",
+      "isoNumeric": "591",
+      "name": "Panamá",
+      "officialName": "República de Panamá",
+      "regionCode": "norteamerica-centroamerica",
+      "capitals": [
+        {
+          "name": "Ciudad de Panamá",
+          "variants": [
+            "Panamá",
+            "Panama City"
+          ]
+        }
+      ],
+      "latitude": 9,
+      "longitude": -80,
+      "areaKm2": 75417,
+      "mapShapeId": "591"
+    },
+    {
+      "isoAlpha3": "PER",
+      "isoAlpha2": "PE",
+      "isoNumeric": "604",
+      "name": "Perú",
+      "officialName": "República de Perú",
+      "regionCode": "sudamerica",
+      "capitals": [
+        {
+          "name": "Lima",
+          "variants": []
+        }
+      ],
+      "latitude": -10,
+      "longitude": -76,
+      "areaKm2": 1285216,
+      "mapShapeId": "604"
+    },
+    {
+      "isoAlpha3": "PHL",
+      "isoAlpha2": "PH",
+      "isoNumeric": "608",
+      "name": "Filipinas",
+      "officialName": "República de las Filipinas",
+      "regionCode": "sudeste-asiatico",
+      "capitals": [
+        {
+          "name": "Manila",
+          "variants": []
+        }
+      ],
+      "latitude": 13,
+      "longitude": 122,
+      "areaKm2": 342353,
+      "mapShapeId": "608"
+    },
+    {
+      "isoAlpha3": "PLW",
+      "isoAlpha2": "PW",
+      "isoNumeric": "585",
+      "name": "Palaos",
+      "officialName": "República de Palau",
+      "regionCode": "micronesia-polinesia",
+      "capitals": [
+        {
+          "name": "Ngerulmud",
+          "variants": []
+        }
+      ],
+      "latitude": 7.5,
+      "longitude": 134.5,
+      "areaKm2": 459,
+      "mapShapeId": "585"
+    },
+    {
+      "isoAlpha3": "PNG",
+      "isoAlpha2": "PG",
+      "isoNumeric": "598",
+      "name": "Papúa Nueva Guinea",
+      "officialName": "Estado Independiente de Papúa Nueva Guinea",
+      "regionCode": "australia-melanesia",
+      "capitals": [
+        {
+          "name": "Port Moresby",
+          "variants": []
+        }
+      ],
+      "latitude": -6,
+      "longitude": 147,
+      "areaKm2": 462840,
+      "mapShapeId": "598"
+    },
+    {
+      "isoAlpha3": "POL",
+      "isoAlpha2": "PL",
+      "isoNumeric": "616",
+      "name": "Polonia",
+      "officialName": "República de Polonia",
+      "regionCode": "europa-central-este",
+      "capitals": [
+        {
+          "name": "Varsovia",
+          "variants": [
+            "Warsaw",
+            "Warszawa"
+          ]
+        }
+      ],
+      "latitude": 52,
+      "longitude": 20,
+      "areaKm2": 312679,
+      "mapShapeId": "616"
+    },
+    {
+      "isoAlpha3": "PRK",
+      "isoAlpha2": "KP",
+      "isoNumeric": "408",
+      "name": "Corea del Norte",
+      "officialName": "República Popular Democrática de Corea",
+      "regionCode": "asia-oriental",
+      "capitals": [
+        {
+          "name": "Pionyang",
+          "variants": [
+            "Pyongyang"
+          ]
+        }
+      ],
+      "latitude": 40,
+      "longitude": 127,
+      "areaKm2": 120538,
+      "mapShapeId": "408"
+    },
+    {
+      "isoAlpha3": "PRT",
+      "isoAlpha2": "PT",
+      "isoNumeric": "620",
+      "name": "Portugal",
+      "officialName": "República Portuguesa",
+      "regionCode": "europa-sur",
+      "capitals": [
+        {
+          "name": "Lisboa",
+          "variants": [
+            "Lisbon"
+          ]
+        }
+      ],
+      "latitude": 39.5,
+      "longitude": -8,
+      "areaKm2": 92090,
+      "mapShapeId": "620"
+    },
+    {
+      "isoAlpha3": "PRY",
+      "isoAlpha2": "PY",
+      "isoNumeric": "600",
+      "name": "Paraguay",
+      "officialName": "República de Paraguay",
+      "regionCode": "sudamerica",
+      "capitals": [
+        {
+          "name": "Asunción",
+          "variants": []
+        }
+      ],
+      "latitude": -23,
+      "longitude": -58,
+      "areaKm2": 406752,
+      "mapShapeId": "600"
+    },
+    {
+      "isoAlpha3": "PSE",
+      "isoAlpha2": "PS",
+      "isoNumeric": "275",
+      "name": "Palestina",
+      "officialName": "Estado de Palestina",
+      "regionCode": "oriente-medio",
+      "capitals": [
+        {
+          "name": "Jerusalén Este",
+          "variants": [
+            "Jerusalén Oriental",
+            "East Jerusalem"
+          ]
+        },
+        {
+          "name": "Ramala",
+          "variants": [
+            "Ramallah"
+          ]
+        }
+      ],
+      "latitude": 31.9,
+      "longitude": 35.2,
+      "areaKm2": 6220,
+      "mapShapeId": "275"
+    },
+    {
+      "isoAlpha3": "QAT",
+      "isoAlpha2": "QA",
+      "isoNumeric": "634",
+      "name": "Catar",
+      "officialName": "Estado de Qatar",
+      "regionCode": "oriente-medio",
+      "capitals": [
+        {
+          "name": "Doha",
+          "variants": []
+        }
+      ],
+      "latitude": 25.5,
+      "longitude": 51.25,
+      "areaKm2": 11586,
+      "mapShapeId": "634"
+    },
+    {
+      "isoAlpha3": "ROU",
+      "isoAlpha2": "RO",
+      "isoNumeric": "642",
+      "name": "Rumania",
+      "officialName": "Rumania",
+      "regionCode": "balcanes",
+      "capitals": [
+        {
+          "name": "Bucarest",
+          "variants": [
+            "Bucharest",
+            "Bucuresti"
+          ]
+        }
+      ],
+      "latitude": 46,
+      "longitude": 25,
+      "areaKm2": 238391,
+      "mapShapeId": "642"
+    },
+    {
+      "isoAlpha3": "RUS",
+      "isoAlpha2": "RU",
+      "isoNumeric": "643",
+      "name": "Rusia",
+      "officialName": "Federación de Rusia",
+      "regionCode": "europa-central-este",
+      "capitals": [
+        {
+          "name": "Moscú",
+          "variants": [
+            "Moscow",
+            "Moskva"
+          ]
+        }
+      ],
+      "latitude": 60,
+      "longitude": 100,
+      "areaKm2": 17098242,
+      "mapShapeId": "643"
+    },
+    {
+      "isoAlpha3": "RWA",
+      "isoAlpha2": "RW",
+      "isoNumeric": "646",
+      "name": "Ruanda",
+      "officialName": "República de Rwanda",
+      "regionCode": "africa-oriental",
+      "capitals": [
+        {
+          "name": "Kigali",
+          "variants": []
+        }
+      ],
+      "latitude": -2,
+      "longitude": 30,
+      "areaKm2": 26338,
+      "mapShapeId": "646"
+    },
+    {
+      "isoAlpha3": "SAU",
+      "isoAlpha2": "SA",
+      "isoNumeric": "682",
+      "name": "Arabia Saudí",
+      "officialName": "Reino de Arabia Saudita",
+      "regionCode": "oriente-medio",
+      "capitals": [
+        {
+          "name": "Riad",
+          "variants": [
+            "Riyadh",
+            "Riyad"
+          ]
+        }
+      ],
+      "latitude": 25,
+      "longitude": 45,
+      "areaKm2": 2149690,
+      "mapShapeId": "682"
+    },
+    {
+      "isoAlpha3": "SDN",
+      "isoAlpha2": "SD",
+      "isoNumeric": "729",
+      "name": "Sudán",
+      "officialName": "República de Sudán",
+      "regionCode": "africa-norte",
+      "capitals": [
+        {
+          "name": "Jartum",
+          "variants": [
+            "Khartoum"
+          ]
+        }
+      ],
+      "latitude": 15,
+      "longitude": 30,
+      "areaKm2": 1886068,
+      "mapShapeId": "729"
+    },
+    {
+      "isoAlpha3": "SEN",
+      "isoAlpha2": "SN",
+      "isoNumeric": "686",
+      "name": "Senegal",
+      "officialName": "República de Senegal",
+      "regionCode": "africa-occidental",
+      "capitals": [
+        {
+          "name": "Dakar",
+          "variants": []
+        }
+      ],
+      "latitude": 14,
+      "longitude": -14,
+      "areaKm2": 196722,
+      "mapShapeId": "686"
+    },
+    {
+      "isoAlpha3": "SGP",
+      "isoAlpha2": "SG",
+      "isoNumeric": "702",
+      "name": "Singapur",
+      "officialName": "República de Singapur",
+      "regionCode": "sudeste-asiatico",
+      "capitals": [
+        {
+          "name": "Singapur",
+          "variants": [
+            "Singapore"
+          ]
+        }
+      ],
+      "latitude": 1.36666666,
+      "longitude": 103.8,
+      "areaKm2": 710,
+      "mapShapeId": "702"
+    },
+    {
+      "isoAlpha3": "SLB",
+      "isoAlpha2": "SB",
+      "isoNumeric": "090",
+      "name": "Islas Salomón",
+      "officialName": "Islas Salomón",
+      "regionCode": "australia-melanesia",
+      "capitals": [
+        {
+          "name": "Honiara",
+          "variants": []
+        }
+      ],
+      "latitude": -8,
+      "longitude": 159,
+      "areaKm2": 28896,
+      "mapShapeId": "090"
+    },
+    {
+      "isoAlpha3": "SLE",
+      "isoAlpha2": "SL",
+      "isoNumeric": "694",
+      "name": "Sierra Leona",
+      "officialName": "República de Sierra Leona",
+      "regionCode": "africa-occidental",
+      "capitals": [
+        {
+          "name": "Freetown",
+          "variants": []
+        }
+      ],
+      "latitude": 8.5,
+      "longitude": -11.5,
+      "areaKm2": 71740,
+      "mapShapeId": "694"
+    },
+    {
+      "isoAlpha3": "SLV",
+      "isoAlpha2": "SV",
+      "isoNumeric": "222",
+      "name": "El Salvador",
+      "officialName": "República de El Salvador",
+      "regionCode": "norteamerica-centroamerica",
+      "capitals": [
+        {
+          "name": "San Salvador",
+          "variants": []
+        }
+      ],
+      "latitude": 13.83333333,
+      "longitude": -88.91666666,
+      "areaKm2": 21041,
+      "mapShapeId": "222"
+    },
+    {
+      "isoAlpha3": "SMR",
+      "isoAlpha2": "SM",
+      "isoNumeric": "674",
+      "name": "San Marino",
+      "officialName": "Serenísima República de San Marino",
+      "regionCode": "europa-sur",
+      "capitals": [
+        {
+          "name": "San Marino",
+          "variants": [
+            "Ciudad de San Marino",
+            "City of San Marino"
+          ]
+        }
+      ],
+      "latitude": 43.76666666,
+      "longitude": 12.41666666,
+      "areaKm2": 61,
+      "mapShapeId": "674"
+    },
+    {
+      "isoAlpha3": "SOM",
+      "isoAlpha2": "SO",
+      "isoNumeric": "706",
+      "name": "Somalia",
+      "officialName": "República Federal de Somalia",
+      "regionCode": "africa-oriental",
+      "capitals": [
+        {
+          "name": "Mogadiscio",
+          "variants": [
+            "Mogadishu"
+          ]
+        }
+      ],
+      "latitude": 10,
+      "longitude": 49,
+      "areaKm2": 637657,
+      "mapShapeId": "706"
+    },
+    {
+      "isoAlpha3": "SRB",
+      "isoAlpha2": "RS",
+      "isoNumeric": "688",
+      "name": "Serbia",
+      "officialName": "República de Serbia",
+      "regionCode": "balcanes",
+      "capitals": [
+        {
+          "name": "Belgrado",
+          "variants": [
+            "Belgrade",
+            "Beograd"
+          ]
+        }
+      ],
+      "latitude": 44,
+      "longitude": 21,
+      "areaKm2": 88361,
+      "mapShapeId": "688"
+    },
+    {
+      "isoAlpha3": "SSD",
+      "isoAlpha2": "SS",
+      "isoNumeric": "728",
+      "name": "Sudán del Sur",
+      "officialName": "República de Sudán del Sur",
+      "regionCode": "africa-oriental",
+      "capitals": [
+        {
+          "name": "Yuba",
+          "variants": [
+            "Juba"
+          ]
+        }
+      ],
+      "latitude": 7,
+      "longitude": 30,
+      "areaKm2": 619745,
+      "mapShapeId": "728"
+    },
+    {
+      "isoAlpha3": "STP",
+      "isoAlpha2": "ST",
+      "isoNumeric": "678",
+      "name": "Santo Tomé y Príncipe",
+      "officialName": "República Democrática de Santo Tomé y Príncipe",
+      "regionCode": "africa-central",
+      "capitals": [
+        {
+          "name": "Santo Tomé",
+          "variants": [
+            "São Tomé"
+          ]
+        }
+      ],
+      "latitude": 1,
+      "longitude": 7,
+      "areaKm2": 964,
+      "mapShapeId": "678"
+    },
+    {
+      "isoAlpha3": "SUR",
+      "isoAlpha2": "SR",
+      "isoNumeric": "740",
+      "name": "Surinam",
+      "officialName": "República de Suriname",
+      "regionCode": "sudamerica",
+      "capitals": [
+        {
+          "name": "Paramaribo",
+          "variants": []
+        }
+      ],
+      "latitude": 4,
+      "longitude": -56,
+      "areaKm2": 163820,
+      "mapShapeId": "740"
+    },
+    {
+      "isoAlpha3": "SVK",
+      "isoAlpha2": "SK",
+      "isoNumeric": "703",
+      "name": "Eslovaquia",
+      "officialName": "República Eslovaca",
+      "regionCode": "europa-central-este",
+      "capitals": [
+        {
+          "name": "Bratislava",
+          "variants": []
+        }
+      ],
+      "latitude": 48.66666666,
+      "longitude": 19.5,
+      "areaKm2": 49037,
+      "mapShapeId": "703"
+    },
+    {
+      "isoAlpha3": "SVN",
+      "isoAlpha2": "SI",
+      "isoNumeric": "705",
+      "name": "Eslovenia",
+      "officialName": "República de Eslovenia",
+      "regionCode": "europa-central-este",
+      "capitals": [
+        {
+          "name": "Liubliana",
+          "variants": [
+            "Ljubljana"
+          ]
+        }
+      ],
+      "latitude": 46.11666666,
+      "longitude": 14.81666666,
+      "areaKm2": 20273,
+      "mapShapeId": "705"
+    },
+    {
+      "isoAlpha3": "SWE",
+      "isoAlpha2": "SE",
+      "isoNumeric": "752",
+      "name": "Suecia",
+      "officialName": "Reino de Suecia",
+      "regionCode": "europa-norte",
+      "capitals": [
+        {
+          "name": "Estocolmo",
+          "variants": [
+            "Stockholm"
+          ]
+        }
+      ],
+      "latitude": 62,
+      "longitude": 15,
+      "areaKm2": 450295,
+      "mapShapeId": "752"
+    },
+    {
+      "isoAlpha3": "SWZ",
+      "isoAlpha2": "SZ",
+      "isoNumeric": "748",
+      "name": "Esuatini",
+      "officialName": "Reino de Esuatini",
+      "regionCode": "africa-austral",
+      "capitals": [
+        {
+          "name": "Mbabane",
+          "variants": []
+        },
+        {
+          "name": "Lobamba",
+          "variants": []
+        }
+      ],
+      "latitude": -26.5,
+      "longitude": 31.5,
+      "areaKm2": 17364,
+      "mapShapeId": "748"
+    },
+    {
+      "isoAlpha3": "SYC",
+      "isoAlpha2": "SC",
+      "isoNumeric": "690",
+      "name": "Seychelles",
+      "officialName": "República de las Seychelles",
+      "regionCode": "africa-oriental",
+      "capitals": [
+        {
+          "name": "Victoria",
+          "variants": []
+        }
+      ],
+      "latitude": -4.58333333,
+      "longitude": 55.66666666,
+      "areaKm2": 452,
+      "mapShapeId": "690"
+    },
+    {
+      "isoAlpha3": "SYR",
+      "isoAlpha2": "SY",
+      "isoNumeric": "760",
+      "name": "Siria",
+      "officialName": "República Árabe Siria",
+      "regionCode": "oriente-medio",
+      "capitals": [
+        {
+          "name": "Damasco",
+          "variants": [
+            "Damascus"
+          ]
+        }
+      ],
+      "latitude": 35,
+      "longitude": 38,
+      "areaKm2": 185180,
+      "mapShapeId": "760"
+    },
+    {
+      "isoAlpha3": "TCD",
+      "isoAlpha2": "TD",
+      "isoNumeric": "148",
+      "name": "Chad",
+      "officialName": "República de Chad",
+      "regionCode": "africa-central",
+      "capitals": [
+        {
+          "name": "Yamena",
+          "variants": [
+            "N'Djamena"
+          ]
+        }
+      ],
+      "latitude": 15,
+      "longitude": 19,
+      "areaKm2": 1284000,
+      "mapShapeId": "148"
+    },
+    {
+      "isoAlpha3": "TGO",
+      "isoAlpha2": "TG",
+      "isoNumeric": "768",
+      "name": "Togo",
+      "officialName": "República de Togo",
+      "regionCode": "africa-occidental",
+      "capitals": [
+        {
+          "name": "Lomé",
+          "variants": []
+        }
+      ],
+      "latitude": 8,
+      "longitude": 1.16666666,
+      "areaKm2": 56785,
+      "mapShapeId": "768"
+    },
+    {
+      "isoAlpha3": "THA",
+      "isoAlpha2": "TH",
+      "isoNumeric": "764",
+      "name": "Tailandia",
+      "officialName": "Reino de Tailandia",
+      "regionCode": "sudeste-asiatico",
+      "capitals": [
+        {
+          "name": "Bangkok",
+          "variants": [
+            "Bangkoc"
+          ]
+        }
+      ],
+      "latitude": 15,
+      "longitude": 100,
+      "areaKm2": 513120,
+      "mapShapeId": "764"
+    },
+    {
+      "isoAlpha3": "TJK",
+      "isoAlpha2": "TJ",
+      "isoNumeric": "762",
+      "name": "Tayikistán",
+      "officialName": "República de Tayikistán",
+      "regionCode": "caucaso-asia-central",
+      "capitals": [
+        {
+          "name": "Dusambé",
+          "variants": [
+            "Dushanbe"
+          ]
+        }
+      ],
+      "latitude": 39,
+      "longitude": 71,
+      "areaKm2": 143100,
+      "mapShapeId": "762"
+    },
+    {
+      "isoAlpha3": "TKM",
+      "isoAlpha2": "TM",
+      "isoNumeric": "795",
+      "name": "Turkmenistán",
+      "officialName": "Turkmenistán",
+      "regionCode": "caucaso-asia-central",
+      "capitals": [
+        {
+          "name": "Asjabad",
+          "variants": [
+            "Ashgabat"
+          ]
+        }
+      ],
+      "latitude": 40,
+      "longitude": 60,
+      "areaKm2": 488100,
+      "mapShapeId": "795"
+    },
+    {
+      "isoAlpha3": "TLS",
+      "isoAlpha2": "TL",
+      "isoNumeric": "626",
+      "name": "Timor Oriental",
+      "officialName": "República Democrática de Timor-Leste",
+      "regionCode": "sudeste-asiatico",
+      "capitals": [
+        {
+          "name": "Dili",
+          "variants": []
+        }
+      ],
+      "latitude": -8.83333333,
+      "longitude": 125.91666666,
+      "areaKm2": 14874,
+      "mapShapeId": "626"
+    },
+    {
+      "isoAlpha3": "TON",
+      "isoAlpha2": "TO",
+      "isoNumeric": "776",
+      "name": "Tonga",
+      "officialName": "Reino de Tonga",
+      "regionCode": "micronesia-polinesia",
+      "capitals": [
+        {
+          "name": "Nukualofa",
+          "variants": [
+            "Nuku'alofa"
+          ]
+        }
+      ],
+      "latitude": -20,
+      "longitude": -175,
+      "areaKm2": 747,
+      "mapShapeId": "776"
+    },
+    {
+      "isoAlpha3": "TTO",
+      "isoAlpha2": "TT",
+      "isoNumeric": "780",
+      "name": "Trinidad y Tobago",
+      "officialName": "República de Trinidad y Tobago",
+      "regionCode": "caribe",
+      "capitals": [
+        {
+          "name": "Puerto España",
+          "variants": [
+            "Port of Spain"
+          ]
+        }
+      ],
+      "latitude": 11,
+      "longitude": -61,
+      "areaKm2": 5130,
+      "mapShapeId": "780"
+    },
+    {
+      "isoAlpha3": "TUN",
+      "isoAlpha2": "TN",
+      "isoNumeric": "788",
+      "name": "Túnez",
+      "officialName": "República de Túnez",
+      "regionCode": "africa-norte",
+      "capitals": [
+        {
+          "name": "Túnez",
+          "variants": [
+            "Tunis"
+          ]
+        }
+      ],
+      "latitude": 34,
+      "longitude": 9,
+      "areaKm2": 163610,
+      "mapShapeId": "788"
+    },
+    {
+      "isoAlpha3": "TUR",
+      "isoAlpha2": "TR",
+      "isoNumeric": "792",
+      "name": "Turquía",
+      "officialName": "República de Turquía",
+      "regionCode": "oriente-medio",
+      "capitals": [
+        {
+          "name": "Ankara",
+          "variants": []
+        }
+      ],
+      "latitude": 39,
+      "longitude": 35,
+      "areaKm2": 783562,
+      "mapShapeId": "792"
+    },
+    {
+      "isoAlpha3": "TUV",
+      "isoAlpha2": "TV",
+      "isoNumeric": "798",
+      "name": "Tuvalu",
+      "officialName": "Tuvalu",
+      "regionCode": "micronesia-polinesia",
+      "capitals": [
+        {
+          "name": "Funafuti",
+          "variants": []
+        }
+      ],
+      "latitude": -8,
+      "longitude": 178,
+      "areaKm2": 26,
+      "mapShapeId": null
+    },
+    {
+      "isoAlpha3": "TWN",
+      "isoAlpha2": "TW",
+      "isoNumeric": "158",
+      "name": "Taiwán",
+      "officialName": "República de China en Taiwán",
+      "regionCode": "asia-oriental",
+      "capitals": [
+        {
+          "name": "Taipéi",
+          "variants": []
+        }
+      ],
+      "latitude": 23.5,
+      "longitude": 121,
+      "areaKm2": 36193,
+      "mapShapeId": "158"
+    },
+    {
+      "isoAlpha3": "TZA",
+      "isoAlpha2": "TZ",
+      "isoNumeric": "834",
+      "name": "Tanzania",
+      "officialName": "República Unida de Tanzania",
+      "regionCode": "africa-oriental",
+      "capitals": [
+        {
+          "name": "Dodoma",
+          "variants": []
+        }
+      ],
+      "latitude": -6,
+      "longitude": 35,
+      "areaKm2": 945087,
+      "mapShapeId": "834"
+    },
+    {
+      "isoAlpha3": "UGA",
+      "isoAlpha2": "UG",
+      "isoNumeric": "800",
+      "name": "Uganda",
+      "officialName": "República de Uganda",
+      "regionCode": "africa-oriental",
+      "capitals": [
+        {
+          "name": "Kampala",
+          "variants": []
+        }
+      ],
+      "latitude": 1,
+      "longitude": 32,
+      "areaKm2": 241550,
+      "mapShapeId": "800"
+    },
+    {
+      "isoAlpha3": "UKR",
+      "isoAlpha2": "UA",
+      "isoNumeric": "804",
+      "name": "Ucrania",
+      "officialName": "Ucrania",
+      "regionCode": "europa-central-este",
+      "capitals": [
+        {
+          "name": "Kiev",
+          "variants": [
+            "Kyiv",
+            "Kyev"
+          ]
+        }
+      ],
+      "latitude": 49,
+      "longitude": 32,
+      "areaKm2": 603500,
+      "mapShapeId": "804"
+    },
+    {
+      "isoAlpha3": "URY",
+      "isoAlpha2": "UY",
+      "isoNumeric": "858",
+      "name": "Uruguay",
+      "officialName": "República Oriental del Uruguay",
+      "regionCode": "sudamerica",
+      "capitals": [
+        {
+          "name": "Montevideo",
+          "variants": []
+        }
+      ],
+      "latitude": -33,
+      "longitude": -56,
+      "areaKm2": 181034,
+      "mapShapeId": "858"
+    },
+    {
+      "isoAlpha3": "USA",
+      "isoAlpha2": "US",
+      "isoNumeric": "840",
+      "name": "Estados Unidos",
+      "officialName": "Estados Unidos de América",
+      "regionCode": "norteamerica-centroamerica",
+      "capitals": [
+        {
+          "name": "Washington D. C.",
+          "variants": [
+            "Washington",
+            "Washington DC"
+          ]
+        }
+      ],
+      "latitude": 38,
+      "longitude": -97,
+      "areaKm2": 9372610,
+      "mapShapeId": "840"
+    },
+    {
+      "isoAlpha3": "UZB",
+      "isoAlpha2": "UZ",
+      "isoNumeric": "860",
+      "name": "Uzbekistán",
+      "officialName": "República de Uzbekistán",
+      "regionCode": "caucaso-asia-central",
+      "capitals": [
+        {
+          "name": "Taskent",
+          "variants": [
+            "Tashkent"
+          ]
+        }
+      ],
+      "latitude": 41,
+      "longitude": 64,
+      "areaKm2": 447400,
+      "mapShapeId": "860"
+    },
+    {
+      "isoAlpha3": "VAT",
+      "isoAlpha2": "VA",
+      "isoNumeric": "336",
+      "name": "Vaticano",
+      "officialName": "Ciudad del Vaticano",
+      "regionCode": "europa-sur",
+      "capitals": [
+        {
+          "name": "Ciudad del Vaticano",
+          "variants": [
+            "Vaticano",
+            "Vatican City"
+          ]
+        }
+      ],
+      "latitude": 41.9,
+      "longitude": 12.45,
+      "areaKm2": 0.44,
+      "mapShapeId": "336"
+    },
+    {
+      "isoAlpha3": "VCT",
+      "isoAlpha2": "VC",
+      "isoNumeric": "670",
+      "name": "San Vicente y Granadinas",
+      "officialName": "San Vicente y las Granadinas",
+      "regionCode": "caribe",
+      "capitals": [
+        {
+          "name": "Kingstown",
+          "variants": []
+        }
+      ],
+      "latitude": 13.25,
+      "longitude": -61.2,
+      "areaKm2": 389,
+      "mapShapeId": "670"
+    },
+    {
+      "isoAlpha3": "VEN",
+      "isoAlpha2": "VE",
+      "isoNumeric": "862",
+      "name": "Venezuela",
+      "officialName": "República Bolivariana de Venezuela",
+      "regionCode": "sudamerica",
+      "capitals": [
+        {
+          "name": "Caracas",
+          "variants": []
+        }
+      ],
+      "latitude": 8,
+      "longitude": -66,
+      "areaKm2": 916445,
+      "mapShapeId": "862"
+    },
+    {
+      "isoAlpha3": "VNM",
+      "isoAlpha2": "VN",
+      "isoNumeric": "704",
+      "name": "Vietnam",
+      "officialName": "República Socialista de Vietnam",
+      "regionCode": "sudeste-asiatico",
+      "capitals": [
+        {
+          "name": "Hanói",
+          "variants": []
+        }
+      ],
+      "latitude": 16.16666666,
+      "longitude": 107.83333333,
+      "areaKm2": 331212,
+      "mapShapeId": "704"
+    },
+    {
+      "isoAlpha3": "VUT",
+      "isoAlpha2": "VU",
+      "isoNumeric": "548",
+      "name": "Vanuatu",
+      "officialName": "República de Vanuatu",
+      "regionCode": "australia-melanesia",
+      "capitals": [
+        {
+          "name": "Port Vila",
+          "variants": []
+        }
+      ],
+      "latitude": -16,
+      "longitude": 167,
+      "areaKm2": 12189,
+      "mapShapeId": "548"
+    },
+    {
+      "isoAlpha3": "WSM",
+      "isoAlpha2": "WS",
+      "isoNumeric": "882",
+      "name": "Samoa",
+      "officialName": "Estado Independiente de Samoa",
+      "regionCode": "micronesia-polinesia",
+      "capitals": [
+        {
+          "name": "Apia",
+          "variants": []
+        }
+      ],
+      "latitude": -13.58333333,
+      "longitude": -172.33333333,
+      "areaKm2": 2842,
+      "mapShapeId": "882"
+    },
+    {
+      "isoAlpha3": "XKX",
+      "isoAlpha2": "XK",
+      "isoNumeric": null,
+      "name": "Kosovo",
+      "officialName": "República de Kosovo",
+      "regionCode": "balcanes",
+      "capitals": [
+        {
+          "name": "Pristina",
+          "variants": [
+            "Prishtina"
+          ]
+        }
+      ],
+      "latitude": 42.666667,
+      "longitude": 21.166667,
+      "areaKm2": 10908,
+      "mapShapeId": "Kosovo"
+    },
+    {
+      "isoAlpha3": "YEM",
+      "isoAlpha2": "YE",
+      "isoNumeric": "887",
+      "name": "Yemen",
+      "officialName": "República de Yemen",
+      "regionCode": "oriente-medio",
+      "capitals": [
+        {
+          "name": "Saná",
+          "variants": [
+            "Sanaa",
+            "Sana'a"
+          ]
+        }
+      ],
+      "latitude": 15,
+      "longitude": 48,
+      "areaKm2": 527968,
+      "mapShapeId": "887"
+    },
+    {
+      "isoAlpha3": "ZAF",
+      "isoAlpha2": "ZA",
+      "isoNumeric": "710",
+      "name": "Sudáfrica",
+      "officialName": "República de Sudáfrica",
+      "regionCode": "africa-austral",
+      "capitals": [
+        {
+          "name": "Pretoria",
+          "variants": []
+        },
+        {
+          "name": "Ciudad del Cabo",
+          "variants": [
+            "Cape Town"
+          ]
+        },
+        {
+          "name": "Bloemfontein",
+          "variants": []
+        }
+      ],
+      "latitude": -29,
+      "longitude": 24,
+      "areaKm2": 1221037,
+      "mapShapeId": "710"
+    },
+    {
+      "isoAlpha3": "ZMB",
+      "isoAlpha2": "ZM",
+      "isoNumeric": "894",
+      "name": "Zambia",
+      "officialName": "República de Zambia",
+      "regionCode": "africa-austral",
+      "capitals": [
+        {
+          "name": "Lusaka",
+          "variants": []
+        }
+      ],
+      "latitude": -15,
+      "longitude": 30,
+      "areaKm2": 752612,
+      "mapShapeId": "894"
+    },
+    {
+      "isoAlpha3": "ZWE",
+      "isoAlpha2": "ZW",
+      "isoNumeric": "716",
+      "name": "Zimbabue",
+      "officialName": "República de Zimbabue",
+      "regionCode": "africa-austral",
+      "capitals": [
+        {
+          "name": "Harare",
+          "variants": []
+        }
+      ],
+      "latitude": -20,
+      "longitude": 30,
+      "areaKm2": 390757,
+      "mapShapeId": "716"
+    }
+  ]
+}
