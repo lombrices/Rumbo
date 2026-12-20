@@ -10,7 +10,7 @@ Juego web para aprender las capitales de los 197 países del mundo, con un camin
 Requisitos: Node.js 22 y Docker (o un PostgreSQL 16 propio).
 
 ```bash
-docker compose up -d                 # PostgreSQL con las bases rumbo y rumbo_test
+docker compose up -d                 # PostgreSQL en el puerto 5433, con las bases rumbo y rumbo_test
 
 cd backend
 cp .env.example .env
@@ -25,6 +25,14 @@ npm run dev                          # web en http://localhost:3000/paises
 ```
 
 `npm run db:setup -- --reset` borra el esquema y lo vuelve a crear (solo desarrollo).
+
+### Si algo falla
+
+- **El backend no arranca y dice que no puede conectar con PostgreSQL**: la base no está corriendo. Ejecuta `docker compose up -d` en la raíz del repo y revisa que `DATABASE_URL` en `backend/.env` apunte a ella.
+- **`password authentication failed for user "rumbo"`**: el backend está hablando con otro PostgreSQL (por ejemplo, uno instalado en tu computador en el puerto 5432). El de Docker usa el puerto 5433: revisa que `DATABASE_URL` en `backend/.env` diga `localhost:5433`.
+- **El backend dice que falta el esquema de Rumbo**: ejecuta `npm run db:setup` en `backend/`.
+- **La web abre en otro puerto (3002, por ejemplo)**: Next.js usa el siguiente puerto libre si el 3000 está ocupado. Usa la dirección que muestra la terminal del frontend, terminada en `/paises`.
+- **La página de países muestra un error**: el mensaje indica la URL del backend que intentó usar. Comprueba que el backend esté corriendo en esa dirección (por defecto `http://localhost:3001`) o cambia `API_URL` en `frontend/.env.local`.
 
 ## Datos de países
 

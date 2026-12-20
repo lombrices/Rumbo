@@ -1,0 +1,32 @@
+:root {
+  --ocean: #0e3a5b;
+  --unseen: #d9dee3;
+  --turquoise: #14b8a6;
+  --sun: #facc15;
+  --coral: #f25f5c;
+  --amber: #f59e0b;
+  --green: #22c55e;
+  --ink: #12263a;
+  --muted: #5b6b7a;
+  --surface: #ffffff;
+  --background: #f3f7fa;
+  --radius: 16px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  font-family: var(--font-nunito), system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
