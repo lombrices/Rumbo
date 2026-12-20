@@ -55,7 +55,8 @@ La sesión es una cookie `httpOnly` (`rumbo_session`) que crea el backend; en la
 ## Qué se puede probar
 
 - `/leccion`: elige un continente y juega una lección de 10 preguntas de opción múltiple (país → capital con la bandera, y capital → país con banderas en las opciones). Teclas 1-4 para responder y Enter para continuar. Lo que fallas vuelve al final de la misma lección hasta que lo aciertes.
-- **Entrar con Google** (arriba a la derecha): cada respuesta se guarda en PostgreSQL y cada país tiene un dominio de 0 a 5. Acertar a la primera sube un nivel y aleja el próximo repaso (10 minutos, 1, 3, 7 y 21 días); fallar baja dos niveles y deja el país para repasar ya. Las lecciones siguientes traen primero hasta 6 repasos pendientes (marcados "Repaso") y el resto son países nuevos.
+- `/`: inicio para **entrar con Google** o **jugar como invitado** (sin guardar el progreso; la página lo advierte).
+- **Con cuenta de Google**: cada respuesta se guarda en PostgreSQL y cada país tiene un dominio de 0 a 5. Acertar a la primera sube un nivel y aleja el próximo repaso (10 minutos, 1, 3, 7 y 21 días); fallar baja dos niveles y deja el país para repasar ya. Las lecciones siguientes traen primero hasta 6 repasos pendientes (marcados "Repaso") y el resto son países nuevos.
 - `/paises`: lista completa de países para revisar los datos.
 
 API del backend:

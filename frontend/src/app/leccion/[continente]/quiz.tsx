@@ -256,13 +256,6 @@ function Results({ lesson, answers, levels, saveProgress, saveFailed, loginUrl }
             ? "Buen comienzo. Las que fallaste volverán pronto."
             : "Buen comienzo. Repasa las que fallaste."
           : "Cada lección suma. ¡Inténtalo otra vez!";
-  // Primero lo fallado, después de menor a mayor dominio.
-  const byMastery = [...answers].sort(
-    (a, b) =>
-      Number(a.correct) - Number(b.correct) ||
-      (levels[a.question.country.isoAlpha3] ?? 0) - (levels[b.question.country.isoAlpha3] ?? 0),
-  );
-
   return (
     <div className={styles.results}>
       <p className={styles.resultsKicker}>Lección de {lesson.continent.name} completada</p>
@@ -275,21 +268,21 @@ function Results({ lesson, answers, levels, saveProgress, saveFailed, loginUrl }
       {saveProgress ? (
         <section className={styles.mastery}>
           <h2>Tu dominio</h2>
-          <ul>
-            {byMastery.map(({ question, correct }) => {
-              const level = levels[question.country.isoAlpha3];
-              return (
-                <li key={question.id}>
-                  <span className={`fi fi-${question.country.flagCode}`} aria-hidden />
-                  <span className={styles.masteryName}>
-                    <strong>{question.country.name}</strong>
-                    {!correct && <>: {question.capital}</>}
-                  </span>
-                  {level !== undefined && <LevelDots level={level} />}
-                </li>
-              );
-            })}
-          </ul>
+          <p className={styles.masteryHelp}>
+            Cada capital tiene {MAX_LEVEL} puntos. Si aciertas a la primera, ganas un punto y
+            tarda más en volver. Si fallas, pierdes dos y vuelve pronto para repasarla.
+          </p>
+          <MasteryList
+            title="Para repasar"
+            answers={missed}
+            levels={levels}
+            showCapital
+          />
+          <MasteryList
+            title="Acertaste"
+            answers={answers.filter((a) => a.correct)}
+            levels={levels}
+          />
           {saveFailed && (
             <p className={styles.saveError}>
               Algunas respuestas no se pudieron guardar. Revisa que el backend esté corriendo.
@@ -337,19 +330,66 @@ function Results({ lesson, answers, levels, saveProgress, saveFailed, loginUrl }
   );
 }
 
-/** Nivel de dominio 0 a 5 como puntos; el color cambia con el nivel y el texto lo dice. */
-function LevelDots({ level }: { level: number }) {
-  const tone = level <= 1 ? styles.levelLow : level <= 3 ? styles.levelMid : styles.levelHigh;
+function MasteryList({
+  title,
+  answers,
+  levels,
+  showCapital = false,
+}: {
+  title: string;
+  answers: Answer[];
+  levels: Record<string, number>;
+  showCapital?: boolean;
+}) {
+  if (answers.length === 0) return null;
   return (
-    <span
-      className={`${styles.levelDots} ${tone}`}
-      role="img"
-      aria-label={`Dominio ${level} de ${MAX_LEVEL}`}
-      title={`Dominio ${level} de ${MAX_LEVEL}`}
-    >
-      {Array.from({ length: MAX_LEVEL }, (_, i) => (
-        <span key={i} className={`${styles.levelDot} ${i < level ? styles.levelDotOn : ""}`} />
-      ))}
+    <>
+      <h3 className={styles.masteryGroup}>{title}</h3>
+      <ul>
+        {answers.map(({ question }) => {
+          const level = levels[question.country.isoAlpha3];
+          return (
+            <li key={question.id}>
+              <span className={`fi fi-${question.country.flagCode}`} aria-hidden />
+              <span className={styles.masteryName}>
+                <strong>{question.country.name}</strong>
+                {showCapital && <>: {question.capital}</>}
+              </span>
+              {level !== undefined && <MasteryLevel level={level} />}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+/** Nombre del nivel de dominio, para que los puntos se entiendan sin leyenda. */
+function levelName(level: number): string {
+  if (level === 0) return "Por aprender";
+  if (level <= 2) return "Aprendiendo";
+  if (level < MAX_LEVEL) return "Casi la sabes";
+  return "Dominada";
+}
+
+/** Nivel de dominio con su nombre y puntos llenos de 0 a 5; el color acompaña al texto. */
+function MasteryLevel({ level }: { level: number }) {
+  const tone =
+    level === 0
+      ? styles.levelNone
+      : level <= 2
+        ? styles.levelLow
+        : level < MAX_LEVEL
+          ? styles.levelMid
+          : styles.levelHigh;
+  return (
+    <span className={`${styles.level} ${tone}`} title={`Dominio ${level} de ${MAX_LEVEL}`}>
+      <span className={styles.levelName}>{levelName(level)}</span>
+      <span className={styles.levelDots} aria-label={`${level} de ${MAX_LEVEL} puntos`} role="img">
+        {Array.from({ length: MAX_LEVEL }, (_, i) => (
+          <span key={i} className={`${styles.levelDot} ${i < level ? styles.levelDotOn : ""}`} />
+        ))}
+      </span>
     </span>
   );
 }

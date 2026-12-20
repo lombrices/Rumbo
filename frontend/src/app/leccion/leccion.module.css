@@ -473,10 +473,37 @@
   min-width: 0;
 }
 
+.masteryHelp {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+
+.masteryGroup {
+  font-size: 0.85rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+.level {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.levelName {
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
 .levelDots {
   display: inline-flex;
   gap: 3px;
-  flex-shrink: 0;
 }
 
 .levelDot {
@@ -486,12 +513,28 @@
   background: var(--unseen);
 }
 
+.levelNone .levelName {
+  color: #b42318;
+}
+
+.levelLow .levelName {
+  color: #a16207;
+}
+
 .levelLow .levelDotOn {
-  background: var(--coral);
+  background: var(--amber);
+}
+
+.levelMid .levelName {
+  color: #0f766e;
 }
 
 .levelMid .levelDotOn {
-  background: var(--amber);
+  background: var(--turquoise);
+}
+
+.levelHigh .levelName {
+  color: #15803d;
 }
 
 .levelHigh .levelDotOn {
