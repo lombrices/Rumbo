@@ -1,0 +1,243 @@
+/* Camino de un continente, estilo Duolingo: unidades y lecciones en zigzag. */
+
+.status {
+  color: var(--muted);
+  padding: 32px 0;
+  text-align: center;
+}
+
+.hero {
+  background: var(--ocean);
+  color: #fff;
+  padding: 16px 16px 32px;
+  text-align: center;
+}
+
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.back {
+  font-weight: 800;
+  text-decoration: none;
+  opacity: 0.9;
+}
+
+.heroText {
+  margin-top: 24px;
+}
+
+.heroText h1 {
+  font-size: 2.4rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.heroText p {
+  margin-top: 6px;
+  font-size: 1.05rem;
+  opacity: 0.85;
+}
+
+.reviewButton {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 12px 24px;
+  border-radius: var(--radius);
+  background: var(--sun);
+  box-shadow: 0 4px 0 #c9a40f;
+  color: var(--ocean);
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.reviewButton:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.content {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.guestNotice {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: #fff7e6;
+  color: #92400e;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.guestNotice a {
+  font-weight: 900;
+}
+
+.unit + .unit {
+  margin-top: 40px;
+}
+
+.unitHeader {
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  background: var(--turquoise);
+  box-shadow: 0 4px 0 #0f8f81;
+  color: #fff;
+}
+
+.unitNumber {
+  font-weight: 800;
+  opacity: 0.85;
+  font-size: 0.95rem;
+}
+
+.unitHeader h2 {
+  font-size: 1.4rem;
+  font-weight: 900;
+}
+
+.lessons {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 52px;
+  padding-top: 56px;
+}
+
+.lessonItem {
+  display: flex;
+  /* Deja lugar a la burbuja "Empezar" sobre la lección que sigue. */
+  scroll-margin-top: 80px;
+  justify-content: center;
+  width: 160px;
+}
+
+.nodeLink {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.nodeLink[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.node {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #fff;
+  background: var(--turquoise);
+  box-shadow: 0 6px 0 #0f8f81;
+  transition: transform 0.1s;
+}
+
+a.nodeLink:hover .node,
+a.nodeLink:focus-visible .node {
+  transform: scale(1.06);
+}
+
+a.nodeLink:active .node {
+  transform: translateY(6px);
+  box-shadow: none;
+}
+
+a.nodeLink:focus-visible {
+  outline: 3px solid var(--turquoise);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
+.node_completed {
+  background: var(--sun);
+  box-shadow: 0 6px 0 #c9a40f;
+  color: var(--ocean);
+}
+
+.node_current {
+  width: 84px;
+  height: 84px;
+  box-shadow:
+    0 6px 0 #0f8f81,
+    0 0 0 8px rgb(20 184 166 / 0.25);
+}
+
+.node_locked {
+  background: var(--unseen);
+  box-shadow: 0 6px 0 #c3cad1;
+  font-size: 1.4rem;
+}
+
+.nodeTitle {
+  font-weight: 900;
+  color: var(--ocean);
+}
+
+.nodeLink[aria-disabled="true"] .nodeTitle {
+  color: var(--muted);
+}
+
+.nodeFlags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  max-width: 150px;
+}
+
+.nodeFlags .fi {
+  width: 18px;
+  height: 13px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+.nodeLink[aria-disabled="true"] .nodeFlags {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.startBubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  padding: 6px 12px;
+  border: 2px solid var(--unseen);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--turquoise);
+  font-weight: 900;
+  white-space: nowrap;
+  animation: bob 1.6s ease-in-out infinite;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .startBubble {
+    animation: none;
+  }
+}

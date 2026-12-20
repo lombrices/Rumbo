@@ -8,9 +8,22 @@ const valid = {
   chosenOptionId: 'ARG',
 };
 
+const written = {
+  lessonId: valid.lessonId,
+  isoAlpha3: 'CHL',
+  questionType: 'write-capital',
+  typedAnswer: 'santiago',
+};
+
 describe('parseAnswerInput', () => {
-  it('acepta un cuerpo válido', () => {
+  it('acepta una respuesta de opción múltiple', () => {
     expect(parseAnswerInput({ ...valid, extra: 1 })).toEqual(valid);
+  });
+
+  it('acepta una respuesta escrita, sin opción elegida', () => {
+    expect(parseAnswerInput({ ...written, chosenOptionId: 'X' })).toEqual(
+      written,
+    );
   });
 
   it.each([
@@ -19,6 +32,8 @@ describe('parseAnswerInput', () => {
     ['ISO en minúsculas', { ...valid, isoAlpha3: 'chl' }],
     ['tipo desconocido', { ...valid, questionType: 'map' }],
     ['opción vacía', { ...valid, chosenOptionId: '' }],
+    ['escribir sin texto', { ...written, typedAnswer: undefined }],
+    ['escribir con texto enorme', { ...written, typedAnswer: 'a'.repeat(101) }],
   ])('responde 400 con %s', (_, body) => {
     expect(() => parseAnswerInput(body)).toThrow(BadRequestException);
   });

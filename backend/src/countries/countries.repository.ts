@@ -38,10 +38,10 @@ export class CountriesRepository {
 
   /**
    * Países con sus capitales y el orden de su continente y región.
-   * Con `continentCode`, solo los de ese continente.
+   * Con `continentCode`, solo los de ese continente; con `isoAlpha3`, solo ese país.
    */
   async findAll(
-    filter: { continentCode?: string } = {},
+    filter: { continentCode?: string; isoAlpha3?: string } = {},
   ): Promise<CountryRow[]> {
     const { rows } = await this.pool.query<CountryRow>(
       `
@@ -63,9 +63,10 @@ export class CountriesRepository {
         FROM capitals k
         WHERE k.country_id = c.id
       ) cap
-      WHERE $1::text IS NULL OR ct.code = $1
+      WHERE ($1::text IS NULL OR ct.code = $1)
+        AND ($2::text IS NULL OR c.iso_alpha3 = $2)
     `,
-      [filter.continentCode ?? null],
+      [filter.continentCode ?? null, filter.isoAlpha3 ?? null],
     );
     return rows;
   }

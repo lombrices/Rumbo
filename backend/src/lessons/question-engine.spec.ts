@@ -1,6 +1,7 @@
 import type { CountryDto } from '../countries/country.types.js';
 import { shuffle, type Random } from '../common/random.js';
 import {
+  buildPathQuestions,
   buildQuizQuestions,
   LESSON_SIZE,
   primaryCapital,
@@ -178,6 +179,45 @@ describe('buildQuizQuestions', () => {
 
   it('falla si no hay países suficientes para 4 opciones', () => {
     expect(() => quiz(continent.slice(0, 3))).toThrow(/al menos 4 países/);
+  });
+});
+
+describe('buildPathQuestions', () => {
+  const group = continent.slice(0, 5);
+
+  it('elegir: cada país en las dos direcciones, primero país → capital', () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const questions = buildPathQuestions('elegir', group, continent, {
+        random: seeded(seed),
+      });
+      expect(questions).toHaveLength(10);
+      expect(
+        questions.slice(0, 5).every((q) => q.type === 'country-to-capital'),
+      ).toBe(true);
+      expect(
+        questions.slice(5).every((q) => q.type === 'capital-to-country'),
+      ).toBe(true);
+      for (const half of [questions.slice(0, 5), questions.slice(5)]) {
+        expect(new Set(half.map((q) => q.country.isoAlpha3)).size).toBe(5);
+      }
+      // El mismo país no sale dos veces seguidas.
+      expect(questions[4].country.isoAlpha3).not.toBe(
+        questions[5].country.isoAlpha3,
+      );
+      expect(new Set(questions.map((q) => q.id)).size).toBe(10);
+    }
+  });
+
+  it('escribir: una pregunta por país, sin opciones', () => {
+    const questions = buildPathQuestions('escribir', group, continent, {
+      random: seeded(9),
+    });
+    expect(questions).toHaveLength(5);
+    expect(questions.every((q) => q.type === 'write-capital')).toBe(true);
+    expect(questions.every((q) => !('options' in q))).toBe(true);
+    expect(new Set(questions.map((q) => q.country.isoAlpha3))).toEqual(
+      new Set(group.map((c) => c.isoAlpha3)),
+    );
   });
 });
 

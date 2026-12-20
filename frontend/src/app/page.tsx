@@ -10,7 +10,7 @@ async function ContinentList() {
     <ul className={styles.continents}>
       {continents.map((continent) => (
         <li key={continent.code}>
-          <Link href={`/leccion/${continent.code}`} className={styles.continent}>
+          <Link href={`/camino/${continent.code}`} className={styles.continent}>
             <span className={styles.continentName}>{continent.name}</span>
             <span className={styles.continentCount}>{continent.countryCount} países</span>
           </Link>

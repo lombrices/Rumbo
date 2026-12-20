@@ -3,10 +3,13 @@ import { shuffle, type Random } from '../common/random.js';
 import type { CountryDto } from '../countries/country.types.js';
 import type { LessonTarget } from '../progress/mastery-rules.js';
 import type {
-  QuestionType,
+  ChoiceQuestionDto,
+  ChoiceQuestionType,
+  PathLessonKind,
+  QuestionDto,
   QuizOptionDto,
-  QuizQuestionDto,
-} from './quiz.types.js';
+  WriteQuestionDto,
+} from './lesson.types.js';
 
 export interface QuizOptions {
   /** Opciones por pregunta, contando la correcta. */
@@ -26,15 +29,10 @@ export function buildQuizQuestions(
   targets: LessonTarget[],
   pool: CountryDto[],
   { optionCount = OPTION_COUNT, random = Math.random }: QuizOptions = {},
-): QuizQuestionDto[] {
-  if (pool.length < optionCount) {
-    throw new Error(
-      `Se necesitan al menos ${optionCount} países para armar preguntas; hay ${pool.length}.`,
-    );
-  }
-
+): ChoiceQuestionDto[] {
+  assertPoolSize(pool, optionCount);
   const types = shuffle(
-    targets.map<QuestionType>((_, i) =>
+    targets.map<ChoiceQuestionType>((_, i) =>
       i % 2 === 0 ? 'country-to-capital' : 'capital-to-country',
     ),
     random,
@@ -45,14 +43,76 @@ export function buildQuizQuestions(
   );
 }
 
+/**
+ * Preguntas de una lección del camino. En "elegir", cada país sale dos veces:
+ * primero todos en "país → capital" y después todos en "capital → país". En
+ * "escribir", cada país sale una vez. Siempre en orden al azar.
+ */
+export function buildPathQuestions(
+  kind: PathLessonKind,
+  countries: CountryDto[],
+  pool: CountryDto[],
+  { optionCount = OPTION_COUNT, random = Math.random }: QuizOptions = {},
+): QuestionDto[] {
+  const targets = (list: CountryDto[]) =>
+    list.map((country) => ({ country, isReview: false }));
+  if (kind === 'escribir') {
+    return targets(shuffle(countries, random)).map((target, i) =>
+      buildWriteQuestion(target, i),
+    );
+  }
+  assertPoolSize(pool, optionCount);
+  const first = shuffle(countries, random);
+  const second = shuffle(countries, random);
+  // Que el mismo país no salga dos veces seguidas al cambiar de ronda.
+  if (second.length > 1 && second[0] === first[first.length - 1]) {
+    second.push(second.shift()!);
+  }
+  return [
+    ...targets(first).map((t) => ({ t, type: 'country-to-capital' as const })),
+    ...targets(second).map((t) => ({ t, type: 'capital-to-country' as const })),
+  ].map(({ t, type }, i) =>
+    buildQuestion(t, type, pool, optionCount, random, i),
+  );
+}
+
+function buildWriteQuestion(
+  { country, isReview }: LessonTarget,
+  index: number,
+): WriteQuestionDto {
+  return {
+    id: `${index + 1}-${country.isoAlpha3}`,
+    type: 'write-capital',
+    isReview,
+    country: summary(country),
+    capital: primaryCapital(country),
+  };
+}
+
+function assertPoolSize(pool: CountryDto[], optionCount: number) {
+  if (pool.length < optionCount) {
+    throw new Error(
+      `Se necesitan al menos ${optionCount} países para armar preguntas; hay ${pool.length}.`,
+    );
+  }
+}
+
+function summary(country: CountryDto) {
+  return {
+    isoAlpha3: country.isoAlpha3,
+    name: country.name,
+    flagCode: country.flagCode,
+  };
+}
+
 function buildQuestion(
   { country, isReview }: LessonTarget,
-  type: QuestionType,
+  type: ChoiceQuestionType,
   pool: CountryDto[],
   optionCount: number,
   random: Random,
   index: number,
-): QuizQuestionDto {
+): ChoiceQuestionDto {
   const toOption = (c: CountryDto): QuizOptionDto =>
     type === 'country-to-capital'
       ? { id: c.isoAlpha3, label: primaryCapital(c), flagCode: null }
@@ -69,11 +129,7 @@ function buildQuestion(
     id: `${index + 1}-${country.isoAlpha3}`,
     type,
     isReview,
-    country: {
-      isoAlpha3: country.isoAlpha3,
-      name: country.name,
-      flagCode: country.flagCode,
-    },
+    country: summary(country),
     capital: primaryCapital(country),
     options: shuffle([correct, ...distractors], random),
     correctOptionId: correct.id,

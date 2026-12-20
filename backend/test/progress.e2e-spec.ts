@@ -9,8 +9,12 @@ import { AuthRepository } from '../src/auth/auth.repository.js';
 import { AuthService } from '../src/auth/auth.service.js';
 import { migrate } from '../src/database/migrate.js';
 import { seedCountries } from '../src/database/seeds/seed-countries.js';
-import type { QuizLessonDto } from '../src/lessons/quiz.types.js';
-import type { AnswerResultDto } from '../src/progress/progress.types.js';
+import type {
+  ChoiceQuestionDto,
+  LessonDto,
+  PathDto,
+} from '../src/lessons/lesson.types.js';
+import type { AnswerResultDto } from '../src/lessons/answer-input.js';
 
 // Usa una base desechable: el test borra y recrea su esquema.
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -54,11 +58,37 @@ describe.skipIf(!databaseUrl)('Login y progreso (e2e, PostgreSQL)', () => {
 
   const http = () => request(app.getHttpServer());
   const answer = (body: Record<string, string>) =>
-    http().post('/progress/answers').set('Cookie', cookie).send(body);
+    http().post('/lessons/answers').set('Cookie', cookie).send(body);
 
-  it('sin sesión: /auth/me y /progress/answers responden 401', async () => {
+  it('sin sesión: /auth/me y /lessons/completions responden 401', async () => {
     await http().get('/auth/me').expect(401);
-    await http().post('/progress/answers').send({}).expect(401);
+    await http()
+      .post('/lessons/completions')
+      .send({ lessonKey: 'europa-norte-elegir-1' })
+      .expect(401);
+  });
+
+  it('sin sesión, /lessons/answers corrige pero no guarda', async () => {
+    const res = await http()
+      .post('/lessons/answers')
+      .send({
+        lessonId: '1c1d0f6e-2b4a-4e8f-8d3c-1a2b3c4d5e6f',
+        isoAlpha3: 'HUN',
+        questionType: 'write-capital',
+        typedAnswer: 'budapets',
+      })
+      .expect(200);
+    expect(res.body).toEqual({
+      isoAlpha3: 'HUN',
+      correct: true,
+      verdict: 'almost',
+      capital: 'Budapest',
+      matchedCapital: 'Budapest',
+      level: null,
+      dueAt: null,
+    });
+    const { rows } = await client.query('SELECT 1 FROM answers');
+    expect(rows).toHaveLength(0);
   });
 
   it('sin credenciales de Google, /auth/google responde 503 con la pista', async () => {
@@ -80,7 +110,7 @@ describe.skipIf(!databaseUrl)('Login y progreso (e2e, PostgreSQL)', () => {
         .get('/lessons/quiz?continent=europa')
         .set('Cookie', cookie)
         .expect(200)
-    ).body as QuizLessonDto;
+    ).body as LessonDto<ChoiceQuestionDto>;
     expect(first.questions.every((q) => !q.isReview)).toBe(true);
 
     const [missed, ...rest] = first.questions;
@@ -110,7 +140,7 @@ describe.skipIf(!databaseUrl)('Login y progreso (e2e, PostgreSQL)', () => {
         .get('/lessons/quiz?continent=europa')
         .set('Cookie', cookie)
         .expect(200)
-    ).body as QuizLessonDto;
+    ).body as LessonDto<ChoiceQuestionDto>;
     const review = next.questions.find(
       (q) => q.country.isoAlpha3 === missed.country.isoAlpha3,
     );
@@ -153,6 +183,82 @@ describe.skipIf(!databaseUrl)('Login y progreso (e2e, PostgreSQL)', () => {
       questionType: 'capital-to-country',
       chosenOptionId: 'XXX',
     }).expect(404);
+  });
+
+  it('escribir: guarda la respuesta escrita y acepta otras capitales del país', async () => {
+    const res = await answer({
+      lessonId: '2c1d0f6e-2b4a-4e8f-8d3c-1a2b3c4d5e6f',
+      isoAlpha3: 'BOL',
+      questionType: 'write-capital',
+      typedAnswer: 'la paz',
+    }).expect(200);
+    expect(res.body).toMatchObject({
+      correct: true,
+      verdict: 'correct',
+      capital: 'Sucre',
+      matchedCapital: 'La Paz',
+      level: 1,
+    });
+    const { rows } = await client.query<{ question_type: string }>(
+      `SELECT a.question_type FROM answers a
+       JOIN countries c ON c.id = a.country_id WHERE c.iso_alpha3 = 'BOL'`,
+    );
+    expect(rows).toEqual([{ question_type: 'write-capital' }]);
+  });
+
+  it('el camino se abre en orden al terminar lecciones', async () => {
+    const path = async () =>
+      (
+        await http()
+          .get('/lessons/path?continent=europa')
+          .set('Cookie', cookie)
+          .expect(200)
+      ).body as PathDto;
+
+    const before = await path();
+    const [first, second, third] = before.units[0].lessons;
+    expect([first.status, second.status, third.status]).toEqual([
+      'current',
+      'locked',
+      'locked',
+    ]);
+    expect(before.reviewsDue).toBeGreaterThan(0);
+
+    await http()
+      .post('/lessons/completions')
+      .set('Cookie', cookie)
+      .send({ lessonKey: first.key })
+      .expect(204);
+    // Repetirla no la cuenta dos veces.
+    await http()
+      .post('/lessons/completions')
+      .set('Cookie', cookie)
+      .send({ lessonKey: first.key })
+      .expect(204);
+
+    const after = await path();
+    expect(after.units[0].lessons.slice(0, 3).map((l) => l.status)).toEqual([
+      'completed',
+      'current',
+      'locked',
+    ]);
+    expect(after.completedCount).toBe(1);
+
+    await http()
+      .post('/lessons/completions')
+      .set('Cookie', cookie)
+      .send({ lessonKey: 'atlantida-elegir-1' })
+      .expect(404);
+    // La tercera sigue bloqueada: no se puede jugar ni terminar.
+    await http()
+      .get(`/lessons/path/${third.key}`)
+      .set('Cookie', cookie)
+      .expect(403);
+    await http()
+      .post('/lessons/completions')
+      .set('Cookie', cookie)
+      .send({ lessonKey: third.key })
+      .expect(403);
   });
 
   it('cerrar sesión invalida la cookie', async () => {

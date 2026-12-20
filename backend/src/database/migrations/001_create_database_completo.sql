@@ -2,6 +2,7 @@
 -- Este archivo es la fuente de verdad del esquema.
 -- Etapa 0: catálogo geográfico (continentes, regiones, países y capitales).
 -- Etapa 2: cuentas (login con Google), sesiones y progreso de cada jugador.
+-- Etapa 3: camino de lecciones (lecciones terminadas) y preguntas de escribir.
 
 BEGIN;
 
@@ -121,7 +122,7 @@ CREATE TABLE answers (
   country_id     SMALLINT    NOT NULL REFERENCES countries (id) ON DELETE CASCADE,
   lesson_id      UUID        NOT NULL,
   question_type  TEXT        NOT NULL
-                 CHECK (question_type IN ('country-to-capital', 'capital-to-country')),
+                 CHECK (question_type IN ('country-to-capital', 'capital-to-country', 'write-capital')),
   correct        BOOLEAN     NOT NULL,
   answered_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
   -- Reenviar la misma respuesta no la cuenta dos veces.
@@ -129,6 +130,16 @@ CREATE TABLE answers (
 );
 
 CREATE INDEX answers_user_id_answered_at_idx ON answers (user_id, answered_at);
+
+-- Lecciones del camino que cada jugador terminó; desbloquean la siguiente.
+CREATE TABLE lesson_completions (
+  user_id       UUID        NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  -- Lección del camino: "<región>-elegir-<n>" o "<región>-escribir-<n>".
+  lesson_key    TEXT        NOT NULL CHECK (lesson_key ~ '^[a-z0-9-]+-(elegir|escribir)-[0-9]+$'),
+  -- Primera vez que la terminó.
+  completed_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, lesson_key)
+);
 
 CREATE FUNCTION set_updated_at() RETURNS TRIGGER AS $$
 BEGIN

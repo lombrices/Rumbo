@@ -24,7 +24,7 @@ npm install
 npm run dev                          # web en http://localhost:3000
 ```
 
-`npm run db:setup -- --reset` borra el esquema y lo vuelve a crear (solo desarrollo). Úsalo también cuando cambie `001_create_database_completo.sql` (por ejemplo, al llegar las tablas de usuarios y progreso).
+`npm run db:setup -- --reset` borra el esquema y lo vuelve a crear (solo desarrollo). Úsalo también cuando cambie `001_create_database_completo.sql` (por ejemplo, al llegar las tablas de usuarios y progreso, o la de lecciones terminadas de la etapa 3).
 
 ### Login con Google
 
@@ -50,21 +50,30 @@ La sesión es una cookie `httpOnly` (`rumbo_session`) que crea el backend; en la
 - **Google dice `redirect_uri_mismatch`**: el URI de redireccionamiento del cliente en Google debe ser exactamente `GOOGLE_CALLBACK_URL` (por defecto `http://localhost:3001/auth/google/callback`).
 - **Vuelves a `/entrar` con "No se pudo entrar con Google"**: cancelaste el login, tu correo no está en los usuarios de prueba, o la cookie del login venció (hay 10 minutos). La terminal del backend dice el motivo.
 - **El backend falla con `relation "users" does not exist`**: tu base es de antes de las cuentas. Ejecuta `npm run db:setup -- --reset` en `backend/`.
+- **El backend falla con `relation "lesson_completions" does not exist`** (o el camino da error al terminar una lección): tu base es de antes de la etapa 3. Ejecuta `npm run db:setup -- --reset` en `backend/` (borra el progreso guardado).
 - **La página de países o de la lección muestra un error**: el mensaje indica la URL del backend que intentó usar. Comprueba que el backend esté corriendo en esa dirección (por defecto `http://localhost:3001`) o cambia `API_URL` en `frontend/.env.local`.
 
 ## Qué se puede probar
 
-- `/leccion/<continente>`: una lección de 10 preguntas de opción múltiple (país → capital con la bandera, y capital → país con banderas en las opciones). Teclas 1-4 para responder y Enter para continuar. Lo que fallas vuelve al final de la misma lección hasta que lo aciertes.
-- `/`: inicio con el juego: eliges un continente y empiezas. Arriba a la derecha, **Iniciar sesión** lleva a `/entrar`.
+- `/`: inicio con el juego: eliges un continente y entras a su camino. Arriba a la derecha, **Iniciar sesión** lleva a `/entrar`.
+- `/camino/<continente>`: el camino de lecciones, estilo Duolingo. Cada región es una unidad (Norte de Europa, Caribe...). Dentro de cada unidad vienen primero las lecciones de **elegir** (hasta 5 países; cada uno sale en "país → capital" y en "capital → país") y después las de **escribir** (hasta 10 países). Los países van de mayor a menor superficie.
+  - **Con cuenta**: las lecciones se abren en orden; terminar una abre la siguiente, también en la unidad que sigue. Si tienes capitales por repasar, arriba aparece **Repasar (N capitales)**.
+  - **Sin cuenta**: todas las lecciones están abiertas, pero el avance no se guarda (la página lo avisa).
+- `/camino/<continente>/<lección>` (por ejemplo `/camino/europa/europa-norte-elegir-1`): una lección. Teclas 1-4 para responder en opción múltiple y Enter para continuar. Lo que fallas vuelve al final de la misma lección hasta que lo aciertes.
+- **Escribir la capital**: se aceptan respuestas sin tildes ni mayúsculas, sin espacios ("buenosaires"), las variantes ("Kyiv") y cualquier capital del país ("La Paz" en Bolivia). Con un error de tipeo sale "¡Casi!" con la forma correcta, y cuenta como acierto. "No lo sé" muestra la respuesta.
+- `/repaso/<continente>`: lección de repaso con la repetición inteligente.
 - `/entrar`: entrar con Google o jugar como invitado (sin guardar el progreso; la página lo advierte).
-- **Con cuenta de Google**: cada respuesta se guarda en PostgreSQL y cada país tiene un dominio de 0 a 5. Acertar a la primera sube un nivel y aleja el próximo repaso (10 minutos, 1, 3, 7 y 21 días); fallar baja dos niveles y deja el país para repasar ya. Las lecciones siguientes traen primero hasta 6 repasos pendientes (marcados "Repaso") y el resto son países nuevos.
+- **Con cuenta de Google**: cada respuesta se guarda en PostgreSQL y cada país tiene un dominio de 0 a 5. Acertar a la primera sube un nivel y aleja el próximo repaso (10 minutos, 1, 3, 7 y 21 días); fallar baja dos niveles y deja el país para repasar ya. El repaso trae primero hasta 6 capitales pendientes (marcadas "Repaso") y el resto son países nuevos.
 - `/paises`: lista completa de países para revisar los datos.
 
 API del backend:
 
 - `GET /countries`, `GET /continents`.
-- `GET /lessons/quiz?continent=europa`: una lección nueva. Con sesión, los países salen según tu dominio; sin sesión, al azar. Las opciones incorrectas salen primero de la misma región.
-- `POST /progress/answers` (con sesión): guarda el primer intento de una pregunta y devuelve el nuevo dominio del país. El acierto se decide en el servidor.
+- `GET /lessons/path?continent=europa`: unidades y lecciones del continente, con el estado de cada una (con sesión) y cuántos repasos hay pendientes.
+- `GET /lessons/path/<lección>`: una partida de esa lección del camino. Con sesión, responde 403 si todavía está bloqueada.
+- `GET /lessons/quiz?continent=europa`: una lección de repaso. Con sesión, los países salen según tu dominio; sin sesión, al azar. Las opciones incorrectas salen primero de la misma región.
+- `POST /lessons/answers`: corrige el primer intento de una pregunta (opción múltiple o escrita) en el servidor. Con sesión, además lo guarda y devuelve el nuevo dominio del país.
+- `POST /lessons/completions` (con sesión): marca una lección del camino como terminada.
 - `GET /auth/google` y `GET /auth/google/callback` (login), `GET /auth/me`, `POST /auth/logout`.
 
 ## Datos de países

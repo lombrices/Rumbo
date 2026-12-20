@@ -541,3 +541,90 @@
   font-weight: 700;
   margin-top: 12px;
 }
+
+/* Escribir la capital */
+
+.writeForm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 16px;
+}
+
+.writeInput {
+  width: 100%;
+  padding: 16px;
+  border: 2px solid var(--unseen);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 4px 0 var(--unseen);
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--ink);
+  text-align: center;
+}
+
+.writeInput:focus {
+  border-color: var(--turquoise);
+  outline: none;
+}
+
+.writeInput_correct {
+  border-color: var(--green);
+  background: #eafaf0;
+  box-shadow: 0 4px 0 var(--green);
+}
+
+.writeInput_almost {
+  border-color: var(--amber);
+  background: #fff7e6;
+  box-shadow: 0 4px 0 var(--amber);
+}
+
+.writeInput_wrong {
+  border-color: var(--coral);
+  background: #feeeee;
+  box-shadow: 0 4px 0 var(--coral);
+  animation: shake 0.35s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .writeInput_wrong {
+    animation: none;
+  }
+}
+
+/* "No lo sé" y "Revisar", juntos y debajo del campo. */
+.writeActions {
+  display: flex;
+  gap: 12px;
+}
+
+.writeActions .primaryButton,
+.writeActions .secondaryButton {
+  flex: 1;
+}
+
+.writeActions .primaryButton {
+  margin-left: 0;
+}
+
+.feedbackAlmost {
+  background: #fff7e6;
+  border-color: var(--amber);
+  color: #92400e;
+}
+
+.writeForm + .feedback {
+  margin-top: 24px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,15 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Pool } from 'pg';
 import { PG_POOL } from '../database/database.constants.js';
-import type { QuestionType } from '../lessons/quiz.types.js';
 import type { MasteryState } from './mastery-rules.js';
+import type { GradedAnswer } from './progress.types.js';
 
-export interface AnswerRecord {
+export interface AnswerRecord extends GradedAnswer {
   userId: string;
-  lessonId: string;
-  isoAlpha3: string;
-  questionType: QuestionType;
-  correct: boolean;
   answeredAt: Date;
 }
 
@@ -32,6 +28,28 @@ export class ProgressRepository {
     );
     return new Map(
       rows.map((r) => [r.iso_alpha3, { level: r.level, dueAt: r.due_at }]),
+    );
+  }
+
+  async findCompletedLessons(userId: string): Promise<Set<string>> {
+    const { rows } = await this.pool.query<{ lesson_key: string }>(
+      'SELECT lesson_key FROM lesson_completions WHERE user_id = $1',
+      [userId],
+    );
+    return new Set(rows.map((r) => r.lesson_key));
+  }
+
+  /** Guarda la primera vez que el jugador termina una lección. */
+  async recordLessonCompletion(
+    userId: string,
+    lessonKey: string,
+    completedAt: Date,
+  ): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO lesson_completions (user_id, lesson_key, completed_at)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (user_id, lesson_key) DO NOTHING`,
+      [userId, lessonKey, completedAt],
     );
   }
 

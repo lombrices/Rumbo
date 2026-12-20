@@ -4,10 +4,11 @@ import type { ProgressRepository } from './progress.repository.js';
 import { ProgressService } from './progress.service.js';
 
 const now = new Date('2026-12-20T12:00:00Z');
-const input = {
+const answer = {
   lessonId: '0b6f3c1e-7a52-4d2b-9a43-2f1c8e7d6b5a',
   isoAlpha3: 'CHL',
   questionType: 'country-to-capital' as const,
+  correct: true,
 };
 
 function setup(previous?: MasteryState, exists = true) {
@@ -24,20 +25,14 @@ function setup(previous?: MasteryState, exists = true) {
 }
 
 describe('ProgressService.recordAnswer', () => {
-  it('decide el acierto en el servidor: la opción correcta es el país preguntado', async () => {
+  it('un acierto sube el dominio y guarda la respuesta', async () => {
     const { service, repository } = setup();
 
-    const result = await service.recordAnswer(
-      'user-1',
-      { ...input, chosenOptionId: 'CHL' },
-      now,
-    );
+    const result = await service.recordAnswer('user-1', answer, now);
 
     expect(result).toEqual({
-      isoAlpha3: 'CHL',
-      correct: true,
       level: 1,
-      dueAt: '2026-12-20T12:10:00.000Z',
+      dueAt: new Date('2026-12-20T12:10:00.000Z'),
     });
     expect(repository.recordAnswer).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -54,18 +49,18 @@ describe('ProgressService.recordAnswer', () => {
 
     const result = await service.recordAnswer(
       'user-1',
-      { ...input, chosenOptionId: 'ARG' },
+      { ...answer, correct: false },
       now,
     );
 
-    expect(result).toMatchObject({ correct: false, level: 1 });
+    expect(result.level).toBe(1);
   });
 
   it('responde 404 si el país no existe', async () => {
     const { service } = setup(undefined, false);
 
     await expect(
-      service.recordAnswer('user-1', { ...input, chosenOptionId: 'CHL' }, now),
+      service.recordAnswer('user-1', answer, now),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 });

@@ -22,6 +22,12 @@ export class CountriesService {
     return [...rows].sort(compareRows).map(toCountryDto);
   }
 
+  /** Un país por su código ISO alpha-3, o null si no existe. */
+  async findOne(isoAlpha3: string): Promise<CountryDto | null> {
+    const [row] = await this.repository.findAll({ isoAlpha3 });
+    return row ? toCountryDto(row) : null;
+  }
+
   /** Continentes en su orden de juego. */
   async findContinents(): Promise<ContinentDto[]> {
     const rows = await this.repository.findContinents();
