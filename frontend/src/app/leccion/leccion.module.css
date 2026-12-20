@@ -473,10 +473,66 @@
   min-width: 0;
 }
 
-.masteryHelp {
+.masteryTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.helpTip {
+  position: relative;
+  display: inline-flex;
+}
+
+.helpButton {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--unseen);
+  border-radius: 50%;
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 900;
   color: var(--muted);
-  font-size: 0.9rem;
-  margin-bottom: 12px;
+  cursor: help;
+}
+
+.helpButton:hover,
+.helpButton:focus-visible {
+  border-color: var(--turquoise);
+  color: var(--turquoise);
+  outline: none;
+}
+
+.helpBubble {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 10;
+  width: min(260px, 70vw);
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ocean);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
+  transform: translateX(-50%);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.helpTip:hover .helpBubble,
+.helpButton:focus-visible + .helpBubble,
+.helpTipOpen .helpBubble {
+  visibility: visible;
+  opacity: 1;
 }
 
 .masteryGroup {

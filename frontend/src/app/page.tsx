@@ -53,8 +53,7 @@ async function Start({ searchParams }: { searchParams: PageProps<"/">["searchPar
         Entrar con Google
       </a>
       <p className={styles.cardText}>
-        Guarda tu progreso para siempre y sigue desde cualquier dispositivo: lo que falles
-        volverá más seguido y lo que sepas, menos.
+        Guardamos tu avance para que sigas donde quedaste, desde el celular o el computador.
       </p>
 
       <div className={styles.divider}>
@@ -65,8 +64,8 @@ async function Start({ searchParams }: { searchParams: PageProps<"/">["searchPar
         Jugar como invitado
       </Link>
       <p className={styles.warning}>
-        <strong>Como invitado no se guarda tu progreso.</strong> Puedes jugar todas las lecciones,
-        pero al salir se pierde lo que aprendiste y las lecciones no se adaptan a ti.
+        Puedes jugar sin cuenta, pero tu avance no se guarda: cada vez que vuelvas empezarás
+        desde cero.
       </p>
     </div>
   );

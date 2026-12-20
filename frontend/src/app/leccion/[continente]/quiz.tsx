@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useEffectEvent, useState, useTransition } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useId, useState, useTransition } from "react";
 import type { QuizLesson, QuizOption, QuizQuestion } from "@/lib/lessons";
 import { MAX_LEVEL } from "@/lib/mastery";
 import styles from "../leccion.module.css";
@@ -267,11 +267,13 @@ function Results({ lesson, answers, levels, saveProgress, saveFailed, loginUrl }
 
       {saveProgress ? (
         <section className={styles.mastery}>
-          <h2>Tu dominio</h2>
-          <p className={styles.masteryHelp}>
-            Cada capital tiene {MAX_LEVEL} puntos. Si aciertas a la primera, ganas un punto y
-            tarda más en volver. Si fallas, pierdes dos y vuelve pronto para repasarla.
-          </p>
+          <h2 className={styles.masteryTitle}>
+            Tu dominio
+            <HelpTip label="¿Qué significan los puntos?">
+              Cada capital tiene {MAX_LEVEL} puntos. Si aciertas a la primera, ganas un punto y
+              tarda más en volver. Si fallas, pierdes dos y vuelve pronto para repasarla.
+            </HelpTip>
+          </h2>
           <MasteryList
             title="Para repasar"
             answers={missed}
@@ -307,8 +309,8 @@ function Results({ lesson, answers, levels, saveProgress, saveFailed, loginUrl }
             </section>
           )}
           <p className={styles.saveNotice}>
-            <a href={loginUrl}>Entra con Google</a> para guardar tu progreso: lo que falles
-            volverá más seguido y lo que sepas, menos.
+            <a href={loginUrl}>Entra con Google</a> para guardar tu avance: así las capitales que
+            fallas vuelven más seguido y las que ya sabes, menos.
           </p>
         </>
       )}
@@ -327,6 +329,34 @@ function Results({ lesson, answers, levels, saveProgress, saveFailed, loginUrl }
         </Link>
       </div>
     </div>
+  );
+}
+
+/** Signo de interrogación con una explicación: aparece al pasar el mouse, con el foco o al tocarlo. */
+function HelpTip({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <span
+      className={`${styles.helpTip} ${open ? styles.helpTipOpen : ""}`}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        className={styles.helpButton}
+        aria-label={label}
+        aria-describedby={id}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        onBlur={() => setOpen(false)}
+        onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+      >
+        ?
+      </button>
+      <span role="tooltip" id={id} className={styles.helpBubble}>
+        {children}
+      </span>
+    </span>
   );
 }
 

@@ -10,7 +10,7 @@ export async function UserMenu() {
   if (!user) {
     return (
       <div className={styles.guest}>
-        <span className={styles.guestNote}>Invitado: tu progreso no se guarda</span>
+        <span className={styles.guestNote}>Juegas como invitado</span>
         <a href={googleLoginUrl()} className={styles.login}>
           <GoogleIcon />
           Entrar con Google
