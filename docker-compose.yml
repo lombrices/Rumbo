@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: rumbo
       POSTGRES_DB: rumbo
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - rumbo-db:/var/lib/postgresql/data
       - ./backend/docker/create-test-db.sql:/docker-entrypoint-initdb.d/create-test-db.sql:ro
