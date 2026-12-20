@@ -256,26 +256,28 @@
   }
 }
 
+/* Justo debajo de las opciones, para no recorrer la pantalla con el mouse en cada pregunta. */
 .feedback {
-  margin-top: auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px 16px;
-  padding: 20px 16px 28px;
-  border-top: 2px solid var(--unseen);
+  margin: 20px 16px 32px;
+  padding: 16px;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
 }
 
 .feedbackCorrect {
   background: #eafaf0;
-  border-top-color: var(--green);
+  border-color: var(--green);
   color: #15803d;
 }
 
 .feedbackWrong {
   background: #feeeee;
-  border-top-color: var(--coral);
+  border-color: var(--coral);
   color: #b42318;
 }
 
