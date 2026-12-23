@@ -8,4 +8,6 @@ async function bootstrap() {
   app.enableShutdownHooks();
   await app.listen(process.env.PORT ?? 3001);
 }
-await bootstrap();
+// Sin `await`: Vercel intercepta listen() y no avisa que terminó, así que esperar
+// aquí dejaría el módulo cargando para siempre y ninguna petición respondería.
+void bootstrap();
