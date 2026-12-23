@@ -12,7 +12,11 @@ import { Pool } from 'pg';
 import { PG_POOL } from './database.constants.js';
 
 function createPool(connectionString: string): Pool {
-  const pool = new Pool({ connectionString });
+  const pool = new Pool({
+    connectionString,
+    // Por defecto pg espera sin límite; así una base inaccesible da un error claro.
+    connectionTimeoutMillis: 10_000,
+  });
   // Sin este listener, que la base cierre una conexión inactiva (Neon lo hace
   // al suspenderse) tumbaría el proceso. El pool abre otra cuando la necesita.
   pool.on('error', (error) => {
