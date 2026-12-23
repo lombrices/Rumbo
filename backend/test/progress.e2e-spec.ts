@@ -10,7 +10,10 @@ import { AuthService } from '../src/auth/auth.service.js';
 import { migrate } from '../src/database/migrate.js';
 import { seedCountries } from '../src/database/seeds/seed-countries.js';
 import type { QuizLessonDto } from '../src/lessons/quiz.types.js';
-import type { AnswerResultDto } from '../src/progress/progress.types.js';
+import type {
+  AnswerResultDto,
+  CountryProgressDto,
+} from '../src/progress/progress.types.js';
 
 // Usa una base desechable: el test borra y recrea su esquema.
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -56,8 +59,9 @@ describe.skipIf(!databaseUrl)('Login y progreso (e2e, PostgreSQL)', () => {
   const answer = (body: Record<string, string>) =>
     http().post('/progress/answers').set('Cookie', cookie).send(body);
 
-  it('sin sesión: /auth/me y /progress/answers responden 401', async () => {
+  it('sin sesión: /auth/me y /progress responden 401', async () => {
     await http().get('/auth/me').expect(401);
+    await http().get('/progress').expect(401);
     await http().post('/progress/answers').send({}).expect(401);
   });
 
@@ -72,6 +76,11 @@ describe.skipIf(!databaseUrl)('Login y progreso (e2e, PostgreSQL)', () => {
       email: 'jugadora@example.com',
       displayName: 'Jugadora',
     });
+  });
+
+  it('sin respuestas, el progreso está vacío', async () => {
+    const res = await http().get('/progress').set('Cookie', cookie).expect(200);
+    expect(res.body).toEqual([]);
   });
 
   it('guarda las respuestas y lo fallado vuelve en la lección siguiente', async () => {
@@ -104,6 +113,25 @@ describe.skipIf(!databaseUrl)('Login y progreso (e2e, PostgreSQL)', () => {
       }).expect(200);
       expect((res.body as AnswerResultDto).level).toBe(1);
     }
+
+    const progress = (
+      await http().get('/progress').set('Cookie', cookie).expect(200)
+    ).body as CountryProgressDto[];
+    expect(progress).toHaveLength(first.questions.length);
+    expect(progress).toContainEqual({
+      isoAlpha3: missed.country.isoAlpha3,
+      level: 0,
+      isDue: true,
+      correctCount: 0,
+      answerCount: 1,
+    });
+    expect(progress).toContainEqual({
+      isoAlpha3: rest[0].country.isoAlpha3,
+      level: 1,
+      isDue: false,
+      correctCount: 1,
+      answerCount: 1,
+    });
 
     const next = (
       await http()

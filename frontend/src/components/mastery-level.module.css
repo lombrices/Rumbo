@@ -1,0 +1,52 @@
+.level {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.levelName {
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.levelDots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.levelDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--unseen);
+}
+
+.levelNone .levelName {
+  color: #b42318;
+}
+
+.levelLow .levelName {
+  color: #a16207;
+}
+
+.levelLow .levelDotOn {
+  background: var(--amber);
+}
+
+.levelMid .levelName {
+  color: #0f766e;
+}
+
+.levelMid .levelDotOn {
+  background: var(--turquoise);
+}
+
+.levelHigh .levelName {
+  color: #15803d;
+}
+
+.levelHigh .levelDotOn {
+  background: var(--green);
+}

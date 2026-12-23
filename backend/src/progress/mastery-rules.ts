@@ -25,6 +25,11 @@ export interface MasteryState {
   dueAt: Date;
 }
 
+/** Ya toca repasar el país. */
+export function isDue(state: MasteryState, now: Date): boolean {
+  return state.dueAt.getTime() <= now.getTime();
+}
+
 /**
  * Nuevo estado de un país tras responderlo (solo el primer intento de la
  * lección cuenta). Acertar sube un nivel; fallar baja dos y deja el país para
@@ -82,17 +87,17 @@ export function selectLessonTargets(
   const pool = shuffle(countries, random);
   const seen = pool.filter((c) => mastery.has(c.isoAlpha3));
   const state = (c: CountryDto) => mastery.get(c.isoAlpha3)!;
-  const isDue = (c: CountryDto) => state(c).dueAt.getTime() <= now.getTime();
+  const isCountryDue = (c: CountryDto) => isDue(state(c), now);
 
   const due = seen
-    .filter(isDue)
+    .filter(isCountryDue)
     .sort(
       (a, b) =>
         state(a).level - state(b).level ||
         state(a).dueAt.getTime() - state(b).dueAt.getTime(),
     );
   const notDue = seen
-    .filter((c) => !isDue(c))
+    .filter((c) => !isCountryDue(c))
     .sort((a, b) => state(a).dueAt.getTime() - state(b).dueAt.getTime());
   const fresh = pool.filter((c) => !mastery.has(c.isoAlpha3));
 

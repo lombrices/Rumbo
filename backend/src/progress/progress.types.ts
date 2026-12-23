@@ -10,6 +10,19 @@ export interface AnswerInput {
   chosenOptionId: string;
 }
 
+/** Dominio de un país que el jugador ya respondió alguna vez. */
+export interface CountryProgressDto {
+  isoAlpha3: string;
+  /** Nivel de dominio, de 0 a 5. */
+  level: number;
+  /** Ya le toca repasarlo. */
+  isDue: boolean;
+  /** Primeros intentos acertados. */
+  correctCount: number;
+  /** Todos los primeros intentos, acertados o no. */
+  answerCount: number;
+}
+
 export interface AnswerResultDto {
   isoAlpha3: string;
   correct: boolean;

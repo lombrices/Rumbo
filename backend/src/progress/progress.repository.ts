@@ -4,6 +4,12 @@ import { PG_POOL } from '../database/database.constants.js';
 import type { QuestionType } from '../lessons/quiz.types.js';
 import type { MasteryState } from './mastery-rules.js';
 
+/** Dominio de un país con el historial de primeros intentos. */
+export interface CountryMastery extends MasteryState {
+  correctCount: number;
+  wrongCount: number;
+}
+
 export interface AnswerRecord {
   userId: string;
   lessonId: string;
@@ -18,20 +24,30 @@ export class ProgressRepository {
   constructor(@Inject(PG_POOL) private readonly pool: Pool) {}
 
   /** Dominio del jugador por país (clave: ISO alpha-3). */
-  async findMastery(userId: string): Promise<Map<string, MasteryState>> {
+  async findMastery(userId: string): Promise<Map<string, CountryMastery>> {
     const { rows } = await this.pool.query<{
       iso_alpha3: string;
       level: number;
       due_at: Date;
+      correct_count: number;
+      wrong_count: number;
     }>(
-      `SELECT c.iso_alpha3, m.level, m.due_at
+      `SELECT c.iso_alpha3, m.level, m.due_at, m.correct_count, m.wrong_count
        FROM country_mastery m
        JOIN countries c ON c.id = m.country_id
        WHERE m.user_id = $1`,
       [userId],
     );
     return new Map(
-      rows.map((r) => [r.iso_alpha3, { level: r.level, dueAt: r.due_at }]),
+      rows.map((r) => [
+        r.iso_alpha3,
+        {
+          level: r.level,
+          dueAt: r.due_at,
+          correctCount: r.correct_count,
+          wrongCount: r.wrong_count,
+        },
+      ]),
     );
   }
 

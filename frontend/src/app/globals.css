@@ -11,6 +11,15 @@
   --surface: #ffffff;
   --background: #f3f7fa;
   --radius: 16px;
+  /* Mapa de progreso: el mapa, la leyenda y las barras usan los mismos. */
+  --map-unseen: #b9c4cd;
+  --map-level-0: #e2f6f3;
+  --map-level-1: #b5e8e0;
+  --map-level-2: #7dd5c9;
+  --map-level-3: #43bcae;
+  --map-level-4: #17998b;
+  --map-level-5: #0b655d;
+  --map-due: var(--amber);
 }
 
 * {
