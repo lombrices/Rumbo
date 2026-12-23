@@ -46,6 +46,9 @@ export async function apiFetch<T>(
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (error) {
+    // Next.js cancela la petición cuando reinicia el render (al llenar la caché
+    // en desarrollo) y la repite: no es una falla del backend.
+    if (error instanceof Error && error.name === "AbortError") throw error;
     throw new Error(
       `No se pudo conectar con el backend en ${url}. ¿Está corriendo (npm run start:dev en backend/)?`,
       { cause: error },
