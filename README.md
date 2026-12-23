@@ -116,7 +116,8 @@ En [Google Auth Platform](https://console.cloud.google.com/auth/clients):
 1. En **Clientes**, abre el cliente de Rumbo y agrega, sin borrar los de `localhost`:
    - Origen autorizado: `https://TU-DIRECCIÓN`
    - URI de redireccionamiento: `https://TU-DIRECCIÓN/auth/google/callback`
-2. En **Audiencia**, publica la app. Mientras esté en prueba, solo entran los correos de la lista de usuarios de prueba.
+2. En **Información de la marca**, completa la página principal (`https://TU-DIRECCIÓN`) y la política de privacidad (`https://TU-DIRECCIÓN/privacidad`). Google las exige para publicar.
+3. En **Audiencia**, publica la app. Mientras esté en prueba, solo entran los correos de la lista de usuarios de prueba.
 
 ### Después de publicar
 
@@ -132,6 +133,7 @@ En [Google Auth Platform](https://console.cloud.google.com/auth/clients):
 - `/`: inicio con el juego: eliges el modo (Trivia o Mapa), un continente, y empiezas. Arriba a la derecha, **Iniciar sesión** lleva a `/entrar`.
 - `/entrar`: entrar con Google o jugar como invitado (sin guardar el progreso; la página lo advierte).
 - **Con cuenta de Google**: cada respuesta se guarda en PostgreSQL y cada país (Trivia y Mapa suman al mismo) tiene un dominio de 0 a 5. Acertar a la primera sube un nivel y aleja el próximo repaso (10 minutos, 1, 3, 7 y 21 días); fallar baja dos niveles y deja el país para repasar ya. Las lecciones siguientes traen primero hasta 6 repasos pendientes (marcados "Repaso") y el resto son países nuevos.
+- `/privacidad`: qué datos se guardan y cómo pedir que se borren. Actualízala si cambia lo que se guarda.
 - `/paises`: lista completa de países para revisar los datos.
 
 API del backend:

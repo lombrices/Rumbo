@@ -21,6 +21,9 @@ export default function LoginPage({ searchParams }: PageProps<"/entrar">) {
       <Link href="/" className={styles.link}>
         ← Volver al juego
       </Link>
+      <Link href="/privacidad" className={styles.link}>
+        Política de privacidad
+      </Link>
     </main>
   );
 }
