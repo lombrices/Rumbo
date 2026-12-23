@@ -8,7 +8,7 @@ import {
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser, SessionGuard } from '../auth/session.guard.js';
 import { LessonsService } from './lessons.service.js';
-import type { QuizLessonDto } from './quiz.types.js';
+import type { MapLessonDto, QuizLessonDto } from './quiz.types.js';
 
 @Controller('lessons')
 export class LessonsController {
@@ -21,11 +21,31 @@ export class LessonsController {
     @CurrentUser() user: SessionUser | null,
     @Query('continent') continent?: string,
   ): Promise<QuizLessonDto> {
-    if (typeof continent !== 'string' || continent.trim() === '') {
-      throw new BadRequestException(
-        'Falta el parámetro "continent" (por ejemplo, ?continent=europa).',
-      );
-    }
-    return this.lessons.createQuiz(continent.trim(), user?.id ?? null);
+    return this.lessons.createQuiz(
+      requireContinent(continent),
+      user?.id ?? null,
+    );
   }
+
+  /** GET /lessons/map?continent=europa. Con sesión, según el dominio del jugador. */
+  @Get('map')
+  @UseGuards(SessionGuard)
+  createMap(
+    @CurrentUser() user: SessionUser | null,
+    @Query('continent') continent?: string,
+  ): Promise<MapLessonDto> {
+    return this.lessons.createMap(
+      requireContinent(continent),
+      user?.id ?? null,
+    );
+  }
+}
+
+function requireContinent(continent: unknown): string {
+  if (typeof continent !== 'string' || continent.trim() === '') {
+    throw new BadRequestException(
+      'Falta el parámetro "continent" (por ejemplo, ?continent=europa).',
+    );
+  }
+  return continent.trim();
 }

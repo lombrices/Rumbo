@@ -6,7 +6,7 @@ export interface AnswerInput {
   /** País por el que se preguntó. */
   isoAlpha3: string;
   questionType: QuestionType;
-  /** Opción elegida (código ISO alpha-3 del país al que corresponde). */
+  /** Opción elegida o país tocado en el mapa (código ISO alpha-3 del país al que corresponde). */
   chosenOptionId: string;
 }
 

@@ -7,6 +7,7 @@ const ISO_ALPHA3 = /^[A-Z]{3}$/;
 const QUESTION_TYPES: readonly QuestionType[] = [
   'country-to-capital',
   'capital-to-country',
+  'map',
 ];
 
 /** Valida el cuerpo de POST /progress/answers; responde 400 con lo que falla. */
@@ -28,7 +29,7 @@ export function parseAnswerInput(body: unknown): AnswerInput {
   );
   check(
     QUESTION_TYPES.includes(b.questionType as QuestionType),
-    `"questionType" debe ser ${QUESTION_TYPES.join(' o ')}`,
+    `"questionType" debe ser ${QUESTION_TYPES.join(', ')}`,
   );
   check(
     typeof b.chosenOptionId === 'string' && ISO_ALPHA3.test(b.chosenOptionId),

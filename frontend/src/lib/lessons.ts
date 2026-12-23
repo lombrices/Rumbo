@@ -1,7 +1,8 @@
 import { ApiError, apiGet } from "./api";
 
 /** Contrato de GET /lessons/quiz (backend/src/lessons/quiz.types.ts). */
-export type QuestionType = "country-to-capital" | "capital-to-country";
+export type QuizQuestionType = "country-to-capital" | "capital-to-country";
+export type QuestionType = QuizQuestionType | "map";
 
 export interface QuizOption {
   /** Código ISO alpha-3 del país al que corresponde la opción. */
@@ -10,31 +11,51 @@ export interface QuizOption {
   flagCode: string | null;
 }
 
-export interface QuizQuestion {
+/** Lo común a las preguntas de Trivia y Mapa. La respuesta correcta es siempre `country`. */
+export interface LessonQuestion {
   id: string;
   type: QuestionType;
   /** El jugador ya vio este país: la pregunta es un repaso. */
   isReview: boolean;
   country: { isoAlpha3: string; name: string; flagCode: string };
   capital: string;
+}
+
+export interface QuizQuestion extends LessonQuestion {
+  type: QuizQuestionType;
   options: QuizOption[];
   correctOptionId: string;
 }
 
-export interface QuizLesson {
-  id: string;
-  continent: { code: string; name: string };
-  questions: QuizQuestion[];
+export interface MapQuestion extends LessonQuestion {
+  type: "map";
 }
 
-/**
- * Una lección nueva del continente. Con sesión, los países salen según el
- * dominio del jugador. `null` si el continente no existe.
- */
-export async function getQuizLesson(continentCode: string): Promise<QuizLesson | null> {
+export interface Lesson<Q extends LessonQuestion = LessonQuestion> {
+  id: string;
+  continent: { code: string; name: string };
+  questions: Q[];
+}
+
+export type QuizLesson = Lesson<QuizQuestion>;
+/** Contrato de GET /lessons/map. */
+export type MapLesson = Lesson<MapQuestion>;
+
+/** Una lección nueva de Trivia. `null` si el continente no existe. */
+export function getQuizLesson(continentCode: string): Promise<QuizLesson | null> {
+  return getLesson<QuizLesson>("quiz", continentCode);
+}
+
+/** Una lección nueva de Mapa. `null` si el continente no existe. */
+export function getMapLesson(continentCode: string): Promise<MapLesson | null> {
+  return getLesson<MapLesson>("map", continentCode);
+}
+
+/** Con sesión, el backend elige los países según el dominio del jugador. */
+async function getLesson<T>(kind: "quiz" | "map", continentCode: string): Promise<T | null> {
   try {
-    return await apiGet<QuizLesson>(
-      `/lessons/quiz?continent=${encodeURIComponent(continentCode)}`,
+    return await apiGet<T>(
+      `/lessons/${kind}?continent=${encodeURIComponent(continentCode)}`,
       { session: true },
     );
   } catch (error) {

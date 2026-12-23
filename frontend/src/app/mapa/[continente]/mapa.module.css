@@ -1,0 +1,154 @@
+/* El juego ocupa la pantalla completa sin scroll: el mapa toma lo que sobra. */
+.game {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1000px;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 480px;
+  margin: 0 auto;
+}
+
+.prompt {
+  padding: 0 16px 16px;
+}
+
+.question {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+.question span {
+  font-weight: 900;
+  color: var(--ocean);
+}
+
+.map {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 16px;
+  border-radius: var(--radius);
+  background: #cfe8f5;
+  overflow: hidden;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* La tierra fuera del encuadre llena los costados. */
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.backdrop {
+  fill: #dfe6eb;
+  stroke: #dfe6eb;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.country {
+  fill: #fff;
+  stroke: #8fa9ba;
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill 0.15s;
+}
+
+.marker {
+  fill: rgb(20 184 166 / 0.3);
+  stroke: var(--turquoise);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .canvas:not(.canvasLocked) .country:hover:not([data-state]) {
+    fill: #d5f3ef;
+  }
+
+  .canvas:not(.canvasLocked) .marker:hover:not([data-state]) {
+    fill: rgb(20 184 166 / 0.65);
+  }
+}
+
+.canvasLocked .country,
+.canvasLocked .marker {
+  cursor: default;
+}
+
+.canvas [data-state="selected"] {
+  fill: var(--sun);
+}
+
+.canvas [data-state="correct"] {
+  fill: var(--green);
+}
+
+.canvas [data-state="wrong"] {
+  fill: var(--coral);
+}
+
+.marker[data-state] {
+  stroke: var(--ocean);
+}
+
+/* Arriba a la derecha no tapan ningún país chico en ningún continente. */
+.zoom {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.zoom button {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--unseen);
+  border-radius: 12px;
+  background: var(--surface);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ocean);
+  cursor: pointer;
+}
+
+.zoom button:disabled {
+  color: #b4bfc9;
+  cursor: default;
+}
+
+.zoom button:focus-visible {
+  border-color: var(--turquoise);
+  outline: none;
+}
+
+/* Alto fijo, para que el mapa no cambie de tamaño al responder. */
+.feedback > footer {
+  min-height: 88px;
+  margin: 12px 16px 16px;
+}
+
+.hint {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+@media (max-width: 520px) {
+  .feedback > footer {
+    min-height: 144px;
+  }
+}

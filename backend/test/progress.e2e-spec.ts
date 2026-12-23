@@ -145,6 +145,21 @@ describe.skipIf(!databaseUrl)('Login y progreso (e2e, PostgreSQL)', () => {
     expect(rows[0]).toEqual({ answers: '1', correct_count: 1 });
   });
 
+  it('las respuestas del Mapa cuentan para el mismo dominio que Trivia', async () => {
+    const body = { isoAlpha3: 'JPN', chosenOptionId: 'JPN' };
+    await answer({
+      ...body,
+      lessonId: '1f0e6a52-5a0b-4c8e-9d6b-0a1b2c3d4e5f',
+      questionType: 'capital-to-country',
+    }).expect(200);
+    const res = await answer({
+      ...body,
+      lessonId: '2f0e6a52-5a0b-4c8e-9d6b-0a1b2c3d4e5f',
+      questionType: 'map',
+    }).expect(200);
+    expect(res.body).toMatchObject({ correct: true, level: 2 });
+  });
+
   it('valida el cuerpo y responde 404 con un país inexistente', async () => {
     await answer({ lessonId: 'x' }).expect(400);
     await answer({

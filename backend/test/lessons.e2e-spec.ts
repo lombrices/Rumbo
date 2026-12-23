@@ -7,7 +7,7 @@ import { AppModule } from '../src/app.module.js';
 import type { ContinentDto } from '../src/countries/country.types.js';
 import { migrate } from '../src/database/migrate.js';
 import { seedCountries } from '../src/database/seeds/seed-countries.js';
-import type { QuizLessonDto } from '../src/lessons/quiz.types.js';
+import type { MapLessonDto, QuizLessonDto } from '../src/lessons/quiz.types.js';
 
 // Usa una base desechable: el test borra y recrea su esquema.
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -80,6 +80,18 @@ describe.skipIf(!databaseUrl)('Lecciones (e2e, PostgreSQL)', () => {
       expect(q.options.every((o) => oceania.has(o.id))).toBe(true);
       expect(q.options.map((o) => o.id)).toContain(q.correctOptionId);
     }
+  });
+
+  it('GET /lessons/map arma 10 preguntas de ubicar países', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/lessons/map?continent=africa')
+      .expect(200);
+    const lesson = res.body as MapLessonDto;
+
+    expect(lesson.continent).toEqual({ code: 'africa', name: 'África' });
+    expect(lesson.questions).toHaveLength(10);
+    expect(lesson.questions.every((q) => q.type === 'map')).toBe(true);
+    await request(app.getHttpServer()).get('/lessons/map').expect(400);
   });
 
   it('responde 404 con un continente que no existe y 400 sin continente', async () => {
