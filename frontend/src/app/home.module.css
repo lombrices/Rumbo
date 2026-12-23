@@ -189,3 +189,19 @@
   font-weight: 700;
   color: var(--muted);
 }
+
+.about {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 2px solid var(--unseen);
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.about a {
+  display: inline-block;
+  margin-top: 8px;
+  font-weight: 700;
+}

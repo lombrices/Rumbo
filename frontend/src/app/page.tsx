@@ -35,6 +35,14 @@ export default function Home() {
         <Link href="/paises" className={styles.footerLink}>
           Revisar la lista de países
         </Link>
+        <footer className={styles.about}>
+          <p>
+            Rumbo es un juego gratuito para aprender las capitales del mundo, con preguntas y con un
+            mapa. Puedes jugar sin cuenta. Si entras con Google, usamos tu nombre, tu correo y tu
+            foto solo para reconocerte y guardar tu avance.
+          </p>
+          <Link href="/privacidad">Política de privacidad</Link>
+        </footer>
       </section>
     </main>
   );
