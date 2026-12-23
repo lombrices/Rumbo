@@ -50,26 +50,36 @@ La sesión es una cookie `httpOnly` (`rumbo_session`) que crea el backend; en la
 - **Google dice `redirect_uri_mismatch`**: el URI de redireccionamiento del cliente en Google debe ser exactamente `GOOGLE_CALLBACK_URL` (por defecto `http://localhost:3001/auth/google/callback`).
 - **Vuelves a `/entrar` con "No se pudo entrar con Google"**: cancelaste el login, tu correo no está en los usuarios de prueba, o la cookie del login venció (hay 10 minutos). La terminal del backend dice el motivo.
 - **El backend falla con `relation "users" does not exist`**: tu base es de antes de las cuentas. Ejecuta `npm run db:setup -- --reset` en `backend/`.
+- **Las respuestas del Mapa no se guardan** (`answers_question_type_check`): tu base es de antes del modo Mapa. `npm run db:setup -- --reset` la recrea, pero borra tu progreso. Para conservarlo, ejecuta esto en la base:
+
+  ```sql
+  ALTER TABLE answers DROP CONSTRAINT answers_question_type_check,
+    ADD CONSTRAINT answers_question_type_check
+    CHECK (question_type IN ('country-to-capital', 'capital-to-country', 'map'));
+  ```
 - **La página de países o de la lección muestra un error**: el mensaje indica la URL del backend que intentó usar. Comprueba que el backend esté corriendo en esa dirección (por defecto `http://localhost:3001`) o cambia `API_URL` en `frontend/.env.local`.
 
 ## Qué se puede probar
 
-- `/leccion/<continente>`: una lección de 10 preguntas de opción múltiple (país → capital con la bandera, y capital → país con banderas en las opciones). Teclas 1-4 para responder y Enter para continuar. Lo que fallas vuelve al final de la misma lección hasta que lo aciertes.
-- `/`: inicio con el juego: eliges un continente y empiezas. Arriba a la derecha, **Iniciar sesión** lleva a `/entrar`.
+- `/leccion/<continente>` (Trivia): una lección de 10 preguntas de opción múltiple (país → capital con la bandera, y capital → país con banderas en las opciones). Teclas 1-4 para responder y Enter para continuar. Lo que fallas vuelve al final de la misma lección hasta que lo aciertes.
+- `/mapa/<continente>` (Mapa): 10 preguntas del tipo "¿Dónde está Budapest?". Tocas el país en el mapa y confirmas con **Comprobar**; si fallas, el mapa va al país correcto. Se acerca con dos dedos, la rueda o los botones, y los países muy chicos llevan un círculo. Lo fallado también vuelve al final.
+- `/`: inicio con el juego: eliges el modo (Trivia o Mapa), un continente, y empiezas. Arriba a la derecha, **Iniciar sesión** lleva a `/entrar`.
 - `/entrar`: entrar con Google o jugar como invitado (sin guardar el progreso; la página lo advierte).
-- **Con cuenta de Google**: cada respuesta se guarda en PostgreSQL y cada país tiene un dominio de 0 a 5. Acertar a la primera sube un nivel y aleja el próximo repaso (10 minutos, 1, 3, 7 y 21 días); fallar baja dos niveles y deja el país para repasar ya. Las lecciones siguientes traen primero hasta 6 repasos pendientes (marcados "Repaso") y el resto son países nuevos.
+- **Con cuenta de Google**: cada respuesta se guarda en PostgreSQL y cada país (Trivia y Mapa suman al mismo) tiene un dominio de 0 a 5. Acertar a la primera sube un nivel y aleja el próximo repaso (10 minutos, 1, 3, 7 y 21 días); fallar baja dos niveles y deja el país para repasar ya. Las lecciones siguientes traen primero hasta 6 repasos pendientes (marcados "Repaso") y el resto son países nuevos.
 - `/paises`: lista completa de países para revisar los datos.
 
 API del backend:
 
 - `GET /countries`, `GET /continents`.
 - `GET /lessons/quiz?continent=europa`: una lección nueva. Con sesión, los países salen según tu dominio; sin sesión, al azar. Las opciones incorrectas salen primero de la misma región.
+- `GET /lessons/map?continent=europa`: una lección de Mapa, con el mismo criterio para elegir países.
 - `POST /progress/answers` (con sesión): guarda el primer intento de una pregunta y devuelve el nuevo dominio del país. El acierto se decide en el servidor.
 - `GET /auth/google` y `GET /auth/google/callback` (login), `GET /auth/me`, `POST /auth/logout`.
 
 ## Datos de países
 
 - Esquema: `backend/src/database/migrations/001_create_database_completo.sql` es la fuente de verdad de la base de datos.
+- Encuadre de cada continente en el modo Mapa: `frontend/src/lib/map/frames.ts`.
 - Curación manual (capitales en español, variantes aceptadas, regiones, nombres corregidos): `backend/scripts/countries-curation.ts`.
 - `npm run data:build` (en `backend/`) combina la curación con las fuentes y genera `backend/src/database/seeds/countries.json`, que es lo que carga el seed. Después de cambiar la curación, ejecuta `data:build` y `db:seed`.
 

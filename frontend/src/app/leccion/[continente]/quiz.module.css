@@ -1,0 +1,99 @@
+.options {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border: 2px solid var(--unseen);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 4px 0 var(--unseen);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    opacity 0.15s;
+}
+
+.option:not(:disabled):hover,
+.option:focus-visible {
+  border-color: var(--turquoise);
+  outline: none;
+}
+
+.option:not(:disabled):active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.option:disabled {
+  cursor: default;
+}
+
+.optionKey {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 2px solid var(--unseen);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.optionFlag {
+  width: 32px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+.optionCorrect {
+  border-color: var(--green);
+  background: #eafaf0;
+  box-shadow: 0 4px 0 var(--green);
+}
+
+.optionWrong {
+  border-color: var(--coral);
+  background: #feeeee;
+  box-shadow: 0 4px 0 var(--coral);
+  animation: shake 0.35s ease;
+}
+
+.optionDimmed {
+  opacity: 0.5;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .optionWrong {
+    animation: none;
+  }
+}

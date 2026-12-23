@@ -65,10 +65,29 @@ describe('LessonsService', () => {
     expect(review?.isReview).toBe(true);
   });
 
+  it('arma una lección de Mapa con el mismo criterio de repaso', async () => {
+    const now = new Date('2026-12-20T12:00:00Z');
+    const { service } = setup(
+      ['AAA', 'BBB', 'CCC'],
+      new Map([['BBB', { level: 0, dueAt: now }]]),
+    );
+
+    const lesson = await service.createMap('oceania', 'user-1', now);
+
+    expect(lesson.continent).toEqual({ code: 'oceania', name: 'Oceanía' });
+    expect(lesson.questions).toHaveLength(3);
+    expect(lesson.questions.every((q) => q.type === 'map')).toBe(true);
+    const review = lesson.questions.find((q) => q.country.isoAlpha3 === 'BBB');
+    expect(review).toMatchObject({ capital: 'Capital BBB', isReview: true });
+  });
+
   it('responde 404 si el continente no existe', async () => {
     const { service } = setup([]);
 
     await expect(service.createQuiz('atlantida')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    await expect(service.createMap('atlantida')).rejects.toBeInstanceOf(
       NotFoundException,
     );
   });

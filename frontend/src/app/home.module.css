@@ -51,10 +51,82 @@
   box-shadow: 0 6px 0 rgb(0 0 0 / 0.08);
 }
 
-.panel h2 {
+.panel h2,
+.modes legend {
   font-size: 1.4rem;
   font-weight: 900;
   color: var(--ocean);
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 28px;
+  border: none;
+}
+
+.modes legend {
+  margin-bottom: 12px;
+}
+
+.mode {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 12px;
+  border: 2px solid var(--unseen);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 0 var(--unseen);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.mode input {
+  position: absolute;
+  opacity: 0;
+}
+
+.mode:hover {
+  border-color: var(--turquoise);
+}
+
+.mode:has(input:checked) {
+  border-color: var(--turquoise);
+  background: #e6f7f5;
+  box-shadow: 0 4px 0 var(--turquoise);
+}
+
+.mode:has(input:focus-visible) {
+  outline: 3px solid rgb(20 184 166 / 0.4);
+  outline-offset: 2px;
+}
+
+.modeIcon {
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: var(--turquoise);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.modeName {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--ocean);
+}
+
+.modeDescription {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .lead {

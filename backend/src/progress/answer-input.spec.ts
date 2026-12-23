@@ -13,11 +13,16 @@ describe('parseAnswerInput', () => {
     expect(parseAnswerInput({ ...valid, extra: 1 })).toEqual(valid);
   });
 
+  it('acepta las respuestas del modo Mapa', () => {
+    const map = { ...valid, questionType: 'map' };
+    expect(parseAnswerInput(map)).toEqual(map);
+  });
+
   it.each([
     ['sin cuerpo', undefined],
     ['lessonId que no es UUID', { ...valid, lessonId: 'abc' }],
     ['ISO en minúsculas', { ...valid, isoAlpha3: 'chl' }],
-    ['tipo desconocido', { ...valid, questionType: 'map' }],
+    ['tipo desconocido', { ...valid, questionType: 'otro' }],
     ['opción vacía', { ...valid, chosenOptionId: '' }],
   ])('responde 400 con %s', (_, body) => {
     expect(() => parseAnswerInput(body)).toThrow(BadRequestException);

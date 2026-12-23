@@ -121,7 +121,7 @@ CREATE TABLE answers (
   country_id     SMALLINT    NOT NULL REFERENCES countries (id) ON DELETE CASCADE,
   lesson_id      UUID        NOT NULL,
   question_type  TEXT        NOT NULL
-                 CHECK (question_type IN ('country-to-capital', 'capital-to-country')),
+                 CHECK (question_type IN ('country-to-capital', 'capital-to-country', 'map')),
   correct        BOOLEAN     NOT NULL,
   answered_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
   -- Reenviar la misma respuesta no la cuenta dos veces.

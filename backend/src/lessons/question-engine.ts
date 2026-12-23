@@ -3,9 +3,11 @@ import { shuffle, type Random } from '../common/random.js';
 import type { CountryDto } from '../countries/country.types.js';
 import type { LessonTarget } from '../progress/mastery-rules.js';
 import type {
-  QuestionType,
+  LessonQuestionDto,
+  MapQuestionDto,
   QuizOptionDto,
   QuizQuestionDto,
+  QuizQuestionType,
 } from './quiz.types.js';
 
 export interface QuizOptions {
@@ -34,7 +36,7 @@ export function buildQuizQuestions(
   }
 
   const types = shuffle(
-    targets.map<QuestionType>((_, i) =>
+    targets.map<QuizQuestionType>((_, i) =>
       i % 2 === 0 ? 'country-to-capital' : 'capital-to-country',
     ),
     random,
@@ -45,14 +47,39 @@ export function buildQuizQuestions(
   );
 }
 
-function buildQuestion(
+/** Arma las preguntas del modo Mapa: "¿Dónde está <capital>?" para cada país elegido. */
+export function buildMapQuestions(targets: LessonTarget[]): MapQuestionDto[] {
+  return targets.map((target, i) => ({
+    ...baseQuestion(target, i),
+    type: 'map',
+  }));
+}
+
+function baseQuestion(
   { country, isReview }: LessonTarget,
-  type: QuestionType,
+  index: number,
+): Omit<LessonQuestionDto, 'type'> {
+  return {
+    id: `${index + 1}-${country.isoAlpha3}`,
+    isReview,
+    country: {
+      isoAlpha3: country.isoAlpha3,
+      name: country.name,
+      flagCode: country.flagCode,
+    },
+    capital: primaryCapital(country),
+  };
+}
+
+function buildQuestion(
+  target: LessonTarget,
+  type: QuizQuestionType,
   pool: CountryDto[],
   optionCount: number,
   random: Random,
   index: number,
 ): QuizQuestionDto {
+  const { country } = target;
   const toOption = (c: CountryDto): QuizOptionDto =>
     type === 'country-to-capital'
       ? { id: c.isoAlpha3, label: primaryCapital(c), flagCode: null }
@@ -66,15 +93,8 @@ function buildQuestion(
     .slice(0, optionCount - 1);
 
   return {
-    id: `${index + 1}-${country.isoAlpha3}`,
+    ...baseQuestion(target, index),
     type,
-    isReview,
-    country: {
-      isoAlpha3: country.isoAlpha3,
-      name: country.name,
-      flagCode: country.flagCode,
-    },
-    capital: primaryCapital(country),
     options: shuffle([correct, ...distractors], random),
     correctOptionId: correct.id,
   };

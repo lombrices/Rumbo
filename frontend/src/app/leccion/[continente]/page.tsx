@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import styles from "@/components/lesson/lesson.module.css";
 import { getCurrentUser } from "@/lib/auth";
 import { getQuizLesson } from "@/lib/lessons";
-import styles from "../leccion.module.css";
 import { Quiz } from "./quiz";
 
 export const metadata: Metadata = {
