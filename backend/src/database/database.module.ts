@@ -7,8 +7,23 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { attachDatabasePool } from '@vercel/functions/db-connections';
 import { Pool } from 'pg';
 import { PG_POOL } from './database.constants.js';
+
+function createPool(connectionString: string): Pool {
+  const pool = new Pool({ connectionString });
+  // Sin este listener, que la base cierre una conexión inactiva (Neon lo hace
+  // al suspenderse) tumbaría el proceso. El pool abre otra cuando la necesita.
+  pool.on('error', (error) => {
+    new Logger('PostgreSQL').warn(
+      `Conexión inactiva cerrada: ${error.message}`,
+    );
+  });
+  // En Vercel, cierra las conexiones inactivas antes de suspender la función.
+  attachDatabasePool(pool);
+  return pool;
+}
 
 @Global()
 @Module({
@@ -17,9 +32,7 @@ import { PG_POOL } from './database.constants.js';
       provide: PG_POOL,
       inject: [ConfigService],
       useFactory: (config: ConfigService) =>
-        new Pool({
-          connectionString: config.getOrThrow<string>('DATABASE_URL'),
-        }),
+        createPool(config.getOrThrow<string>('DATABASE_URL')),
     },
   ],
   exports: [PG_POOL],

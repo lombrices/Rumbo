@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 
-const API_URL = process.env.API_URL ?? "http://localhost:3001";
+const API_URL = (process.env.API_URL ?? "http://localhost:3001").replace(/\/$/, "");
 
 /** Cookie de sesión que crea el backend al entrar con Google. */
 export const SESSION_COOKIE = "rumbo_session";
@@ -69,8 +69,10 @@ export function apiGet<T>(path: string, options: Omit<RequestOptions, "method"> 
 
 /**
  * URL pública del backend, para enlaces que abre el navegador (el login con
- * Google). Por defecto es la misma que usa el servidor de Next.js.
+ * Google). En Vercel es el mismo dominio de la web (ver vercel.json) y API_URL
+ * es interna; en local, por defecto, es la misma API_URL.
  */
 export function publicApiUrl(path: string): string {
-  return `${process.env.PUBLIC_API_URL ?? API_URL}${path}`;
+  const base = process.env.PUBLIC_API_URL ?? (process.env.VERCEL ? "" : API_URL);
+  return `${base}${path}`;
 }

@@ -1,9 +1,8 @@
 -- Rumbo: estructura completa de la base de datos.
 -- Este archivo es la fuente de verdad del esquema.
+-- migrate.ts lo ejecuta dentro de una transacción.
 -- Etapa 0: catálogo geográfico (continentes, regiones, países y capitales).
 -- Etapa 2: cuentas (login con Google), sesiones y progreso de cada jugador.
-
-BEGIN;
 
 CREATE TABLE continents (
   id          SMALLINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -151,5 +150,3 @@ CREATE TRIGGER auth_identities_set_updated_at BEFORE UPDATE ON auth_identities
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER country_mastery_set_updated_at BEFORE UPDATE ON country_mastery
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-
-COMMIT;

@@ -24,7 +24,15 @@ npm install
 npm run dev                          # web en http://localhost:3000
 ```
 
-`npm run db:setup -- --reset` borra el esquema y lo vuelve a crear (solo desarrollo). Úsalo también cuando cambie `001_create_database_completo.sql` (por ejemplo, al llegar las tablas de usuarios y progreso).
+`npm run db:setup` se puede repetir: aplica solo las migraciones que falten y conserva los datos. `npm run db:setup -- --reset` borra todo y empieza de cero; solo funciona en una base local.
+
+### Cambios en la base de datos
+
+Las migraciones están en `backend/src/database/migrations/` y la tabla `schema_migrations` anota cuáles ya tiene cada base.
+
+- Para cambiar el esquema, crea un archivo nuevo con el número siguiente (`002_...sql`), sin `BEGIN` ni `COMMIT`. No edites uno ya aplicado: las bases existentes no lo volverían a ejecutar.
+- `npm run db:migrate` aplica lo pendiente. Si algo falla, la base queda como estaba.
+- Una base creada antes de que existiera este registro se reconoce sola y conserva sus datos.
 
 ### Login con Google
 
@@ -57,7 +65,65 @@ La sesión es una cookie `httpOnly` (`rumbo_session`) que crea el backend; en la
     ADD CONSTRAINT answers_question_type_check
     CHECK (question_type IN ('country-to-capital', 'capital-to-country', 'map'));
   ```
+
+  Si dice que alguna fila no cumple, tu base tiene respuestas de la prueba de escribir capitales: agrega `'write-capital'` a la lista.
 - **La página de países o de la lección muestra un error**: el mensaje indica la URL del backend que intentó usar. Comprueba que el backend esté corriendo en esa dirección (por defecto `http://localhost:3001`) o cambia `API_URL` en `frontend/.env.local`.
+
+## Publicar en Vercel
+
+La web y la API van en **un solo proyecto** de Vercel y con una sola dirección (`vercel.json`, con [Vercel Services](https://vercel.com/docs/services), que está en beta). Así la cookie de sesión funciona sin configurar nada más. Desde internet solo se llega a la web y al login; el resto de la API es interna.
+
+### 1. Crear la base en Neon
+
+1. Entra en [console.neon.tech](https://console.neon.tech), crea un proyecto y elige la región **AWS US East 1 (N. Virginia)**, la misma que usa Vercel por defecto.
+2. Pulsa **Connect**. Necesitas dos direcciones de la misma base:
+   - **Directa** (con *Connection pooling* desactivado): para crear las tablas desde tu computador.
+   - **Con pool** (activado; su host lleva `-pooler`): para Vercel.
+
+Las dos incluyen la contraseña: no las compartas ni las subas al repositorio.
+
+### 2. Crear las tablas y cargar los países
+
+Desde tu computador, con la dirección **directa** entre comillas simples:
+
+```bash
+cd backend
+npm install
+DATABASE_URL='pega-aquí-la-dirección-directa' npm run db:setup
+```
+
+Debe terminar con `Países cargados.`
+
+### 3. Crear el proyecto en Vercel
+
+1. En [vercel.com/new](https://vercel.com/new), importa el repositorio y deja la carpeta raíz (**Root Directory**) en la raíz del repo, no en `frontend`.
+2. Agrega estas variables de entorno, solo para **Production**:
+
+   | Variable | Valor |
+   | --- | --- |
+   | `DATABASE_URL` | La dirección de Neon **con pool** |
+   | `GOOGLE_CLIENT_ID` | El mismo de `backend/.env` |
+   | `GOOGLE_CLIENT_SECRET` | El mismo de `backend/.env` |
+
+3. Pulsa **Deploy** y copia la dirección de producción (por ejemplo, `https://rumbo.vercel.app`).
+
+No hace falta definir `API_URL`, `FRONTEND_ORIGIN` ni `GOOGLE_CALLBACK_URL`: salen de Vercel. Comprueba que en las variables del proyecto esté marcado el acceso a **System Environment Variables**.
+
+### 4. Permitir el login desde esa dirección
+
+En [Google Auth Platform](https://console.cloud.google.com/auth/clients):
+
+1. En **Clientes**, abre el cliente de Rumbo y agrega, sin borrar los de `localhost`:
+   - Origen autorizado: `https://TU-DIRECCIÓN`
+   - URI de redireccionamiento: `https://TU-DIRECCIÓN/auth/google/callback`
+2. En **Audiencia**, publica la app. Mientras esté en prueba, solo entran los correos de la lista de usuarios de prueba.
+
+### Después de publicar
+
+- Cada cambio en `main` se publica solo. Si trae una migración, ejecútala **antes** de mandarlo a `main`: `DATABASE_URL='dirección-directa' npm run db:migrate`.
+- Las vistas previas de los pull requests no cargan el juego, porque la base solo está configurada para producción. Así una prueba no toca datos reales.
+- Si cambias a un dominio propio, agrega ese dominio en Google igual que en el paso 4 y vuelve a desplegar.
+- **La web abre pero el juego no carga**: revisa **Logs** en Vercel. Casi siempre falta `DATABASE_URL` o el paso 2.
 
 ## Qué se puede probar
 
@@ -78,7 +144,7 @@ API del backend:
 
 ## Datos de países
 
-- Esquema: `backend/src/database/migrations/001_create_database_completo.sql` es la fuente de verdad de la base de datos.
+- Esquema: `backend/src/database/migrations/` es la fuente de verdad de la base de datos (`001_create_database_completo.sql` y las migraciones que le sigan).
 - Encuadre de cada continente en el modo Mapa: `frontend/src/lib/map/frames.ts`.
 - Curación manual (capitales en español, variantes aceptadas, regiones, nombres corregidos): `backend/scripts/countries-curation.ts`.
 - `npm run data:build` (en `backend/`) combina la curación con las fuentes y genera `backend/src/database/seeds/countries.json`, que es lo que carga el seed. Después de cambiar la curación, ejecuta `data:build` y `db:seed`.

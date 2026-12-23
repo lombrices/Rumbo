@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": {
+      "root": "frontend/",
+      "framework": "nextjs",
+      "bindings": [
+        { "type": "service", "service": "backend", "format": "url", "env": "API_URL" }
+      ]
+    },
+    "backend": {
+      "root": "backend/",
+      "framework": "nestjs",
+      "entrypoint": "src/main.ts"
+    }
+  },
+  "rewrites": [
+    { "source": "/auth/google", "destination": { "service": "backend" } },
+    { "source": "/auth/google/callback", "destination": { "service": "backend" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
+}

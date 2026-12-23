@@ -33,4 +33,4 @@ When a task says how to test, follow it. When it says nothing, cover the behavio
 
 ## Rumbo
 
-La base de datos se maneja con `pg` sin ORM: el esquema vive en `src/database/migrations/001_create_database_completo.sql` (fuente de verdad) y las consultas en repositorios (`*.repository.ts`).
+La base de datos se maneja con `pg` sin ORM: el esquema vive en `src/database/migrations/` (fuente de verdad: `001_create_database_completo.sql` y las siguientes, que se agregan en archivos nuevos y no se editan una vez aplicadas) y las consultas en repositorios (`*.repository.ts`).

@@ -25,25 +25,38 @@ export function readGoogleConfig(config: ConfigService): GoogleConfig | null {
     clientSecret,
     callbackURL:
       config.get<string>('GOOGLE_CALLBACK_URL') ??
-      'http://localhost:3001/auth/google/callback',
+      `${vercelOrigin(config) ?? 'http://localhost:3001'}/auth/google/callback`,
   };
 }
 
 export function frontendOrigin(config: ConfigService): string {
-  return config.get<string>('FRONTEND_ORIGIN') ?? 'http://localhost:3000';
+  return (
+    config.get<string>('FRONTEND_ORIGIN') ??
+    vercelOrigin(config) ??
+    'http://localhost:3000'
+  );
+}
+
+/**
+ * Dirección de producción en Vercel, donde la web y el login comparten dominio
+ * (ver vercel.json). Vercel define la variable, sin protocolo.
+ */
+function vercelOrigin(config: ConfigService): string | null {
+  const host = config.get<string>('VERCEL_PROJECT_PRODUCTION_URL');
+  return host ? `https://${host}` : null;
 }
 
 /**
  * Opciones de las cookies de sesión. En local el frontend (3000/3002) y el
  * backend (3001) comparten el host `localhost`, así que la cookie llega a los
- * dos. En producción, SESSION_COOKIE_DOMAIN permite compartirla entre
- * subdominios (por ejemplo, `.rumbo.app`).
+ * dos. En Vercel ambos responden en el mismo dominio. Si algún día se separan
+ * en subdominios, SESSION_COOKIE_DOMAIN permite compartirla (`.rumbo.app`).
  */
 export function cookieOptions(config: ConfigService): CookieOptions {
   return {
     httpOnly: true,
     sameSite: 'lax',
-    secure: config.get<string>('NODE_ENV') === 'production',
+    secure: frontendOrigin(config).startsWith('https://'),
     path: '/',
     domain: config.get<string>('SESSION_COOKIE_DOMAIN') || undefined,
   };
