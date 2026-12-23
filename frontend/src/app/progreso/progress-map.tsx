@@ -2,15 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { HelpTip } from "@/components/help-tip";
-import { InteractiveMap } from "@/components/map/interactive-map";
+import { type CountryState, InteractiveMap } from "@/components/map/interactive-map";
 import { MasteryLevel } from "@/components/mastery-level";
 import type { GameMap } from "@/lib/map";
 import {
   type CountryProgress,
   isMastered,
+  masteryPercent,
   MAX_LEVEL,
-  type ProgressStatus,
-  progressStatus,
 } from "@/lib/mastery";
 import styles from "./progreso.module.css";
 
@@ -30,12 +29,7 @@ interface ProgressMapProps {
   progress: CountryProgress[];
 }
 
-const LEGEND: { status: ProgressStatus; label: string }[] = [
-  { status: "unseen", label: "Sin ver" },
-  { status: "learning", label: "Aprendiendo" },
-  { status: "mastered", label: "Dominado" },
-  { status: "due", label: "Toca repasar" },
-];
+const LEVELS = Array.from({ length: MAX_LEVEL + 1 }, (_, level) => level);
 
 /** Con el mundo entero a la vista, los círculos del juego taparían continentes completos. */
 const MARKER = { belowPx: 4, radiusPx: 3 };
@@ -46,29 +40,37 @@ export function ProgressMap({ map, countries, progress }: ProgressMapProps) {
   const states = useMemo(
     () =>
       Object.fromEntries(
-        countries.map((c) => [c.isoAlpha3, progressStatus(byCountry.get(c.isoAlpha3))]),
+        countries.map(({ isoAlpha3 }): [string, CountryState] => {
+          const state = byCountry.get(isoAlpha3);
+          return [isoAlpha3, state ? `level-${state.level}` : "unseen"];
+        }),
       ),
     [countries, byCountry],
+  );
+  const dueIds = useMemo(
+    () => new Set(progress.filter((p) => p.isDue).map((p) => p.isoAlpha3)),
+    [progress],
   );
   const continents = useMemo(() => summarizeContinents(countries, byCountry), [countries, byCountry]);
 
   const selected = countries.find((c) => c.isoAlpha3 === selectedId);
   const mastered = progress.filter(isMastered).length;
-  const due = progress.filter((p) => p.isDue).length;
 
   return (
     <>
       <p className={styles.summary}>
-        Dominas <strong>{mastered}</strong> de {countries.length} países
-        <HelpTip label="¿Cuándo domino un país?">
-          Dominas un país cuando su capital llega a {MAX_LEVEL} puntos. Ganas uno cada vez que
-          aciertas a la primera, en Trivia o en Mapa.
+        Dominio del mundo: <strong>{formatPercent(masteryPercent(progress, countries.length))}</strong>
+        <HelpTip label="¿Cómo se calcula el dominio?">
+          Acertar una capital a la primera suma 20% a su país y fallarla resta 40%. Con 100% lo
+          dominas. El dominio del mundo es el promedio de todos los países.
         </HelpTip>
       </p>
       <p className={styles.summaryDetail}>
         {progress.length === 0
           ? "Juega una lección y tu mapa empezará a colorearse."
-          : `Ya viste ${progress.length}. ${due === 0 ? "No tienes repasos pendientes." : `Te toca repasar ${due}.`}`}
+          : `Dominas ${mastered} de ${countries.length} países y ya viste ${progress.length}. ${
+              dueIds.size === 0 ? "No tienes repasos pendientes." : `Te toca repasar ${dueIds.size}.`
+            }`}
       </p>
 
       <div className={styles.map}>
@@ -76,6 +78,7 @@ export function ProgressMap({ map, countries, progress }: ProgressMapProps) {
           map={map}
           label="Mapa del mundo coloreado según tu progreso"
           states={states}
+          dueIds={dueIds}
           outlinedId={selectedId}
           onSelect={setSelectedId}
           marker={MARKER}
@@ -83,12 +86,23 @@ export function ProgressMap({ map, countries, progress }: ProgressMapProps) {
       </div>
 
       <ul className={styles.legend} aria-label="Colores del mapa">
-        {LEGEND.map(({ status, label }) => (
-          <li key={status}>
-            <span className={`${styles.swatch} ${styles[status]}`} aria-hidden />
-            {label}
-          </li>
-        ))}
+        <li>
+          <span className={`${styles.swatch} ${styles.unseen}`} aria-hidden />
+          Sin ver
+        </li>
+        <li>
+          Dominio 0%
+          <span className={styles.scale} aria-hidden>
+            {LEVELS.map((level) => (
+              <span key={level} style={{ background: `var(--map-level-${level})` }} />
+            ))}
+          </span>
+          100%
+        </li>
+        <li>
+          <span className={`${styles.swatch} ${styles.due}`} aria-hidden />
+          Toca repasar
+        </li>
       </ul>
 
       <section className={styles.country} aria-live="polite">
@@ -105,18 +119,14 @@ export function ProgressMap({ map, countries, progress }: ProgressMapProps) {
           {continents.map((c) => (
             <li key={c.code}>
               <span className={styles.continentName}>{c.name}</span>
-              <span className={styles.continentCount}>
-                Dominas {c.mastered} de {c.total}
-              </span>
+              <span className={styles.continentPercent}>{formatPercent(c.percent)}</span>
               <span className={styles.bar} aria-hidden>
-                <span className={styles.mastered} style={{ width: percent(c.mastered, c.total) }} />
-                <span
-                  className={styles.learning}
-                  style={{ width: percent(c.seen - c.mastered, c.total) }}
-                />
+                <span style={{ width: `${c.percent}%` }} />
               </span>
               <span className={styles.continentSeen}>
-                {c.seen === 0 ? "Todavía no juegas aquí" : `Ya viste ${c.seen}`}
+                {c.seen === 0
+                  ? `Todavía no juegas aquí. Son ${c.total} países.`
+                  : `Dominas ${c.mastered} de ${c.total} y ya viste ${c.seen}`}
               </span>
             </li>
           ))}
@@ -139,6 +149,15 @@ function CountryCard({
       <div className={styles.countryText}>
         <strong>{country.name}</strong>
         <span>Capital: {country.capital}</span>
+        {progress && (
+          <>
+            <span>Dominio {formatPercent(masteryPercent([progress], 1))}</span>
+            <span>
+              Acertaste {progress.correctCount} de {progress.answerCount}{" "}
+              {progress.answerCount === 1 ? "vez" : "veces"}
+            </span>
+          </>
+        )}
         {progress?.isDue && <span className={styles.dueNote}>Te toca repasarla</span>}
       </div>
       {progress ? (
@@ -156,22 +175,36 @@ interface ContinentSummary {
   total: number;
   seen: number;
   mastered: number;
+  /** Dominio promedio, de 0 a 100. */
+  percent: number;
 }
 
 function summarizeContinents(
   countries: ProgressCountry[],
   progress: ReadonlyMap<string, CountryProgress>,
 ): ContinentSummary[] {
-  const summaries = new Map<string, ContinentSummary>();
+  const groups = new Map<string, { name: string; ids: string[] }>();
   for (const { isoAlpha3, continent } of countries) {
-    const summary = summaries.get(continent.code) ?? { ...continent, total: 0, seen: 0, mastered: 0 };
-    const state = progress.get(isoAlpha3);
-    summary.total += 1;
-    if (state) summary.seen += 1;
-    if (isMastered(state)) summary.mastered += 1;
-    summaries.set(continent.code, summary);
+    const group = groups.get(continent.code) ?? { name: continent.name, ids: [] };
+    group.ids.push(isoAlpha3);
+    groups.set(continent.code, group);
   }
-  return [...summaries.values()];
+  return [...groups].map(([code, { name, ids }]) => {
+    const seen = ids.flatMap((id) => progress.get(id) ?? []);
+    return {
+      code,
+      name,
+      total: ids.length,
+      seen: seen.length,
+      mastered: seen.filter(isMastered).length,
+      percent: masteryPercent(seen, ids.length),
+    };
+  });
 }
 
-const percent = (part: number, total: number) => `${(part / total) * 100}%`;
+/** Hacia abajo, para que 100% sea solo con todo dominado; un avance chico no se muestra como 0%. */
+function formatPercent(percent: number): string {
+  if (percent > 0 && percent < 1) return "<1%";
+  // El margen evita que un error de coma flotante baje un punto (59,999… en vez de 60).
+  return `${Math.floor(percent + 1e-9)}%`;
+}

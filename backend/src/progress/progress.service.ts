@@ -25,6 +25,8 @@ export class ProgressService {
       isoAlpha3,
       level: state.level,
       isDue: isDue(state, now),
+      correctCount: state.correctCount,
+      answerCount: state.correctCount + state.wrongCount,
     }));
   }
 

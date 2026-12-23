@@ -122,11 +122,15 @@ describe.skipIf(!databaseUrl)('Login y progreso (e2e, PostgreSQL)', () => {
       isoAlpha3: missed.country.isoAlpha3,
       level: 0,
       isDue: true,
+      correctCount: 0,
+      answerCount: 1,
     });
     expect(progress).toContainEqual({
       isoAlpha3: rest[0].country.isoAlpha3,
       level: 1,
       isDue: false,
+      correctCount: 1,
+      answerCount: 1,
     });
 
     const next = (

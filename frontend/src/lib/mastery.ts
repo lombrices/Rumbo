@@ -8,16 +8,15 @@ export interface CountryProgress {
   level: number;
   /** Ya le toca repasarlo. */
   isDue: boolean;
+  /** Primeros intentos acertados, y todos los primeros intentos. */
+  correctCount: number;
+  answerCount: number;
 }
 
-export type ProgressStatus = "unseen" | "learning" | "mastered" | "due";
+export const isMastered = (progress: CountryProgress) => progress.level === MAX_LEVEL;
 
-export const isMastered = (progress: CountryProgress | undefined) =>
-  progress?.level === MAX_LEVEL;
-
-/** Color de un país en el mapa de progreso. Lo pendiente de repaso se avisa aunque esté dominado. */
-export function progressStatus(progress: CountryProgress | undefined): ProgressStatus {
-  if (!progress) return "unseen";
-  if (progress.isDue) return "due";
-  return isMastered(progress) ? "mastered" : "learning";
+/** Dominio promedio (0 a 100) de `total` países, contando en 0 los que faltan en `progress`. */
+export function masteryPercent(progress: CountryProgress[], total: number): number {
+  const points = progress.reduce((sum, p) => sum + p.level, 0);
+  return (points / (total * MAX_LEVEL)) * 100;
 }

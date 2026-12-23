@@ -17,6 +17,10 @@ export interface CountryProgressDto {
   level: number;
   /** Ya le toca repasarlo. */
   isDue: boolean;
+  /** Primeros intentos acertados. */
+  correctCount: number;
+  /** Todos los primeros intentos, acertados o no. */
+  answerCount: number;
 }
 
 export interface AnswerResultDto {

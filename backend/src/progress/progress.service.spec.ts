@@ -1,6 +1,9 @@
 import { NotFoundException } from '@nestjs/common';
 import type { MasteryState } from './mastery-rules.js';
-import type { ProgressRepository } from './progress.repository.js';
+import type {
+  CountryMastery,
+  ProgressRepository,
+} from './progress.repository.js';
 import { ProgressService } from './progress.service.js';
 
 const now = new Date('2026-12-20T12:00:00Z');
@@ -24,15 +27,18 @@ function setup(previous?: MasteryState, exists = true) {
 }
 
 describe('ProgressService.getProgress', () => {
-  it('marca para repasar los países cuya fecha ya llegó', async () => {
+  it('marca los repasos cuya fecha ya llegó y cuenta aciertos e intentos', async () => {
     const at = (ms: number) => new Date(now.getTime() + ms);
     const repository = {
       findMastery: vi.fn(() =>
         Promise.resolve(
-          new Map<string, MasteryState>([
-            ['CHL', { level: 5, dueAt: at(1) }],
-            ['ARG', { level: 5, dueAt: at(0) }],
-            ['PER', { level: 0, dueAt: at(-1) }],
+          new Map<string, CountryMastery>([
+            ['CHL', { level: 5, dueAt: at(1), correctCount: 6, wrongCount: 1 }],
+            ['ARG', { level: 5, dueAt: at(0), correctCount: 5, wrongCount: 0 }],
+            [
+              'PER',
+              { level: 0, dueAt: at(-1), correctCount: 0, wrongCount: 2 },
+            ],
           ]),
         ),
       ),
@@ -42,9 +48,27 @@ describe('ProgressService.getProgress', () => {
     );
 
     expect(await service.getProgress('user-1', now)).toEqual([
-      { isoAlpha3: 'CHL', level: 5, isDue: false },
-      { isoAlpha3: 'ARG', level: 5, isDue: true },
-      { isoAlpha3: 'PER', level: 0, isDue: true },
+      {
+        isoAlpha3: 'CHL',
+        level: 5,
+        isDue: false,
+        correctCount: 6,
+        answerCount: 7,
+      },
+      {
+        isoAlpha3: 'ARG',
+        level: 5,
+        isDue: true,
+        correctCount: 5,
+        answerCount: 5,
+      },
+      {
+        isoAlpha3: 'PER',
+        level: 0,
+        isDue: true,
+        correctCount: 0,
+        answerCount: 2,
+      },
     ]);
     expect(repository.findMastery).toHaveBeenCalledWith('user-1');
   });

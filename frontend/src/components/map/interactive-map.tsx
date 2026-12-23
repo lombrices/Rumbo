@@ -12,9 +12,7 @@ export type CountryState =
   | "correct"
   | "wrong"
   | "unseen"
-  | "learning"
-  | "mastered"
-  | "due";
+  | `level-${number}`;
 
 interface InteractiveMapProps {
   map: GameMap;
@@ -23,6 +21,8 @@ interface InteractiveMapProps {
   /** Color de cada país por ISO alpha-3. Debe ser estable: si cambia, se redibuja todo. */
   states: Record<string, CountryState>;
   onSelect: (isoAlpha3: string) => void;
+  /** Países con borde de repaso. Debe ser estable, como `states`. */
+  dueIds?: ReadonlySet<string>;
   /** País con el borde marcado, sin perder su color. */
   outlinedId?: string | null;
   /** Al cambiar, el mapa vuelve a verse completo. */
@@ -57,6 +57,7 @@ export function InteractiveMap({
   label,
   states,
   onSelect,
+  dueIds,
   outlinedId = null,
   resetKey,
   focusId = null,
@@ -152,7 +153,7 @@ export function InteractiveMap({
         {/* Sin medir no se dibuja: así las formas no viajan dos veces (HTML y datos). */}
         {fit > 0 && (
           <g transform={transform.toString()}>
-            <Shapes map={map} states={states} />
+            <Shapes map={map} states={states} dueIds={dueIds} />
             {outlined && <path d={outlined.path} className={styles.outline} />}
             {markers.map((c) => (
               <circle
@@ -163,6 +164,7 @@ export function InteractiveMap({
                 className={styles.marker}
                 data-country={c.isoAlpha3}
                 data-state={states[c.isoAlpha3]}
+                data-due={dueIds?.has(c.isoAlpha3) || undefined}
               />
             ))}
             {outlined && markers.includes(outlined) && (
@@ -204,9 +206,11 @@ type AnimatedSvg = Parameters<ZoomBehavior<SVGSVGElement, unknown>["transform"]>
 const Shapes = memo(function Shapes({
   map,
   states,
+  dueIds,
 }: {
   map: GameMap;
   states: Record<string, CountryState>;
+  dueIds?: ReadonlySet<string>;
 }) {
   return (
     <>
@@ -220,6 +224,11 @@ const Shapes = memo(function Shapes({
           data-state={states[c.isoAlpha3]}
         />
       ))}
+      {map.countries
+        .filter((c) => dueIds?.has(c.isoAlpha3))
+        .map((c) => (
+          <path key={c.isoAlpha3} d={c.path} className={styles.due} />
+        ))}
     </>
   );
 });

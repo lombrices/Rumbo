@@ -76,20 +76,47 @@
   fill: var(--map-unseen);
 }
 
-.canvas [data-state="learning"] {
-  fill: var(--map-learning);
+.canvas [data-state="level-0"] {
+  fill: var(--map-level-0);
 }
 
-.canvas [data-state="mastered"] {
-  fill: var(--map-mastered);
+.canvas [data-state="level-1"] {
+  fill: var(--map-level-1);
 }
 
-.canvas [data-state="due"] {
-  fill: var(--map-due);
+.canvas [data-state="level-2"] {
+  fill: var(--map-level-2);
+}
+
+.canvas [data-state="level-3"] {
+  fill: var(--map-level-3);
+}
+
+.canvas [data-state="level-4"] {
+  fill: var(--map-level-4);
+}
+
+.canvas [data-state="level-5"] {
+  fill: var(--map-level-5);
 }
 
 .marker[data-state] {
   stroke: var(--ocean);
+}
+
+/* Encima de los países, para que el vecino no tape el borde. */
+.due {
+  fill: none;
+  stroke: var(--map-due);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.marker[data-due] {
+  stroke: var(--map-due);
+  stroke-width: 2;
 }
 
 .outline {
