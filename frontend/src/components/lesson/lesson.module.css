@@ -107,6 +107,12 @@
   color: #15803d;
 }
 
+.feedbackAlmost {
+  background: #fff7e6;
+  border-color: var(--amber);
+  color: #92400e;
+}
+
 .feedbackWrong {
   background: #feeeee;
   border-color: var(--coral);
@@ -158,6 +164,30 @@
   border: 2px solid var(--unseen);
   box-shadow: 0 4px 0 var(--unseen);
   color: var(--ocean);
+}
+
+/* Una respuesta equivocada tiembla. */
+.shake {
+  animation: shake 0.35s ease;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake {
+    animation: none;
+  }
 }
 
 /* Resultado */

@@ -72,28 +72,8 @@
   border-color: var(--coral);
   background: #feeeee;
   box-shadow: 0 4px 0 var(--coral);
-  animation: shake 0.35s ease;
 }
 
 .optionDimmed {
   opacity: 0.5;
-}
-
-@keyframes shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-6px);
-  }
-  75% {
-    transform: translateX(6px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .optionWrong {
-    animation: none;
-  }
 }

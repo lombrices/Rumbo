@@ -188,6 +188,19 @@ describe.skipIf(!databaseUrl)('Login y progreso (e2e, PostgreSQL)', () => {
     expect(res.body).toMatchObject({ correct: true, level: 2 });
   });
 
+  it('las capitales escritas cuentan para el mismo dominio, solo a la primera', async () => {
+    const write = (typedAnswer: string) =>
+      http().post('/lessons/write/answers').set('Cookie', cookie).send({
+        lessonId: '3f0e6a52-5a0b-4c8e-9d6b-0a1b2c3d4e5f',
+        isoAlpha3: 'JPN',
+        typedAnswer,
+      });
+    const first = await write('tokyo').expect(200);
+    expect(first.body).toMatchObject({ verdict: 'correct', level: 3 });
+    const again = await write('').expect(200);
+    expect(again.body).toMatchObject({ verdict: 'wrong', level: 3 });
+  });
+
   it('valida el cuerpo y responde 404 con un país inexistente', async () => {
     await answer({ lessonId: 'x' }).expect(400);
     await answer({

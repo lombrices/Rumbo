@@ -83,7 +83,7 @@ export function MapQuiz({ lesson, map, saveProgress }: MapQuizProps) {
         <FeedbackBar
           tone={answered ? (correct ? "correct" : "wrong") : null}
           action={!answered ? "Comprobar" : run.isLast ? "Ver resultado" : "Continuar"}
-          onAction={answered ? next : () => selectedId && run.choose(selectedId)}
+          onAction={answered ? next : () => selectedId && run.choose(selectedId, "map")}
           disabled={!answered && selectedId === null}
         >
           {answered ? (

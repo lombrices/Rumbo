@@ -1,13 +1,24 @@
-import type { QuestionType } from '../lessons/quiz.types.js';
+import type {
+  ChoiceQuestionType,
+  QuestionType,
+} from '../lessons/quiz.types.js';
 
 /** Cuerpo de POST /progress/answers: el primer intento de una pregunta. */
 export interface AnswerInput {
   lessonId: string;
   /** País por el que se preguntó. */
   isoAlpha3: string;
-  questionType: QuestionType;
+  questionType: ChoiceQuestionType;
   /** Opción elegida o país tocado en el mapa (código ISO alpha-3 del país al que corresponde). */
   chosenOptionId: string;
+}
+
+/** Primer intento ya corregido, listo para guardar. */
+export interface GradedAnswer {
+  lessonId: string;
+  isoAlpha3: string;
+  questionType: QuestionType;
+  correct: boolean;
 }
 
 /** Dominio de un país que el jugador ya respondió alguna vez. */

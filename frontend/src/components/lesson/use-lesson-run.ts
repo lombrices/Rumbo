@@ -1,11 +1,18 @@
 import { useState } from "react";
 import { recordAnswer } from "@/app/actions/progress";
-import type { Lesson, LessonQuestion } from "@/lib/lessons";
+import type { ChoiceQuestionType, Lesson, LessonQuestion } from "@/lib/lessons";
 
 /** Primer intento de una pregunta: es lo que cuenta para el puntaje y el dominio. */
 export interface Answer {
   question: LessonQuestion;
   correct: boolean;
+}
+
+/** Respuesta a la pregunta actual. */
+interface Response {
+  correct: boolean;
+  /** País elegido (ISO alpha-3), en los modos de elegir. */
+  chosenId: string | null;
 }
 
 /** Una vuelta de la lección: la pregunta original o un reintento de una fallada. */
@@ -24,8 +31,8 @@ interface LessonRunOptions<Q extends LessonQuestion> {
 }
 
 /**
- * El recorrido de una lección, igual para Trivia y Mapa: responder, continuar,
- * repetir al final lo fallado y guardar cada primer intento.
+ * El recorrido de una lección, igual para todos los modos: responder, continuar,
+ * repetir al final lo fallado y llevar la cuenta de los primeros intentos.
  */
 export function useLessonRun<Q extends LessonQuestion>({
   lesson,
@@ -36,8 +43,7 @@ export function useLessonRun<Q extends LessonQuestion>({
     lesson.questions.map((question) => ({ key: question.id, question, retry: false })),
   );
   const [position, setPosition] = useState(0);
-  // País elegido (ISO alpha-3) en la pregunta actual.
-  const [chosenId, setChosenId] = useState<string | null>(null);
+  const [response, setResponse] = useState<Response | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]);
   // Preguntas ya acertadas (a la primera o en un reintento).
   const [cleared, setCleared] = useState(0);
@@ -45,27 +51,38 @@ export function useLessonRun<Q extends LessonQuestion>({
   const [saveFailed, setSaveFailed] = useState(false);
 
   const turn = position < queue.length ? queue[position] : null;
-  const answered = chosenId !== null;
-  const correct = answered && chosenId === turn?.question.country.isoAlpha3;
+  const answered = response !== null;
+  const correct = response?.correct ?? false;
 
-  function choose(id: string) {
+  function respond(next: Response) {
     if (!turn || answered) return;
     const { question, retry } = turn;
-    setChosenId(id);
-    if (retry) return;
+    setResponse(next);
+    if (!retry) setAnswers((prev) => [...prev, { question, correct: next.correct }]);
+  }
 
-    const { isoAlpha3 } = question.country;
-    setAnswers((prev) => [...prev, { question, correct: id === isoAlpha3 }]);
-    if (saveProgress) {
-      recordAnswer({
-        lessonId: lesson.id,
-        isoAlpha3,
-        questionType: question.type,
-        chosenOptionId: id,
-      })
-        .then((result) => setLevels((prev) => ({ ...prev, [result.isoAlpha3]: result.level })))
-        .catch(() => setSaveFailed(true));
-    }
+  function saveLevel(isoAlpha3: string, level: number) {
+    setLevels((prev) => ({ ...prev, [isoAlpha3]: level }));
+  }
+
+  /** Responde eligiendo un país (Trivia y Mapa) y guarda el primer intento. */
+  function choose(id: string, questionType: ChoiceQuestionType) {
+    if (!turn || answered) return;
+    const { isoAlpha3 } = turn.question.country;
+    respond({ correct: id === isoAlpha3, chosenId: id });
+    if (turn.retry || !saveProgress) return;
+    recordAnswer({ lessonId: lesson.id, isoAlpha3, questionType, chosenOptionId: id })
+      .then((result) => saveLevel(result.isoAlpha3, result.level))
+      .catch(() => setSaveFailed(true));
+  }
+
+  /** Responde con lo que el servidor ya corrigió y guardó (Escribir). */
+  function applyResult(result: { correct: boolean; level: number | null }) {
+    if (!turn || answered) return;
+    respond({ correct: result.correct, chosenId: null });
+    if (turn.retry || !saveProgress) return;
+    if (result.level === null) setSaveFailed(true);
+    else saveLevel(turn.question.country.isoAlpha3, result.level);
   }
 
   function next() {
@@ -84,15 +101,16 @@ export function useLessonRun<Q extends LessonQuestion>({
       ]);
     }
     setPosition((p) => p + 1);
-    setChosenId(null);
+    setResponse(null);
   }
 
   return {
     turn,
-    chosenId,
+    chosenId: response?.chosenId ?? null,
     answered,
     correct,
     choose,
+    applyResult,
     next,
     done: cleared + (correct ? 1 : 0),
     total: lesson.questions.length,
