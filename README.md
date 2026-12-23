@@ -131,6 +131,7 @@ En [Google Auth Platform](https://console.cloud.google.com/auth/clients):
 - `/leccion/<continente>` (Trivia): una lección de 10 preguntas de opción múltiple (país → capital con la bandera, y capital → país con banderas en las opciones). Teclas 1-4 para responder y Enter para continuar. Lo que fallas vuelve al final de la misma lección hasta que lo aciertes.
 - `/mapa/<continente>` (Mapa): 10 preguntas del tipo "¿Dónde está Budapest?". Tocas el país en el mapa y confirmas con **Comprobar**; si fallas, el mapa va al país correcto. Se acerca con dos dedos, la rueda o los botones, y los países muy chicos llevan un círculo. Lo fallado también vuelve al final.
 - `/`: inicio con el juego: eliges el modo (Trivia o Mapa), un continente, y empiezas. Arriba a la derecha, **Iniciar sesión** lleva a `/entrar`.
+- `/progreso` (con cuenta): el mapa del mundo coloreado según tu dominio de cada capital: gris si no te ha salido, turquesa claro si la estás aprendiendo, turquesa intenso si la dominas (5 puntos) y amarillo si te toca repasarla. Al tocar un país se ven su bandera, su capital y tu nivel. Arriba, cuántos países dominas; abajo, el avance por continente.
 - `/entrar`: entrar con Google o jugar como invitado (sin guardar el progreso; la página lo advierte).
 - **Con cuenta de Google**: cada respuesta se guarda en PostgreSQL y cada país (Trivia y Mapa suman al mismo) tiene un dominio de 0 a 5. Acertar a la primera sube un nivel y aleja el próximo repaso (10 minutos, 1, 3, 7 y 21 días); fallar baja dos niveles y deja el país para repasar ya. Las lecciones siguientes traen primero hasta 6 repasos pendientes (marcados "Repaso") y el resto son países nuevos.
 - `/privacidad`: qué datos se guardan y cómo pedir que se borren. Actualízala si cambia lo que se guarda.
@@ -142,12 +143,13 @@ API del backend:
 - `GET /lessons/quiz?continent=europa`: una lección nueva. Con sesión, los países salen según tu dominio; sin sesión, al azar. Las opciones incorrectas salen primero de la misma región.
 - `GET /lessons/map?continent=europa`: una lección de Mapa, con el mismo criterio para elegir países.
 - `POST /progress/answers` (con sesión): guarda el primer intento de una pregunta y devuelve el nuevo dominio del país. El acierto se decide en el servidor.
+- `GET /progress` (con sesión): el dominio de cada país que ya respondiste y si te toca repasarlo.
 - `GET /auth/google` y `GET /auth/google/callback` (login), `GET /auth/me`, `POST /auth/logout`.
 
 ## Datos de países
 
 - Esquema: `backend/src/database/migrations/` es la fuente de verdad de la base de datos (`001_create_database_completo.sql` y las migraciones que le sigan).
-- Encuadre de cada continente en el modo Mapa: `frontend/src/lib/map/frames.ts`.
+- Encuadre de cada continente en el modo Mapa y del mapa mundial: `frontend/src/lib/map/frames.ts`.
 - Curación manual (capitales en español, variantes aceptadas, regiones, nombres corregidos): `backend/scripts/countries-curation.ts`.
 - `npm run data:build` (en `backend/`) combina la curación con las fuentes y genera `backend/src/database/seeds/countries.json`, que es lo que carga el seed. Después de cambiar la curación, ejecuta `data:build` y `db:seed`.
 

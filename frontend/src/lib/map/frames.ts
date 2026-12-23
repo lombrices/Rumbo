@@ -1,11 +1,12 @@
 import {
   geoAzimuthalEqualArea,
   geoConicConformal,
+  geoEqualEarth,
   geoMercator,
   type GeoProjection,
 } from "d3-geo";
 
-/** Encuadre del mapa de un continente. */
+/** Encuadre de un mapa. */
 export interface MapFrame {
   projection: () => GeoProjection;
   /** Puntos [longitud, latitud] que deben caber en el encuadre inicial. */
@@ -76,4 +77,18 @@ export const MAP_FRAMES: Record<string, MapFrame> = {
       [-168, -14],
     ],
   },
+};
+
+/**
+ * El mundo completo, sin la Antártida. Girado 11° para que el corte pase por el
+ * estrecho de Bering y no parta Rusia.
+ */
+export const WORLD_FRAME: MapFrame = {
+  projection: () => geoEqualEarth().rotate([-11, 0]),
+  fit: [
+    [-168.9, 0],
+    [-169.1, 0],
+    [11, 80],
+    [11, -56],
+  ],
 };

@@ -3,37 +3,66 @@
 import { select } from "d3-selection";
 import "d3-transition";
 import { zoom, type ZoomBehavior, zoomIdentity, type ZoomTransform } from "d3-zoom";
-import { memo, type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
-import type { ContinentMap, MapCountry } from "@/lib/map";
-import styles from "./mapa.module.css";
+import { memo, type MouseEvent, useEffect, useRef, useState } from "react";
+import type { GameMap, MapCountry } from "@/lib/map";
+import styles from "./interactive-map.module.css";
 
-interface WorldMapProps {
-  map: ContinentMap;
-  /** Cambia con cada pregunta: el mapa vuelve al continente completo. */
-  turnKey: string;
-  selectedId: string | null;
-  /** Respuesta ya dada: pinta el acierto o el error y bloquea el mapa. */
-  answer: { chosenId: string; correctId: string } | null;
+export type CountryState =
+  | "selected"
+  | "correct"
+  | "wrong"
+  | "unseen"
+  | "learning"
+  | "mastered"
+  | "due";
+
+interface InteractiveMapProps {
+  map: GameMap;
+  /** Descripción del mapa para lectores de pantalla. */
+  label: string;
+  /** Color de cada país por ISO alpha-3. Debe ser estable: si cambia, se redibuja todo. */
+  states: Record<string, CountryState>;
   onSelect: (isoAlpha3: string) => void;
+  /** País con el borde marcado, sin perder su color. */
+  outlinedId?: string | null;
+  /** Al cambiar, el mapa vuelve a verse completo. */
+  resetKey?: string;
+  /** El mapa se mueve hasta este país. */
+  focusId?: string | null;
+  /** No se puede tocar ningún país. */
+  locked?: boolean;
+  marker?: MarkerSize;
+}
+
+interface MarkerSize {
+  /** Un país más chico que esto en pantalla lleva un círculo para poder verlo y tocarlo. */
+  belowPx: number;
+  radiusPx: number;
 }
 
 const MAX_ZOOM = 16;
-/** Un país más chico que esto en pantalla lleva un círculo para poder verlo y tocarlo. */
-const MARKER_BELOW_PX = 20;
-const MARKER_RADIUS_PX = 7;
+const DEFAULT_MARKER: MarkerSize = { belowPx: 20, radiusPx: 7 };
 /**
  * Radio en que un toque cuenta para un círculo. En el mar es más grande que el
  * dibujo, por los dedos; sobre otro país, solo el círculo, para no taparlo.
  */
 const TOUCH_RADIUS_PX = 14;
-const TOUCH_RADIUS_ON_LAND_PX = MARKER_RADIUS_PX + 1;
 /** Tamaño en pantalla con que se muestra la respuesta correcta tras un error. */
 const REVEAL_PX = 70;
 const REVEAL_MAX_ZOOM = 6;
 
-type CountryState = "selected" | "correct" | "wrong";
-
-export function WorldMap({ map, turnKey, selectedId, answer, onSelect }: WorldMapProps) {
+/** Mapa que se puede acercar y mover, con países que se tocan y se pintan según su estado. */
+export function InteractiveMap({
+  map,
+  label,
+  states,
+  onSelect,
+  outlinedId = null,
+  resetKey,
+  focusId = null,
+  locked = false,
+  marker = DEFAULT_MARKER,
+}: InteractiveMapProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
   const [transform, setTransform] = useState<ZoomTransform>(zoomIdentity);
@@ -73,15 +102,13 @@ export function WorldMap({ map, turnKey, selectedId, answer, onSelect }: WorldMa
     move(zoomRef.current, select(svgRef.current).transition().duration(reduced ? 0 : 450));
   }
 
-  // Pregunta nueva: de vuelta al continente completo.
   useEffect(() => {
     animate((behavior, svg) => behavior.transform(svg, zoomIdentity));
-  }, [turnKey]);
+  }, [resetKey]);
 
-  // Error: el mapa va al país correcto, que puede ser chico o estar fuera de la vista.
-  const missedId = answer && answer.chosenId !== answer.correctId ? answer.correctId : null;
+  // El país puede ser chico o estar fuera de la vista.
   useEffect(() => {
-    const country = map.countries.find((c) => c.isoAlpha3 === missedId);
+    const country = map.countries.find((c) => c.isoAlpha3 === focusId);
     if (!country || !fit) return;
     const k = clamp(REVEAL_PX / (Math.max(country.size, 1) * fit), 1, REVEAL_MAX_ZOOM);
     animate((behavior, svg) =>
@@ -90,34 +117,24 @@ export function WorldMap({ map, turnKey, selectedId, answer, onSelect }: WorldMa
         zoomIdentity.translate(width / 2, height / 2).scale(k).translate(-country.x, -country.y),
       ),
     );
-    // Solo al fallar: cambiar el tamaño de la ventana no debe mover el mapa.
+    // Solo al cambiar de país: cambiar el tamaño de la ventana no debe mover el mapa.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [missedId]);
-
-  const states = useMemo(() => {
-    const result: Record<string, CountryState> = {};
-    if (answer) {
-      result[answer.chosenId] = "wrong";
-      result[answer.correctId] = "correct";
-    } else if (selectedId) {
-      result[selectedId] = "selected";
-    }
-    return result;
-  }, [answer, selectedId]);
+  }, [focusId]);
 
   /** Píxeles por unidad del mapa con el zoom actual. */
   const scale = fit * transform.k;
-  const markers = scale > 0 ? map.countries.filter((c) => c.size * scale < MARKER_BELOW_PX) : [];
+  const markers = scale > 0 ? map.countries.filter((c) => c.size * scale < marker.belowPx) : [];
+  const outlined = map.countries.find((c) => c.isoAlpha3 === outlinedId);
 
   function onClick(event: MouseEvent<SVGSVGElement>) {
     const svg = svgRef.current;
     const matrix = svg?.getScreenCTM();
-    if (answer || !matrix) return;
+    if (locked || !matrix) return;
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
     const [x, y] = transform.invert([point.x, point.y]);
     const target = event.target as SVGElement;
     const onLand = target instanceof SVGPathElement && target.dataset.country !== undefined;
-    const radius = (onLand ? TOUCH_RADIUS_ON_LAND_PX : TOUCH_RADIUS_PX) / scale;
+    const radius = (onLand ? marker.radiusPx + 1 : TOUCH_RADIUS_PX) / scale;
     const id = nearest(markers, x, y, radius)?.isoAlpha3 ?? target.dataset.country;
     if (id) onSelect(id);
   }
@@ -127,26 +144,35 @@ export function WorldMap({ map, turnKey, selectedId, answer, onSelect }: WorldMa
       <svg
         ref={svgRef}
         viewBox={`0 0 ${width} ${height}`}
-        className={`${styles.canvas} ${answer ? styles.canvasLocked : ""}`}
+        className={`${styles.canvas} ${locked ? styles.canvasLocked : ""}`}
         role="img"
-        aria-label="Mapa del continente"
+        aria-label={label}
         onClick={onClick}
       >
         {/* Sin medir no se dibuja: así las formas no viajan dos veces (HTML y datos). */}
         {fit > 0 && (
           <g transform={transform.toString()}>
             <Shapes map={map} states={states} />
+            {outlined && <path d={outlined.path} className={styles.outline} />}
             {markers.map((c) => (
               <circle
                 key={c.isoAlpha3}
                 cx={c.x}
                 cy={c.y}
-                r={MARKER_RADIUS_PX / scale}
+                r={marker.radiusPx / scale}
                 className={styles.marker}
                 data-country={c.isoAlpha3}
                 data-state={states[c.isoAlpha3]}
               />
             ))}
+            {outlined && markers.includes(outlined) && (
+              <circle
+                cx={outlined.x}
+                cy={outlined.y}
+                r={(marker.radiusPx + 2) / scale}
+                className={styles.outline}
+              />
+            )}
           </g>
         )}
       </svg>
@@ -179,7 +205,7 @@ const Shapes = memo(function Shapes({
   map,
   states,
 }: {
-  map: ContinentMap;
+  map: GameMap;
   states: Record<string, CountryState>;
 }) {
   return (

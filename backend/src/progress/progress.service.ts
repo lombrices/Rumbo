@@ -1,7 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { applyAnswer, type MasteryState } from './mastery-rules.js';
+import { applyAnswer, isDue, type MasteryState } from './mastery-rules.js';
 import { ProgressRepository } from './progress.repository.js';
-import type { AnswerInput, AnswerResultDto } from './progress.types.js';
+import type {
+  AnswerInput,
+  AnswerResultDto,
+  CountryProgressDto,
+} from './progress.types.js';
 
 @Injectable()
 export class ProgressService {
@@ -9,6 +13,19 @@ export class ProgressService {
 
   findMastery(userId: string): Promise<Map<string, MasteryState>> {
     return this.repository.findMastery(userId);
+  }
+
+  /** Dominio de cada país que el jugador ya respondió; los demás no aparecen. */
+  async getProgress(
+    userId: string,
+    now = new Date(),
+  ): Promise<CountryProgressDto[]> {
+    const mastery = await this.repository.findMastery(userId);
+    return [...mastery].map(([isoAlpha3, state]) => ({
+      isoAlpha3,
+      level: state.level,
+      isDue: isDue(state, now),
+    }));
   }
 
   /**

@@ -1,0 +1,237 @@
+.main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+.back {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.main h1 {
+  margin-top: 16px;
+  font-size: 1.8rem;
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--ocean);
+}
+
+.status {
+  padding: 32px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.summary {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  margin-top: 8px;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.summary strong {
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--map-mastered);
+}
+
+.summaryDetail {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.map {
+  height: clamp(260px, 54vh, 520px);
+  margin-top: 16px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 12px;
+  list-style: none;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+
+.unseen {
+  background: var(--map-unseen);
+}
+
+.learning {
+  background: var(--map-learning);
+}
+
+.mastered {
+  background: var(--map-mastered);
+}
+
+.due {
+  background: var(--map-due);
+}
+
+@media (max-width: 520px) {
+  .map {
+    --map-zoom-flow: column;
+    height: 300px;
+  }
+}
+
+/* Alto mínimo, para que la página no salte al tocar el primer país. */
+.country {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 104px;
+  margin-top: 16px;
+  padding: 14px 18px;
+  border: 2px solid var(--unseen);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.hint {
+  width: 100%;
+  text-align: center;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.country .flag {
+  flex-shrink: 0;
+  width: 56px;
+  height: 42px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+.countryText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.countryText strong {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--ocean);
+}
+
+.dueNote {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #a16207;
+}
+
+.unseenNote {
+  max-width: 9em;
+  text-align: right;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.continentsTitle {
+  margin-top: 28px;
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--ocean);
+}
+
+.continents {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  list-style: none;
+}
+
+.continents li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 6px 12px;
+  padding: 14px 18px;
+  border: 2px solid var(--unseen);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.continentName {
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--ocean);
+}
+
+.continentCount {
+  font-weight: 700;
+}
+
+.continentSeen {
+  grid-column: 1 / -1;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.bar {
+  display: flex;
+  grid-column: 1 / -1;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--unseen);
+  overflow: hidden;
+}
+
+.invite {
+  max-width: 480px;
+  margin: 32px auto 0;
+  padding: 28px 20px;
+  border: 2px solid var(--unseen);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+
+.invite h2 {
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--ocean);
+}
+
+.invite p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.inviteButton {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 14px 28px;
+  border-radius: var(--radius);
+  background: var(--turquoise);
+  box-shadow: 0 4px 0 #0f8f81;
+  color: #fff;
+  font-weight: 900;
+  text-decoration: none;
+}

@@ -1,0 +1,137 @@
+.map {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  background: #cfe8f5;
+  overflow: hidden;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* La tierra fuera del encuadre llena los costados. */
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.backdrop {
+  fill: #dfe6eb;
+  stroke: #dfe6eb;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.country {
+  fill: #fff;
+  stroke: #8fa9ba;
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill 0.15s;
+}
+
+.marker {
+  fill: rgb(20 184 166 / 0.3);
+  stroke: var(--turquoise);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .canvas:not(.canvasLocked) .country:hover:not([data-state]) {
+    fill: #d5f3ef;
+  }
+
+  .canvas:not(.canvasLocked) .marker:hover:not([data-state]) {
+    fill: rgb(20 184 166 / 0.65);
+  }
+}
+
+.canvasLocked .country,
+.canvasLocked .marker {
+  cursor: default;
+}
+
+/* En una lección */
+.canvas [data-state="selected"] {
+  fill: var(--sun);
+}
+
+.canvas [data-state="correct"] {
+  fill: var(--green);
+}
+
+.canvas [data-state="wrong"] {
+  fill: var(--coral);
+}
+
+/* En el mapa de progreso */
+.canvas [data-state="unseen"] {
+  fill: var(--map-unseen);
+}
+
+.canvas [data-state="learning"] {
+  fill: var(--map-learning);
+}
+
+.canvas [data-state="mastered"] {
+  fill: var(--map-mastered);
+}
+
+.canvas [data-state="due"] {
+  fill: var(--map-due);
+}
+
+.marker[data-state] {
+  stroke: var(--ocean);
+}
+
+.outline {
+  fill: none;
+  stroke: var(--ocean);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* Arriba a la derecha no tapan ningún país chico en ningún continente. */
+.zoom {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  /* Quien usa el mapa puede ponerlos en fila si es más ancho que alto. */
+  grid-auto-flow: var(--map-zoom-flow, row);
+  gap: 8px;
+}
+
+.zoom button {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--unseen);
+  border-radius: 12px;
+  background: var(--surface);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ocean);
+  cursor: pointer;
+}
+
+.zoom button:disabled {
+  color: #b4bfc9;
+  cursor: default;
+}
+
+.zoom button:focus-visible {
+  border-color: var(--turquoise);
+  outline: none;
+}

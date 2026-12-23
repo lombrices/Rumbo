@@ -1,19 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { FeedbackBar } from "@/components/lesson/feedback-bar";
 import lessonStyles from "@/components/lesson/lesson.module.css";
 import { LessonHeader, TurnTag } from "@/components/lesson/lesson-header";
 import { Results } from "@/components/lesson/results";
 import { useLessonRun } from "@/components/lesson/use-lesson-run";
+import { type CountryState, InteractiveMap } from "@/components/map/interactive-map";
 import type { MapLesson } from "@/lib/lessons";
-import type { ContinentMap } from "@/lib/map";
-import { WorldMap } from "./world-map";
+import type { GameMap } from "@/lib/map";
 import styles from "./mapa.module.css";
 
 interface MapQuizProps {
   lesson: MapLesson;
-  map: ContinentMap;
+  map: GameMap;
   /** El jugador tiene sesión: cada primer intento se guarda en su progreso. */
   saveProgress: boolean;
 }
@@ -28,6 +28,19 @@ export function MapQuiz({ lesson, map, saveProgress }: MapQuizProps) {
   const run = useLessonRun({ lesson, saveProgress });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { turn, chosenId, answered, correct } = run;
+
+  const correctId = answered ? turn?.question.country.isoAlpha3 : undefined;
+
+  const states = useMemo(() => {
+    const result: Record<string, CountryState> = {};
+    if (chosenId && correctId) {
+      result[chosenId] = "wrong";
+      result[correctId] = "correct";
+    } else if (selectedId) {
+      result[selectedId] = "selected";
+    }
+    return result;
+  }, [chosenId, correctId, selectedId]);
 
   if (!turn) {
     return (
@@ -54,13 +67,17 @@ export function MapQuiz({ lesson, map, saveProgress }: MapQuizProps) {
         </h1>
       </section>
 
-      <WorldMap
-        map={map}
-        turnKey={turn.key}
-        selectedId={selectedId}
-        answer={answered ? { chosenId: chosenId!, correctId: country.isoAlpha3 } : null}
-        onSelect={setSelectedId}
-      />
+      <div className={styles.map}>
+        <InteractiveMap
+          map={map}
+          label="Mapa del continente"
+          states={states}
+          resetKey={turn.key}
+          focusId={answered && !correct ? country.isoAlpha3 : null}
+          locked={answered}
+          onSelect={setSelectedId}
+        />
+      </div>
 
       <div className={styles.feedback}>
         <FeedbackBar

@@ -23,6 +23,33 @@ function setup(previous?: MasteryState, exists = true) {
   };
 }
 
+describe('ProgressService.getProgress', () => {
+  it('marca para repasar los países cuya fecha ya llegó', async () => {
+    const at = (ms: number) => new Date(now.getTime() + ms);
+    const repository = {
+      findMastery: vi.fn(() =>
+        Promise.resolve(
+          new Map<string, MasteryState>([
+            ['CHL', { level: 5, dueAt: at(1) }],
+            ['ARG', { level: 5, dueAt: at(0) }],
+            ['PER', { level: 0, dueAt: at(-1) }],
+          ]),
+        ),
+      ),
+    };
+    const service = new ProgressService(
+      repository as unknown as ProgressRepository,
+    );
+
+    expect(await service.getProgress('user-1', now)).toEqual([
+      { isoAlpha3: 'CHL', level: 5, isDue: false },
+      { isoAlpha3: 'ARG', level: 5, isDue: true },
+      { isoAlpha3: 'PER', level: 0, isDue: true },
+    ]);
+    expect(repository.findMastery).toHaveBeenCalledWith('user-1');
+  });
+});
+
 describe('ProgressService.recordAnswer', () => {
   it('decide el acierto en el servidor: la opción correcta es el país preguntado', async () => {
     const { service, repository } = setup();

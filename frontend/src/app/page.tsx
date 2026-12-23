@@ -32,6 +32,10 @@ export default function Home() {
             <Game />
           </Suspense>
         </div>
+        <Link href="/progreso" className={styles.progressLink}>
+          <span className={styles.progressTitle}>Tu mapa del mundo</span>
+          <span className={styles.progressText}>Mira cómo se colorea con lo que aprendes</span>
+        </Link>
         <Link href="/paises" className={styles.footerLink}>
           Revisar la lista de países
         </Link>

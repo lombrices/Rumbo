@@ -11,7 +11,7 @@ import {
 } from "topojson-simplify";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import atlasJson from "world-atlas/countries-50m.json";
-import { MAP_FRAMES } from "./frames";
+import { MAP_FRAMES, type MapFrame, WORLD_FRAME } from "./frames";
 
 type Shape = Polygon | MultiPolygon;
 type AtlasObject = GeometryCollection<{ name: string }>;
@@ -37,11 +37,11 @@ export interface MapCountry {
   size: number;
 }
 
-export interface ContinentMap {
+export interface GameMap {
   width: number;
   height: number;
   countries: MapCountry[];
-  /** Tierra que no es del continente: se dibuja de fondo y no se puede tocar. */
+  /** Tierra que no es de los países del mapa: se dibuja de fondo y no se puede tocar. */
   backdrop: string;
 }
 
@@ -70,6 +70,8 @@ const atlas = atlasJson as unknown as Atlas;
 
 /** Detalle que se quita del fondo (área en estereorradianes), donde no se juega. */
 const BACKDROP_MIN_AREA = 1e-6;
+/** Lo mismo para los países del mapa mundial: con el zoom al máximo, unos pocos píxeles. */
+const WORLD_MIN_AREA = 1e-6;
 
 /** Clave de una forma, igual a `mapShapeId`: el código numérico o, si no tiene, el nombre. */
 function mapKey(g: AtlasObject["geometries"][number]): string {
@@ -81,10 +83,18 @@ function mapKey(g: AtlasObject["geometries"][number]): string {
 export function buildContinentMap(
   continentCode: string,
   sources: MapSource[],
-): ContinentMap | null {
+): GameMap | null {
   const frame = MAP_FRAMES[continentCode];
-  if (!frame) return null;
+  return frame ? buildMap(frame, sources, atlas) : null;
+}
 
+/** Dibuja el mundo completo, con menos detalle: son muchas más formas y se ven más chicas. */
+export function buildWorldMap(sources: MapSource[]): GameMap {
+  return buildMap(WORLD_FRAME, sources, simplifyAtlas(WORLD_MIN_AREA));
+}
+
+/** `shapesAtlas`: el atlas, con el detalle que deben tener los países. */
+function buildMap(frame: MapFrame, sources: MapSource[], shapesAtlas: Atlas): GameMap {
   const projection = frame.projection();
   projection.fitWidth(WIDTH, { type: "MultiPoint", coordinates: frame.fit });
   const path = geoPath(projection).digits(1);
@@ -94,7 +104,7 @@ export function buildContinentMap(
     [WIDTH * (1 + OVERSCAN), height * (1 + OVERSCAN)],
   ]);
 
-  const shapes = groupShapes();
+  const shapes = groupShapes(shapesAtlas);
   const playable = new Set(sources.map((s) => s.mapShapeId));
   const countries = sources.map((source): MapCountry => {
     const shape = source.mapShapeId ? shapes.get(source.mapShapeId) : undefined;
@@ -115,7 +125,7 @@ export function buildContinentMap(
   });
 
   // Unida en una sola forma: sin fronteras interiores pesa menos y se lee como fondo.
-  const background = simplifiedAtlas();
+  const background = backdropAtlas();
   const others = background.objects.countries.geometries.filter(
     (g) => !playable.has(mapKey(g)),
   );
@@ -126,14 +136,18 @@ export function buildContinentMap(
 /** `filterWeight` llama con (anillo, esInterior), pero sus tipos solo declaran el anillo. */
 const ringArea = sphericalRingArea as Parameters<typeof filterWeight>[2];
 
-function simplifiedAtlas(): Atlas {
-  const simple = simplify(presimplify(atlas, sphericalTriangleArea), BACKDROP_MIN_AREA);
+function simplifyAtlas(minArea: number): Atlas {
+  return simplify(presimplify(atlas, sphericalTriangleArea), minArea) as Atlas;
+}
+
+function backdropAtlas(): Atlas {
+  const simple = simplifyAtlas(BACKDROP_MIN_AREA);
   // Sin los islotes, que son la mayor parte del peso y de fondo no se ven.
   return filter(simple, filterWeight(simple, BACKDROP_MIN_AREA * 10, ringArea)) as Atlas;
 }
 
 /** Formas del atlas por clave; une las que comparten clave y las de MERGED_SHAPES. */
-function groupShapes(): Map<string, Shape> {
+function groupShapes(atlas: Atlas): Map<string, Shape> {
   const groups = new Map<string, AtlasObject["geometries"]>();
   for (const geometry of atlas.objects.countries.geometries) {
     const key = mapKey(geometry);

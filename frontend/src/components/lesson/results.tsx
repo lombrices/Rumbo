@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useId, useState, useTransition } from "react";
+import { useTransition } from "react";
+import { HelpTip } from "@/components/help-tip";
+import { MasteryLevel } from "@/components/mastery-level";
 import type { Lesson } from "@/lib/lessons";
 import { MAX_LEVEL } from "@/lib/mastery";
 import styles from "./lesson.module.css";
@@ -64,6 +66,9 @@ export function Results({ lesson, answers, levels, saveProgress, saveFailed, hom
             answers={answers.filter((a) => a.correct)}
             levels={levels}
           />
+          <Link href="/progreso" className={styles.progressLink}>
+            Ver mi mapa del mundo
+          </Link>
           {saveFailed && (
             <p className={styles.saveError}>
               Algunas respuestas no se pudieron guardar. Revisa que el backend esté corriendo.
@@ -111,34 +116,6 @@ export function Results({ lesson, answers, levels, saveProgress, saveFailed, hom
   );
 }
 
-/** Signo de interrogación con una explicación: aparece al pasar el mouse, con el foco o al tocarlo. */
-function HelpTip({ label, children }: { label: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  return (
-    <span
-      className={`${styles.helpTip} ${open ? styles.helpTipOpen : ""}`}
-      onMouseLeave={() => setOpen(false)}
-    >
-      <button
-        type="button"
-        className={styles.helpButton}
-        aria-label={label}
-        aria-describedby={id}
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        onBlur={() => setOpen(false)}
-        onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-      >
-        ?
-      </button>
-      <span role="tooltip" id={id} className={styles.helpBubble}>
-        {children}
-      </span>
-    </span>
-  );
-}
-
 function MasteryList({
   title,
   answers,
@@ -170,35 +147,5 @@ function MasteryList({
         })}
       </ul>
     </>
-  );
-}
-
-/** Nombre del nivel de dominio, para que los puntos se entiendan sin leyenda. */
-function levelName(level: number): string {
-  if (level === 0) return "Por aprender";
-  if (level <= 2) return "Aprendiendo";
-  if (level < MAX_LEVEL) return "Casi la sabes";
-  return "Dominada";
-}
-
-/** Nivel de dominio con su nombre y puntos llenos de 0 a 5; el color acompaña al texto. */
-function MasteryLevel({ level }: { level: number }) {
-  const tone =
-    level === 0
-      ? styles.levelNone
-      : level <= 2
-        ? styles.levelLow
-        : level < MAX_LEVEL
-          ? styles.levelMid
-          : styles.levelHigh;
-  return (
-    <span className={`${styles.level} ${tone}`} title={`Dominio ${level} de ${MAX_LEVEL}`}>
-      <span className={styles.levelName}>{levelName(level)}</span>
-      <span className={styles.levelDots} aria-label={`${level} de ${MAX_LEVEL} puntos`} role="img">
-        {Array.from({ length: MAX_LEVEL }, (_, i) => (
-          <span key={i} className={`${styles.levelDot} ${i < level ? styles.levelDotOn : ""}`} />
-        ))}
-      </span>
-    </span>
   );
 }
