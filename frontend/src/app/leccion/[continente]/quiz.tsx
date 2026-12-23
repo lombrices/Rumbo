@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent } from "react";
+import { CountryPrompt } from "@/components/lesson/country-prompt";
 import { FeedbackBar } from "@/components/lesson/feedback-bar";
 import lessonStyles from "@/components/lesson/lesson.module.css";
 import { LessonHeader, TurnTag } from "@/components/lesson/lesson-header";
@@ -24,7 +25,11 @@ const reshuffleOptions = (question: QuizQuestion): QuizQuestion => ({
 
 export function Quiz({ lesson, saveProgress }: QuizProps) {
   const run = useLessonRun({ lesson, saveProgress, prepareRetry: reshuffleOptions });
-  const { turn, chosenId, answered, correct, choose } = run;
+  const { turn, chosenId, answered, correct } = run;
+
+  function choose(id: string) {
+    if (turn) run.choose(id, turn.question.type);
+  }
 
   // Atajos de teclado: 1-4 eligen una opción y Enter continúa.
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -62,7 +67,7 @@ export function Quiz({ lesson, saveProgress }: QuizProps) {
             : option.id === question.correctOptionId
               ? styles.optionCorrect
               : option.id === chosenId
-                ? styles.optionWrong
+                ? `${styles.optionWrong} ${lessonStyles.shake}`
                 : styles.optionDimmed;
           return (
             <li key={option.id}>
@@ -109,17 +114,7 @@ export function Quiz({ lesson, saveProgress }: QuizProps) {
 
 function QuestionPrompt({ question }: { question: QuizQuestion }) {
   if (question.type === "country-to-capital") {
-    return (
-      <>
-        <span
-          className={`fi fi-${question.country.flagCode} ${lessonStyles.promptFlag}`}
-          role="img"
-          aria-label={`Bandera de ${question.country.name}`}
-        />
-        <p className={lessonStyles.promptLabel}>¿Cuál es la capital de</p>
-        <h1 className={lessonStyles.promptSubject}>{question.country.name}?</h1>
-      </>
-    );
+    return <CountryPrompt country={question.country} />;
   }
   return (
     <>

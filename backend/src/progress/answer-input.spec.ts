@@ -23,6 +23,7 @@ describe('parseAnswerInput', () => {
     ['lessonId que no es UUID', { ...valid, lessonId: 'abc' }],
     ['ISO en minúsculas', { ...valid, isoAlpha3: 'chl' }],
     ['tipo desconocido', { ...valid, questionType: 'otro' }],
+    ['una respuesta escrita', { ...valid, questionType: 'write-capital' }],
     ['opción vacía', { ...valid, chosenOptionId: '' }],
   ])('responde 400 con %s', (_, body) => {
     expect(() => parseAnswerInput(body)).toThrow(BadRequestException);

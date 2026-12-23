@@ -1,0 +1,66 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+.label {
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+
+.input {
+  width: 100%;
+  padding: 16px;
+  border: 2px solid var(--unseen);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 4px 0 var(--unseen);
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--ink);
+  text-align: center;
+}
+
+.input:focus {
+  border-color: var(--turquoise);
+  outline: none;
+}
+
+.input.correct {
+  border-color: var(--green);
+  background: #eafaf0;
+  box-shadow: 0 4px 0 var(--green);
+}
+
+.input.almost {
+  border-color: var(--amber);
+  background: #fff7e6;
+  box-shadow: 0 4px 0 var(--amber);
+}
+
+.input.wrong {
+  border-color: var(--coral);
+  background: #feeeee;
+  box-shadow: 0 4px 0 var(--coral);
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.actions button {
+  flex: 1;
+  margin-left: 0;
+  padding-inline: 12px;
+}
+
+/* La respuesta queda junto al campo, sin el margen que Trivia usa bajo las opciones. */
+.feedback > footer {
+  margin-top: 24px;
+}

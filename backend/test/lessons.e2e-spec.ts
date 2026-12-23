@@ -7,7 +7,11 @@ import { AppModule } from '../src/app.module.js';
 import type { ContinentDto } from '../src/countries/country.types.js';
 import { migrate } from '../src/database/migrate.js';
 import { seedCountries } from '../src/database/seeds/seed-countries.js';
-import type { MapLessonDto, QuizLessonDto } from '../src/lessons/quiz.types.js';
+import type {
+  MapLessonDto,
+  QuizLessonDto,
+  WriteLessonDto,
+} from '../src/lessons/quiz.types.js';
 
 // Usa una base desechable: el test borra y recrea su esquema.
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -92,6 +96,34 @@ describe.skipIf(!databaseUrl)('Lecciones (e2e, PostgreSQL)', () => {
     expect(lesson.questions).toHaveLength(10);
     expect(lesson.questions.every((q) => q.type === 'map')).toBe(true);
     await request(app.getHttpServer()).get('/lessons/map').expect(400);
+  });
+
+  it('GET /lessons/write arma 10 preguntas y sin sesión corrige sin guardar', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/lessons/write?continent=africa')
+      .expect(200);
+    const lesson = res.body as WriteLessonDto;
+    expect(lesson.questions).toHaveLength(10);
+    expect(lesson.questions.every((q) => q.type === 'write-capital')).toBe(
+      true,
+    );
+
+    const answer = (isoAlpha3: string, typedAnswer: string) =>
+      request(app.getHttpServer())
+        .post('/lessons/write/answers')
+        .send({ lessonId: lesson.id, isoAlpha3, typedAnswer });
+    const ok = await answer('BOL', 'la paz').expect(200);
+    expect(ok.body).toEqual({
+      isoAlpha3: 'BOL',
+      correct: true,
+      verdict: 'correct',
+      matchedCapital: 'La Paz',
+      level: null,
+    });
+    const confused = await answer('VCT', 'Kingston').expect(200);
+    expect(confused.body).toMatchObject({ verdict: 'wrong' });
+    await answer('XXX', 'x').expect(404);
+    await answer('BOL', 'a'.repeat(101)).expect(400);
   });
 
   it('responde 404 con un continente que no existe y 400 sin continente', async () => {

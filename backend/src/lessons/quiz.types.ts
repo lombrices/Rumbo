@@ -1,8 +1,13 @@
+import type { WriteVerdict } from './answer-check.js';
+
 /** Tipos de pregunta de Trivia (opción múltiple). */
 export type QuizQuestionType = 'country-to-capital' | 'capital-to-country';
 
-/** Todos los tipos de pregunta; "map" es ubicar en el mapa el país de una capital. */
-export type QuestionType = QuizQuestionType | 'map';
+/** Preguntas que se responden eligiendo un país; "map" es ubicarlo en el mapa. */
+export type ChoiceQuestionType = QuizQuestionType | 'map';
+
+/** Todos los tipos de pregunta; "write-capital" es escribir la capital de un país. */
+export type QuestionType = ChoiceQuestionType | 'write-capital';
 
 /** Una opción de respuesta. Su `id` es el código ISO alpha-3 del país al que corresponde. */
 export interface QuizOptionDto {
@@ -46,4 +51,27 @@ export interface MapLessonDto {
   id: string;
   continent: { code: string; name: string };
   questions: MapQuestionDto[];
+}
+
+/** Pregunta del modo Escribir: vale cualquier capital del país. */
+export interface WriteQuestionDto extends LessonQuestionDto {
+  type: 'write-capital';
+}
+
+export interface WriteLessonDto {
+  id: string;
+  continent: { code: string; name: string };
+  questions: WriteQuestionDto[];
+}
+
+/** Respuesta de POST /lessons/write/answers. */
+export interface WriteResultDto {
+  isoAlpha3: string;
+  /** "Casi" también cuenta como acierto. */
+  correct: boolean;
+  verdict: WriteVerdict;
+  /** Capital a la que corresponde lo escrito (Bolivia: "La Paz"), o null si está mal. */
+  matchedCapital: string | null;
+  /** Dominio tras la respuesta, de 0 a 5; null sin sesión (no se guarda). */
+  level: number | null;
 }

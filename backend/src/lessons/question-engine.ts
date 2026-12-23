@@ -8,6 +8,7 @@ import type {
   QuizOptionDto,
   QuizQuestionDto,
   QuizQuestionType,
+  WriteQuestionDto,
 } from './quiz.types.js';
 
 export interface QuizOptions {
@@ -52,6 +53,16 @@ export function buildMapQuestions(targets: LessonTarget[]): MapQuestionDto[] {
   return targets.map((target, i) => ({
     ...baseQuestion(target, i),
     type: 'map',
+  }));
+}
+
+/** Arma las preguntas del modo Escribir: "¿Cuál es la capital de <país>?". */
+export function buildWriteQuestions(
+  targets: LessonTarget[],
+): WriteQuestionDto[] {
+  return targets.map((target, i) => ({
+    ...baseQuestion(target, i),
+    type: 'write-capital',
   }));
 }
 

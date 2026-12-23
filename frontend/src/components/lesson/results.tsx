@@ -20,7 +20,7 @@ interface ResultsProps {
   homeHref: string;
 }
 
-/** Pantalla final de una lección, igual para Trivia y Mapa. */
+/** Pantalla final de una lección, igual para todos los modos. */
 export function Results({ lesson, answers, levels, saveProgress, saveFailed, homeHref }: ResultsProps) {
   const router = useRouter();
   const [loading, startTransition] = useTransition();

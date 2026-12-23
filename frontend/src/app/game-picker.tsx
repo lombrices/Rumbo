@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import type { Continent } from "@/lib/countries";
 import styles from "./home.module.css";
 
-type Mode = "trivia" | "mapa";
+type Mode = "trivia" | "mapa" | "escribir";
 
 const MODES: { id: Mode; name: string; description: string; path: string; icon: ReactNode }[] = [
   {
@@ -28,6 +28,15 @@ const MODES: { id: Mode; name: string; description: string; path: string; icon: 
         <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" />
         <circle cx="12" cy="9.5" r="2.5" />
       </>
+    ),
+  },
+  {
+    id: "escribir",
+    name: "Escribir",
+    description: "Escribe la capital, sin opciones",
+    path: "/escribir",
+    icon: (
+      <path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20ZM14 6.5l3.5 3.5" />
     ),
   },
 ];
@@ -57,8 +66,10 @@ export function GamePicker({ continents }: { continents: Continent[] }) {
             <svg viewBox="0 0 24 24" aria-hidden className={styles.modeIcon}>
               {m.icon}
             </svg>
-            <span className={styles.modeName}>{m.name}</span>
-            <span className={styles.modeDescription}>{m.description}</span>
+            <span className={styles.modeText}>
+              <span className={styles.modeName}>{m.name}</span>
+              <span className={styles.modeDescription}>{m.description}</span>
+            </span>
           </label>
         ))}
       </fieldset>

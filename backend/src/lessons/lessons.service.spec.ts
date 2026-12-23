@@ -21,7 +21,10 @@ const country = (iso: string): CountryDto => ({
 
 function setup(isos: string[], mastery = new Map()) {
   const countries = { findAll: vi.fn().mockResolvedValue(isos.map(country)) };
-  const progress = { findMastery: vi.fn().mockResolvedValue(mastery) };
+  const progress = {
+    findMastery: vi.fn().mockResolvedValue(mastery),
+    saveAnswer: vi.fn().mockResolvedValue({ level: 1 }),
+  };
   const service = new LessonsService(
     countries as unknown as CountriesService,
     progress as unknown as ProgressService,
@@ -81,10 +84,74 @@ describe('LessonsService', () => {
     expect(review).toMatchObject({ capital: 'Capital BBB', isReview: true });
   });
 
+  it('arma una lección de Escribir con el mismo criterio de repaso', async () => {
+    const now = new Date('2026-12-20T12:00:00Z');
+    const { service } = setup(
+      ['AAA', 'BBB', 'CCC'],
+      new Map([['BBB', { level: 0, dueAt: now }]]),
+    );
+
+    const lesson = await service.createWrite('oceania', 'user-1', now);
+
+    expect(lesson.questions).toHaveLength(3);
+    expect(lesson.questions.every((q) => q.type === 'write-capital')).toBe(
+      true,
+    );
+    const review = lesson.questions.find((q) => q.country.isoAlpha3 === 'BBB');
+    expect(review).toMatchObject({ capital: 'Capital BBB', isReview: true });
+  });
+
+  describe('answerWrite', () => {
+    const lessonId = '0b6f3c1e-7a52-4d2b-9a43-2f1c8e7d6b5a';
+    const written = (typedAnswer: string, isoAlpha3 = 'AAA') => ({
+      lessonId,
+      isoAlpha3,
+      typedAnswer,
+    });
+
+    it('sin sesión corrige pero no guarda', async () => {
+      const { service, progress } = setup(['AAA']);
+
+      expect(await service.answerWrite(written('capital aaa'))).toEqual({
+        isoAlpha3: 'AAA',
+        correct: true,
+        verdict: 'correct',
+        matchedCapital: 'Capital AAA',
+        level: null,
+      });
+      expect(progress.saveAnswer).not.toHaveBeenCalled();
+    });
+
+    it('con sesión guarda el "casi" como acierto', async () => {
+      const { service, progress } = setup(['AAA']);
+
+      const result = await service.answerWrite(written('capitl aaa'), 'user-1');
+
+      expect(result).toMatchObject({ verdict: 'almost', level: 1 });
+      expect(progress.saveAnswer).toHaveBeenCalledWith('user-1', {
+        lessonId,
+        isoAlpha3: 'AAA',
+        questionType: 'write-capital',
+        correct: true,
+      });
+    });
+
+    it('responde 404 si el país no existe', async () => {
+      const { service } = setup(['AAA']);
+
+      await expect(
+        service.answerWrite(written('x', 'ZZZ')),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
   it('responde 404 si el continente no existe', async () => {
     const { service } = setup([]);
 
     await expect(service.createQuiz('atlantida')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    await expect(service.createWrite('atlantida')).rejects.toBeInstanceOf(
       NotFoundException,
     );
     await expect(service.createMap('atlantida')).rejects.toBeInstanceOf(

@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Pool } from 'pg';
 import { PG_POOL } from '../database/database.constants.js';
-import type { QuestionType } from '../lessons/quiz.types.js';
 import type { MasteryState } from './mastery-rules.js';
+import type { GradedAnswer } from './progress.types.js';
 
 /** Dominio de un país con el historial de primeros intentos. */
 export interface CountryMastery extends MasteryState {
@@ -10,12 +10,8 @@ export interface CountryMastery extends MasteryState {
   wrongCount: number;
 }
 
-export interface AnswerRecord {
+export interface AnswerRecord extends GradedAnswer {
   userId: string;
-  lessonId: string;
-  isoAlpha3: string;
-  questionType: QuestionType;
-  correct: boolean;
   answeredAt: Date;
 }
 

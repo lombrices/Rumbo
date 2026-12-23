@@ -5,6 +5,7 @@ import type {
   AnswerInput,
   AnswerResultDto,
   CountryProgressDto,
+  GradedAnswer,
 } from './progress.types.js';
 
 @Injectable()
@@ -31,31 +32,38 @@ export class ProgressService {
   }
 
   /**
-   * Registra el primer intento de una pregunta y sube o baja el dominio del país.
+   * Registra el primer intento de una pregunta de elegir (Trivia o Mapa).
    * El acierto se decide aquí: la opción correcta es siempre el país preguntado.
    */
-  async recordAnswer(
+  recordAnswer(
     userId: string,
-    input: AnswerInput,
+    { chosenOptionId, ...answer }: AnswerInput,
     now = new Date(),
   ): Promise<AnswerResultDto> {
-    const correct = input.chosenOptionId === input.isoAlpha3;
+    const correct = chosenOptionId === answer.isoAlpha3;
+    return this.saveAnswer(userId, { ...answer, correct }, now);
+  }
+
+  /** Guarda un primer intento ya corregido y sube o baja el dominio del país. */
+  async saveAnswer(
+    userId: string,
+    answer: GradedAnswer,
+    now = new Date(),
+  ): Promise<AnswerResultDto> {
+    const { isoAlpha3, correct } = answer;
     const state = await this.repository.recordAnswer(
       {
+        ...answer,
         userId,
-        lessonId: input.lessonId,
-        isoAlpha3: input.isoAlpha3,
-        questionType: input.questionType,
-        correct,
         answeredAt: now,
       },
       (previous) => applyAnswer(previous, correct, now),
     );
     if (!state) {
-      throw new NotFoundException(`No existe el país "${input.isoAlpha3}".`);
+      throw new NotFoundException(`No existe el país "${isoAlpha3}".`);
     }
     return {
-      isoAlpha3: input.isoAlpha3,
+      isoAlpha3,
       correct,
       level: state.level,
       dueAt: state.dueAt.toISOString(),

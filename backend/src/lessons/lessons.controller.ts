@@ -1,14 +1,23 @@
 import {
   BadRequestException,
+  Body,
   Controller,
   Get,
+  HttpCode,
+  Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
 import type { SessionUser } from '../auth/auth.types.js';
 import { CurrentUser, SessionGuard } from '../auth/session.guard.js';
 import { LessonsService } from './lessons.service.js';
-import type { MapLessonDto, QuizLessonDto } from './quiz.types.js';
+import type {
+  MapLessonDto,
+  QuizLessonDto,
+  WriteLessonDto,
+  WriteResultDto,
+} from './quiz.types.js';
+import { parseWriteAnswerInput } from './write-answer-input.js';
 
 @Controller('lessons')
 export class LessonsController {
@@ -36,6 +45,33 @@ export class LessonsController {
   ): Promise<MapLessonDto> {
     return this.lessons.createMap(
       requireContinent(continent),
+      user?.id ?? null,
+    );
+  }
+
+  /** GET /lessons/write?continent=europa. Con sesión, según el dominio del jugador. */
+  @Get('write')
+  @UseGuards(SessionGuard)
+  createWrite(
+    @CurrentUser() user: SessionUser | null,
+    @Query('continent') continent?: string,
+  ): Promise<WriteLessonDto> {
+    return this.lessons.createWrite(
+      requireContinent(continent),
+      user?.id ?? null,
+    );
+  }
+
+  /** POST /lessons/write/answers: corrige lo escrito y, con sesión, lo guarda. */
+  @Post('write/answers')
+  @HttpCode(200)
+  @UseGuards(SessionGuard)
+  answerWrite(
+    @CurrentUser() user: SessionUser | null,
+    @Body() body: unknown,
+  ): Promise<WriteResultDto> {
+    return this.lessons.answerWrite(
+      parseWriteAnswerInput(body),
       user?.id ?? null,
     );
   }
