@@ -201,6 +201,49 @@ describe.skipIf(!databaseUrl)('Login y progreso (e2e, PostgreSQL)', () => {
     expect(again.body).toMatchObject({ verdict: 'wrong', level: 3 });
   });
 
+  it('las banderas tienen su propio dominio, separado del de las capitales', async () => {
+    const progressOf = async (query: string) =>
+      (await http().get(`/progress${query}`).set('Cookie', cookie).expect(200))
+        .body as CountryProgressDto[];
+    const capitalsBefore = await progressOf('');
+    expect(await progressOf('?topic=flag')).toEqual([]);
+
+    const flag = {
+      lessonId: '4f0e6a52-5a0b-4c8e-9d6b-0a1b2c3d4e5f',
+      isoAlpha3: 'JPN',
+      questionType: 'flag-to-country',
+    };
+    const missed = await answer({ ...flag, chosenOptionId: 'CHN' }).expect(200);
+    expect(missed.body).toMatchObject({ correct: false, level: 0 });
+    // Reenviarla no la cuenta otra vez.
+    await answer({ ...flag, chosenOptionId: 'JPN' }).expect(200);
+
+    expect(await progressOf('?topic=flag')).toEqual([
+      {
+        isoAlpha3: 'JPN',
+        level: 0,
+        isDue: true,
+        correctCount: 0,
+        answerCount: 1,
+      },
+    ]);
+    expect(await progressOf('?topic=capital')).toEqual(capitalsBefore);
+
+    const lesson = (
+      await http()
+        .get('/lessons/flags?continent=asia')
+        .set('Cookie', cookie)
+        .expect(200)
+    ).body as QuizLessonDto;
+    // Japón es el único repaso: lo aprendido en capitales no cuenta aquí.
+    expect(
+      lesson.questions
+        .filter((q) => q.isReview)
+        .map((q) => q.country.isoAlpha3),
+    ).toEqual(['JPN']);
+    await http().get('/progress?topic=otro').set('Cookie', cookie).expect(400);
+  });
+
   it('valida el cuerpo y responde 404 con un país inexistente', async () => {
     await answer({ lessonId: 'x' }).expect(400);
     await answer({

@@ -1,7 +1,7 @@
 import { ApiError, apiGet } from "./api";
 
-/** Contrato de GET /lessons/quiz (backend/src/lessons/quiz.types.ts). */
-export type QuizQuestionType = "country-to-capital" | "capital-to-country";
+/** Contrato de GET /lessons/quiz y /lessons/flags (backend/src/lessons/quiz.types.ts). */
+export type QuizQuestionType = "country-to-capital" | "capital-to-country" | "flag-to-country";
 /** Preguntas que se responden eligiendo un país. */
 export type ChoiceQuestionType = QuizQuestionType | "map";
 export type QuestionType = ChoiceQuestionType | "write-capital";
@@ -54,6 +54,11 @@ export function getQuizLesson(continentCode: string): Promise<QuizLesson | null>
   return getLesson<QuizLesson>("quiz", continentCode);
 }
 
+/** Una lección nueva de Banderas. `null` si el continente no existe. */
+export function getFlagsLesson(continentCode: string): Promise<QuizLesson | null> {
+  return getLesson<QuizLesson>("flags", continentCode);
+}
+
 /** Una lección nueva de Mapa. `null` si el continente no existe. */
 export function getMapLesson(continentCode: string): Promise<MapLesson | null> {
   return getLesson<MapLesson>("map", continentCode);
@@ -66,7 +71,7 @@ export function getWriteLesson(continentCode: string): Promise<WriteLesson | nul
 
 /** Con sesión, el backend elige los países según el dominio del jugador. */
 async function getLesson<T>(
-  kind: "quiz" | "map" | "write",
+  kind: "quiz" | "flags" | "map" | "write",
   continentCode: string,
 ): Promise<T | null> {
   try {

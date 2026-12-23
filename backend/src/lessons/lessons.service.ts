@@ -6,9 +6,11 @@ import {
   selectLessonTargets,
   type LessonTarget,
 } from '../progress/mastery-rules.js';
+import type { MasteryTopic } from '../progress/progress.types.js';
 import { ProgressService } from '../progress/progress.service.js';
 import { checkWrittenCapital } from './answer-check.js';
 import {
+  buildFlagQuestions,
   buildMapQuestions,
   buildQuizQuestions,
   buildWriteQuestions,
@@ -44,6 +46,25 @@ export class LessonsService {
       id: randomUUID(),
       continent: countries[0].continent,
       questions: buildQuizQuestions(targets, countries),
+    };
+  }
+
+  /** Lección de Banderas de un continente: elegir el país de cada bandera. */
+  async createFlags(
+    continentCode: string,
+    userId: string | null = null,
+    now = new Date(),
+  ): Promise<QuizLessonDto> {
+    const { countries, targets } = await this.selectTargets(
+      continentCode,
+      userId,
+      now,
+      'flag',
+    );
+    return {
+      id: randomUUID(),
+      continent: countries[0].continent,
+      questions: buildFlagQuestions(targets, countries),
     };
   }
 
@@ -122,17 +143,18 @@ export class LessonsService {
 
   /**
    * Países de un continente y los elegidos para una lección. Con `userId`, se
-   * eligen según su dominio (repasos pendientes primero, después nuevos); sin
+   * eligen según su dominio de `topic` (repasos pendientes primero, después nuevos); sin
    * sesión, todos son nuevos y salen al azar.
    */
   private async selectTargets(
     continentCode: string,
     userId: string | null,
     now: Date,
+    topic: MasteryTopic = 'capital',
   ): Promise<{ countries: CountryDto[]; targets: LessonTarget[] }> {
     const [countries, mastery] = await Promise.all([
       this.countries.findAll(continentCode),
-      userId ? this.progress.findMastery(userId) : new Map(),
+      userId ? this.progress.findMastery(userId, topic) : new Map(),
     ]);
     if (countries.length === 0) {
       throw new NotFoundException(

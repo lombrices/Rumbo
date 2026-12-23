@@ -86,6 +86,20 @@ describe.skipIf(!databaseUrl)('Lecciones (e2e, PostgreSQL)', () => {
     }
   });
 
+  it('GET /lessons/flags arma 10 preguntas de banderas', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/lessons/flags?continent=africa')
+      .expect(200);
+    const lesson = res.body as QuizLessonDto;
+
+    expect(lesson.continent).toEqual({ code: 'africa', name: 'África' });
+    expect(lesson.questions).toHaveLength(10);
+    expect(lesson.questions.every((q) => q.type === 'flag-to-country')).toBe(
+      true,
+    );
+    await request(app.getHttpServer()).get('/lessons/flags').expect(400);
+  });
+
   it('GET /lessons/map arma 10 preguntas de ubicar países', async () => {
     const res = await request(app.getHttpServer())
       .get('/lessons/map?continent=africa')

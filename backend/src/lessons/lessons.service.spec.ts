@@ -63,8 +63,26 @@ describe('LessonsService', () => {
 
     const lesson = await service.createQuiz('oceania', 'user-1', now);
 
-    expect(progress.findMastery).toHaveBeenCalledWith('user-1');
+    expect(progress.findMastery).toHaveBeenCalledWith('user-1', 'capital');
     const review = lesson.questions.find((q) => q.country.isoAlpha3 === 'P07');
+    expect(review?.isReview).toBe(true);
+  });
+
+  it('arma una lección de Banderas con el dominio de las banderas', async () => {
+    const now = new Date('2026-12-20T12:00:00Z');
+    const { service, progress } = setup(
+      ['AAA', 'BBB', 'CCC', 'DDD'],
+      new Map([['BBB', { level: 0, dueAt: now }]]),
+    );
+
+    const lesson = await service.createFlags('oceania', 'user-1', now);
+
+    expect(progress.findMastery).toHaveBeenCalledWith('user-1', 'flag');
+    expect(lesson.questions).toHaveLength(4);
+    expect(lesson.questions.every((q) => q.type === 'flag-to-country')).toBe(
+      true,
+    );
+    const review = lesson.questions.find((q) => q.country.isoAlpha3 === 'BBB');
     expect(review?.isReview).toBe(true);
   });
 
@@ -149,6 +167,9 @@ describe('LessonsService', () => {
     const { service } = setup([]);
 
     await expect(service.createQuiz('atlantida')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    await expect(service.createFlags('atlantida')).rejects.toBeInstanceOf(
       NotFoundException,
     );
     await expect(service.createWrite('atlantida')).rejects.toBeInstanceOf(

@@ -7,6 +7,7 @@ import { MasteryLevel } from "@/components/mastery-level";
 import type { GameMap } from "@/lib/map";
 import {
   type CountryProgress,
+  type MasteryTopic,
   isMastered,
   masteryPercent,
   MAX_LEVEL,
@@ -22,6 +23,8 @@ interface ProgressCountry {
 }
 
 interface ProgressMapProps {
+  /** De qué es el dominio: de las capitales o de las banderas. */
+  topic: MasteryTopic;
   map: GameMap;
   /** Todos los países, en el orden de juego de los continentes. */
   countries: ProgressCountry[];
@@ -34,7 +37,7 @@ const LEVELS = Array.from({ length: MAX_LEVEL + 1 }, (_, level) => level);
 /** Con el mundo entero a la vista, los círculos del juego taparían continentes completos. */
 const MARKER = { belowPx: 4, radiusPx: 3 };
 
-export function ProgressMap({ map, countries, progress }: ProgressMapProps) {
+export function ProgressMap({ topic, map, countries, progress }: ProgressMapProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const byCountry = useMemo(() => new Map(progress.map((p) => [p.isoAlpha3, p])), [progress]);
   const states = useMemo(
@@ -59,9 +62,10 @@ export function ProgressMap({ map, countries, progress }: ProgressMapProps) {
   return (
     <>
       <p className={styles.summary}>
-        Dominio del mundo: <strong>{formatPercent(masteryPercent(progress, countries.length))}</strong>
+        Dominio del mundo en {topic === "flag" ? "banderas" : "capitales"}:{" "}
+        <strong>{formatPercent(masteryPercent(progress, countries.length))}</strong>
         <HelpTip label="¿Cómo se calcula el dominio?">
-          Acertar una capital a la primera suma 20% a su país y fallarla resta 40%. Con 100% lo
+          Acertar una {topic === "flag" ? "bandera" : "capital"} a la primera suma 20% a su país y fallarla resta 40%. Con 100% lo
           dominas. El dominio del mundo es el promedio de todos los países.
         </HelpTip>
       </p>
@@ -109,7 +113,7 @@ export function ProgressMap({ map, countries, progress }: ProgressMapProps) {
         {selected ? (
           <CountryCard country={selected} progress={byCountry.get(selected.isoAlpha3)} />
         ) : (
-          <p className={styles.hint}>Toca un país para ver su capital y tu nivel.</p>
+          <p className={styles.hint}>Toca un país para ver su bandera, su capital y tu nivel.</p>
         )}
       </section>
 

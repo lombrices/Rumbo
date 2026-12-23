@@ -135,7 +135,7 @@
 /* Con espacio, los modos van lado a lado. */
 @media (min-width: 560px) {
   .modes {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .mode {

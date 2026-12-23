@@ -6,22 +6,27 @@ import type {
   AnswerResultDto,
   CountryProgressDto,
   GradedAnswer,
+  MasteryTopic,
 } from './progress.types.js';
 
 @Injectable()
 export class ProgressService {
   constructor(private readonly repository: ProgressRepository) {}
 
-  findMastery(userId: string): Promise<Map<string, MasteryState>> {
-    return this.repository.findMastery(userId);
+  findMastery(
+    userId: string,
+    topic: MasteryTopic,
+  ): Promise<Map<string, MasteryState>> {
+    return this.repository.findMastery(userId, topic);
   }
 
   /** Dominio de cada país que el jugador ya respondió; los demás no aparecen. */
   async getProgress(
     userId: string,
+    topic: MasteryTopic = 'capital',
     now = new Date(),
   ): Promise<CountryProgressDto[]> {
-    const mastery = await this.repository.findMastery(userId);
+    const mastery = await this.repository.findMastery(userId, topic);
     return [...mastery].map(([isoAlpha3, state]) => ({
       isoAlpha3,
       level: state.level,
@@ -32,7 +37,7 @@ export class ProgressService {
   }
 
   /**
-   * Registra el primer intento de una pregunta de elegir (Trivia o Mapa).
+   * Registra el primer intento de una pregunta de elegir (Trivia, Mapa o Banderas).
    * El acierto se decide aquí: la opción correcta es siempre el país preguntado.
    */
   recordAnswer(

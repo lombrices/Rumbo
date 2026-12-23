@@ -5,6 +5,7 @@ import type { AnswerInput } from './progress.types.js';
 const QUESTION_TYPES: readonly ChoiceQuestionType[] = [
   'country-to-capital',
   'capital-to-country',
+  'flag-to-country',
   'map',
 ];
 

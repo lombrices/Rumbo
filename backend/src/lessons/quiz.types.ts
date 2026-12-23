@@ -1,7 +1,9 @@
 import type { WriteVerdict } from './answer-check.js';
 
-/** Tipos de pregunta de Trivia (opción múltiple). */
-export type QuizQuestionType = 'country-to-capital' | 'capital-to-country';
+/** Tipos de pregunta de Trivia. */
+export type TriviaQuestionType = 'country-to-capital' | 'capital-to-country';
+/** Preguntas de opción múltiple; "flag-to-country" (Banderas) es reconocer la bandera de un país. */
+export type QuizQuestionType = TriviaQuestionType | 'flag-to-country';
 
 /** Preguntas que se responden eligiendo un país; "map" es ubicarlo en el mapa. */
 export type ChoiceQuestionType = QuizQuestionType | 'map';
@@ -12,7 +14,7 @@ export type QuestionType = ChoiceQuestionType | 'write-capital';
 /** Una opción de respuesta. Su `id` es el código ISO alpha-3 del país al que corresponde. */
 export interface QuizOptionDto {
   id: string;
-  /** Capital (en "país → capital") o nombre del país (en "capital → país"). */
+  /** Capital (en "país → capital") o nombre del país (en las demás). */
   label: string;
   /** Bandera de la opción, solo en "capital → país". */
   flagCode: string | null;
@@ -36,6 +38,7 @@ export interface QuizQuestionDto extends LessonQuestionDto {
   correctOptionId: string;
 }
 
+/** Lección de Trivia o de Banderas. */
 export interface QuizLessonDto {
   id: string;
   continent: { code: string; name: string };

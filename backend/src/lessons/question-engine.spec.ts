@@ -1,6 +1,7 @@
 import type { CountryDto } from '../countries/country.types.js';
 import { shuffle, type Random } from '../common/random.js';
 import {
+  buildFlagQuestions,
   buildQuizQuestions,
   LESSON_SIZE,
   primaryCapital,
@@ -178,6 +179,31 @@ describe('buildQuizQuestions', () => {
 
   it('falla si no hay países suficientes para 4 opciones', () => {
     expect(() => quiz(continent.slice(0, 3))).toThrow(/al menos 4 países/);
+  });
+});
+
+describe('buildFlagQuestions', () => {
+  it('pregunta por la bandera y las opciones son países, sin delatarla', () => {
+    const targets = continent
+      .slice(0, 10)
+      .map((country, i) => ({ country, isReview: i === 0 }));
+    const questions = buildFlagQuestions(targets, continent, {
+      random: seeded(9),
+    });
+
+    expect(questions.map((q) => q.country.isoAlpha3)).toEqual(
+      targets.map((t) => t.country.isoAlpha3),
+    );
+    expect(questions.map((q) => q.isReview).filter(Boolean)).toHaveLength(1);
+    for (const q of questions) {
+      expect(q.type).toBe('flag-to-country');
+      expect(q.options).toHaveLength(4);
+      expect(new Set(q.options.map((o) => o.label)).size).toBe(4);
+      expect(q.options.every((o) => o.flagCode === null)).toBe(true);
+      expect(q.options.find((o) => o.id === q.correctOptionId)?.label).toBe(
+        q.country.name,
+      );
+    }
   });
 });
 

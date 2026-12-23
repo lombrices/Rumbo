@@ -77,3 +77,29 @@
 .optionDimmed {
   opacity: 0.5;
 }
+
+/* Banderas: la bandera es la pregunta. */
+
+.flagSubject {
+  width: 208px;
+  height: 156px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+  margin-bottom: 16px;
+}
+
+.flagQuestion {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--ocean);
+  line-height: 1.2;
+}
+
+/* En el teléfono, más chica para que "Continuar" quede a la vista. */
+@media (max-width: 520px) {
+  .flagSubject {
+    width: 144px;
+    height: 108px;
+    margin-bottom: 8px;
+  }
+}
