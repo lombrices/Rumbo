@@ -6,6 +6,9 @@
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" \"scripts/**/*.ts\"",
@@ -21,6 +24,7 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "data:build": "tsx scripts/build-countries-data.ts",
     "db:setup": "tsx --env-file-if-exists=.env src/database/cli/db-setup.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env src/database/cli/db-migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env src/database/cli/db-seed.ts",
     "typecheck": "tsc --noEmit"
   },
@@ -30,6 +34,7 @@
     "@nestjs/core": "^12.0.1",
     "@nestjs/passport": "^12.0.2",
     "@nestjs/platform-express": "^12.0.1",
+    "@vercel/functions": "^4.0.7",
     "cookie-parser": "^1.4.7",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
