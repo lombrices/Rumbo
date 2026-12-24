@@ -3,6 +3,15 @@ import type {
   QuestionType,
 } from '../lessons/quiz.types.js';
 
+/** Lo que se aprende de cada país: su capital y su bandera tienen dominios separados. */
+export const MASTERY_TOPICS = ['capital', 'flag'] as const;
+export type MasteryTopic = (typeof MASTERY_TOPICS)[number];
+
+/** A qué dominio suma cada tipo de pregunta. */
+export function masteryTopicOf(questionType: QuestionType): MasteryTopic {
+  return questionType === 'flag-to-country' ? 'flag' : 'capital';
+}
+
 /** Cuerpo de POST /progress/answers: el primer intento de una pregunta. */
 export interface AnswerInput {
   lessonId: string;

@@ -6,7 +6,7 @@ import { useTransition } from "react";
 import { HelpTip } from "@/components/help-tip";
 import { MasteryLevel } from "@/components/mastery-level";
 import type { Lesson } from "@/lib/lessons";
-import { MAX_LEVEL } from "@/lib/mastery";
+import { type MasteryTopic, MAX_LEVEL, PROGRESS_HREF } from "@/lib/mastery";
 import styles from "./lesson.module.css";
 import type { Answer } from "./use-lesson-run";
 
@@ -22,6 +22,9 @@ interface ResultsProps {
 
 /** Pantalla final de una lección, igual para todos los modos. */
 export function Results({ lesson, answers, levels, saveProgress, saveFailed, homeHref }: ResultsProps) {
+  const topic: MasteryTopic = lesson.questions.some((q) => q.type === "flag-to-country")
+    ? "flag"
+    : "capital";
   const router = useRouter();
   const [loading, startTransition] = useTransition();
   const score = answers.filter((a) => a.correct).length;
@@ -51,7 +54,7 @@ export function Results({ lesson, answers, levels, saveProgress, saveFailed, hom
           <h2 className={styles.masteryTitle}>
             Tu dominio
             <HelpTip label="¿Qué significan los puntos?">
-              Cada capital tiene {MAX_LEVEL} puntos. Si aciertas a la primera, ganas un punto y
+              Cada {topic === "flag" ? "bandera" : "capital"} tiene {MAX_LEVEL} puntos. Si aciertas a la primera, ganas un punto y
               tarda más en volver. Si fallas, pierdes dos y vuelve pronto para repasarla.
             </HelpTip>
           </h2>
@@ -59,14 +62,14 @@ export function Results({ lesson, answers, levels, saveProgress, saveFailed, hom
             title="Para repasar"
             answers={missed}
             levels={levels}
-            showCapital
+            showCapital={topic === "capital"}
           />
           <MasteryList
             title="Acertaste"
             answers={answers.filter((a) => a.correct)}
             levels={levels}
           />
-          <Link href="/progreso" className={styles.progressLink}>
+          <Link href={PROGRESS_HREF[topic]} className={styles.progressLink}>
             Ver mi mapa del mundo
           </Link>
           {saveFailed && (
@@ -85,7 +88,8 @@ export function Results({ lesson, answers, levels, saveProgress, saveFailed, hom
                   <li key={question.id}>
                     <span className={`fi fi-${question.country.flagCode}`} aria-hidden />
                     <span>
-                      <strong>{question.country.name}</strong>: {question.capital}
+                      <strong>{question.country.name}</strong>
+                      {topic === "capital" && <>: {question.capital}</>}
                     </span>
                   </li>
                 ))}
@@ -93,8 +97,8 @@ export function Results({ lesson, answers, levels, saveProgress, saveFailed, hom
             </section>
           )}
           <p className={styles.saveNotice}>
-            <Link href="/entrar">Inicia sesión</Link> para guardar tu avance: así las capitales que
-            fallas vuelven más seguido y las que ya sabes, menos.
+            <Link href="/entrar">Inicia sesión</Link> para guardar tu avance: así las{" "}
+            {topic === "flag" ? "banderas" : "capitales"} que fallas vuelven más seguido y las que ya sabes, menos.
           </p>
         </>
       )}

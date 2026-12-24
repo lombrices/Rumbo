@@ -23,6 +23,34 @@
   color: var(--muted);
 }
 
+.topics {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.topics a {
+  padding: 8px 18px;
+  border: 2px solid var(--unseen);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 800;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.topics a:hover,
+.topics a:focus-visible {
+  border-color: var(--turquoise);
+  outline: none;
+}
+
+.topics a[aria-current] {
+  border-color: var(--turquoise);
+  background: #e6f7f5;
+  color: var(--ocean);
+}
+
 .summary {
   position: relative;
   display: flex;

@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import type { Continent } from "@/lib/countries";
 import styles from "./home.module.css";
 
-type Mode = "trivia" | "mapa" | "escribir";
+type Mode = "trivia" | "mapa" | "escribir" | "banderas";
 
 const MODES: { id: Mode; name: string; description: string; path: string; icon: ReactNode }[] = [
   {
@@ -38,6 +38,13 @@ const MODES: { id: Mode; name: string; description: string; path: string; icon: 
     icon: (
       <path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20ZM14 6.5l3.5 3.5" />
     ),
+  },
+  {
+    id: "banderas",
+    name: "Banderas",
+    description: "Reconoce el país por su bandera",
+    path: "/banderas",
+    icon: <path d="M5 21V4M5 5c4-2.5 8 2.5 14 0v9c-6 2.5-10-2.5-14 0" />,
   },
 ];
 

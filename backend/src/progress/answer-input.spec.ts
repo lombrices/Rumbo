@@ -13,9 +13,9 @@ describe('parseAnswerInput', () => {
     expect(parseAnswerInput({ ...valid, extra: 1 })).toEqual(valid);
   });
 
-  it('acepta las respuestas del modo Mapa', () => {
-    const map = { ...valid, questionType: 'map' };
-    expect(parseAnswerInput(map)).toEqual(map);
+  it.each(['map', 'flag-to-country'])('acepta el tipo %s', (questionType) => {
+    const body = { ...valid, questionType };
+    expect(parseAnswerInput(body)).toEqual(body);
   });
 
   it.each([

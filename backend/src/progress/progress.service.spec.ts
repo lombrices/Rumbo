@@ -47,7 +47,7 @@ describe('ProgressService.getProgress', () => {
       repository as unknown as ProgressRepository,
     );
 
-    expect(await service.getProgress('user-1', now)).toEqual([
+    expect(await service.getProgress('user-1', 'flag', now)).toEqual([
       {
         isoAlpha3: 'CHL',
         level: 5,
@@ -70,7 +70,7 @@ describe('ProgressService.getProgress', () => {
         answerCount: 2,
       },
     ]);
-    expect(repository.findMastery).toHaveBeenCalledWith('user-1');
+    expect(repository.findMastery).toHaveBeenCalledWith('user-1', 'flag');
   });
 });
 

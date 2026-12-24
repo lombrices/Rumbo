@@ -42,7 +42,7 @@ export default function Home() {
         <footer className={styles.about}>
           <p>
             Rumbo es un juego gratuito para aprender las capitales del mundo, con preguntas, con un
-            mapa y escribiéndolas. Puedes jugar sin cuenta. Si entras con Google, usamos tu nombre, tu correo y tu
+            mapa y escribiéndolas, y también sus banderas. Puedes jugar sin cuenta. Si entras con Google, usamos tu nombre, tu correo y tu
             foto solo para reconocerte y guardar tu avance.
           </p>
           <Link href="/privacidad">Política de privacidad</Link>

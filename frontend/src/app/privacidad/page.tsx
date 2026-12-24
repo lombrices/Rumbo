@@ -24,7 +24,7 @@ export default function PrivacyPage() {
       <p className={styles.updated}>Última actualización: 23 de diciembre de 2026</p>
 
       <p>
-        Rumbo es un juego web gratuito para aprender las capitales del mundo. Puedes jugar sin
+        Rumbo es un juego web gratuito para aprender las capitales y las banderas del mundo. Puedes jugar sin
         cuenta. Si entras con Google, guardamos lo necesario para recordar tu avance.
       </p>
 
@@ -45,7 +45,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Tu avance:</strong> qué países respondiste, si acertaste, cuándo, y tu nivel en
-          cada uno. Sirve para elegir qué repasar.
+          la capital y en la bandera de cada uno. Sirve para elegir qué repasar.
         </li>
       </ul>
       <p>

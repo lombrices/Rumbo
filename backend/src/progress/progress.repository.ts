@@ -2,7 +2,16 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { Pool } from 'pg';
 import { PG_POOL } from '../database/database.constants.js';
 import type { MasteryState } from './mastery-rules.js';
-import type { GradedAnswer } from './progress.types.js';
+import {
+  masteryTopicOf,
+  type GradedAnswer,
+  type MasteryTopic,
+} from './progress.types.js';
+
+const MASTERY_TABLES: Record<MasteryTopic, string> = {
+  capital: 'country_mastery',
+  flag: 'flag_mastery',
+};
 
 /** Dominio de un país con el historial de primeros intentos. */
 export interface CountryMastery extends MasteryState {
@@ -19,8 +28,11 @@ export interface AnswerRecord extends GradedAnswer {
 export class ProgressRepository {
   constructor(@Inject(PG_POOL) private readonly pool: Pool) {}
 
-  /** Dominio del jugador por país (clave: ISO alpha-3). */
-  async findMastery(userId: string): Promise<Map<string, CountryMastery>> {
+  /** Dominio del jugador por país (clave: ISO alpha-3), de capitales o de banderas. */
+  async findMastery(
+    userId: string,
+    topic: MasteryTopic,
+  ): Promise<Map<string, CountryMastery>> {
     const { rows } = await this.pool.query<{
       iso_alpha3: string;
       level: number;
@@ -29,7 +41,7 @@ export class ProgressRepository {
       wrong_count: number;
     }>(
       `SELECT c.iso_alpha3, m.level, m.due_at, m.correct_count, m.wrong_count
-       FROM country_mastery m
+       FROM ${MASTERY_TABLES[topic]} m
        JOIN countries c ON c.id = m.country_id
        WHERE m.user_id = $1`,
       [userId],
@@ -48,7 +60,7 @@ export class ProgressRepository {
   }
 
   /**
-   * Guarda la respuesta y actualiza el dominio del país con `nextState`, en una
+   * Guarda la respuesta y actualiza el dominio que corresponde (capital o bandera) con `nextState`, en una
    * transacción. Si esa respuesta ya estaba guardada (misma lección y país), no
    * la cuenta otra vez y devuelve el dominio actual. `null` si el país no existe.
    */
@@ -56,6 +68,7 @@ export class ProgressRepository {
     answer: AnswerRecord,
     nextState: (previous: MasteryState | undefined) => MasteryState,
   ): Promise<MasteryState | null> {
+    const table = MASTERY_TABLES[masteryTopicOf(answer.questionType)];
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
@@ -83,7 +96,7 @@ export class ProgressRepository {
         ],
       );
       const current = await client.query<{ level: number; due_at: Date }>(
-        `SELECT level, due_at FROM country_mastery
+        `SELECT level, due_at FROM ${table}
          WHERE user_id = $1 AND country_id = $2
          FOR UPDATE`,
         [answer.userId, countryId],
@@ -99,14 +112,14 @@ export class ProgressRepository {
 
       const next = nextState(previous);
       await client.query(
-        `INSERT INTO country_mastery
+        `INSERT INTO ${table} AS m
            (user_id, country_id, level, due_at, correct_count, wrong_count, last_answered_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7)
          ON CONFLICT (user_id, country_id) DO UPDATE SET
            level = EXCLUDED.level,
            due_at = EXCLUDED.due_at,
-           correct_count = country_mastery.correct_count + EXCLUDED.correct_count,
-           wrong_count = country_mastery.wrong_count + EXCLUDED.wrong_count,
+           correct_count = m.correct_count + EXCLUDED.correct_count,
+           wrong_count = m.wrong_count + EXCLUDED.wrong_count,
            last_answered_at = EXCLUDED.last_answered_at`,
         [
           answer.userId,

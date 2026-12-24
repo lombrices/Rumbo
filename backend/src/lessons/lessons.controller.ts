@@ -36,6 +36,19 @@ export class LessonsController {
     );
   }
 
+  /** GET /lessons/flags?continent=europa. Con sesión, según el dominio de las banderas. */
+  @Get('flags')
+  @UseGuards(SessionGuard)
+  createFlags(
+    @CurrentUser() user: SessionUser | null,
+    @Query('continent') continent?: string,
+  ): Promise<QuizLessonDto> {
+    return this.lessons.createFlags(
+      requireContinent(continent),
+      user?.id ?? null,
+    );
+  }
+
   /** GET /lessons/map?continent=europa. Con sesión, según el dominio del jugador. */
   @Get('map')
   @UseGuards(SessionGuard)

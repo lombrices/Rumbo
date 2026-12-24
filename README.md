@@ -68,6 +68,7 @@ La sesión es una cookie `httpOnly` (`rumbo_session`) que crea el backend; en la
 
   Si dice que alguna fila no cumple, tu base tiene respuestas de la prueba de escribir capitales: agrega `'write-capital'` a la lista.
 - **"No se pudo revisar tu respuesta" en el modo Escribir, con sesión iniciada** (`answers_question_type_check`): a tu base le falta la migración 002. Ejecuta `npm run db:migrate` en `backend/`; conserva tus datos.
+- **Las respuestas de Banderas no se guardan, o `/progreso?ver=banderas` falla** (`relation "flag_mastery" does not exist`): a tu base le falta la migración 003. Ejecuta `npm run db:migrate` en `backend/`; conserva tus datos.
 - **La página de países o de la lección muestra un error**: el mensaje indica la URL del backend que intentó usar. Comprueba que el backend esté corriendo en esa dirección (por defecto `http://localhost:3001`) o cambia `API_URL` en `frontend/.env.local`.
 
 ## Publicar en Vercel
@@ -132,10 +133,11 @@ En [Google Auth Platform](https://console.cloud.google.com/auth/clients):
 - `/leccion/<continente>` (Trivia): una lección de 10 preguntas de opción múltiple (país → capital con la bandera, y capital → país con banderas en las opciones). Teclas 1-4 para responder y Enter para continuar. Lo que fallas vuelve al final de la misma lección hasta que lo aciertes.
 - `/mapa/<continente>` (Mapa): 10 preguntas del tipo "¿Dónde está Budapest?". Tocas el país en el mapa y confirmas con **Comprobar**; si fallas, el mapa va al país correcto. Se acerca con dos dedos, la rueda o los botones, y los países muy chicos llevan un círculo. Lo fallado también vuelve al final.
 - `/escribir/<continente>` (Escribir): 10 preguntas en las que escribes la capital. No importan mayúsculas, tildes, puntuación ni espacios, vale cualquier capital oficial del país y un error de tipeo cuenta como acierto con aviso (salvo que lo escrito sea la capital de otro país: "Praga" no vale por "Praia"). **No lo sé** muestra la respuesta. Lo fallado también vuelve al final.
-- `/`: inicio con el juego: eliges el modo (Trivia, Mapa o Escribir), un continente, y empiezas. Arriba a la derecha, **Iniciar sesión** lleva a `/entrar`.
-- `/progreso` (con cuenta): el mapa del mundo coloreado según tu dominio de cada capital. Cada punto de dominio vale 20%: gris si no te ha salido, y turquesa más intenso cuanto más alto el porcentaje. El borde ámbar marca lo que toca repasar. Al tocar un país se ven su bandera, su capital, su dominio y cuántas veces acertaste a la primera. También muestra el dominio del mundo y de cada continente, que es el promedio de sus países.
+- `/banderas/<continente>` (Banderas): 10 preguntas en las que ves una bandera y eliges el país entre 4 opciones. Mismas teclas que en Trivia, y lo fallado también vuelve al final.
+- `/`: inicio con el juego: eliges el modo (Trivia, Mapa, Escribir o Banderas), un continente, y empiezas. Arriba a la derecha, **Iniciar sesión** lleva a `/entrar`.
+- `/progreso` (con cuenta): el mapa del mundo coloreado según tu dominio de cada capital o, en la pestaña **Banderas** (`?ver=banderas`), de cada bandera. Cada punto de dominio vale 20%: gris si no te ha salido, y turquesa más intenso cuanto más alto el porcentaje. El borde ámbar marca lo que toca repasar. Al tocar un país se ven su bandera, su capital, su dominio y cuántas veces acertaste a la primera. También muestra el dominio del mundo y de cada continente, que es el promedio de sus países.
 - `/entrar`: entrar con Google o jugar como invitado (sin guardar el progreso; la página lo advierte).
-- **Con cuenta de Google**: cada respuesta se guarda en PostgreSQL y cada país (los tres modos suman al mismo) tiene un dominio de 0 a 5. Acertar a la primera sube un nivel y aleja el próximo repaso (10 minutos, 1, 3, 7 y 21 días); fallar baja dos niveles y deja el país para repasar ya. Las lecciones siguientes traen primero hasta 6 repasos pendientes (marcados "Repaso") y el resto son países nuevos.
+- **Con cuenta de Google**: cada respuesta se guarda en PostgreSQL y cada país tiene un dominio de 0 a 5 para su capital (Trivia, Mapa y Escribir suman al mismo) y otro, aparte, para su bandera. Acertar a la primera sube un nivel y aleja el próximo repaso (10 minutos, 1, 3, 7 y 21 días); fallar baja dos niveles y deja el país para repasar ya. Las lecciones siguientes traen primero hasta 6 repasos pendientes (marcados "Repaso") y el resto son países nuevos.
 - `/privacidad`: qué datos se guardan y cómo pedir que se borren. Actualízala si cambia lo que se guarda.
 - `/paises`: lista completa de países para revisar los datos.
 
@@ -145,9 +147,10 @@ API del backend:
 - `GET /lessons/quiz?continent=europa`: una lección nueva. Con sesión, los países salen según tu dominio; sin sesión, al azar. Las opciones incorrectas salen primero de la misma región.
 - `GET /lessons/map?continent=europa`: una lección de Mapa, con el mismo criterio para elegir países.
 - `GET /lessons/write?continent=europa`: una lección de Escribir, con el mismo criterio.
+- `GET /lessons/flags?continent=europa`: una lección de Banderas; con sesión, los países salen según tu dominio de las banderas.
 - `POST /lessons/write/answers`: corrige una capital escrita. Con sesión, guarda el primer intento y devuelve el nuevo dominio.
-- `POST /progress/answers` (con sesión): guarda el primer intento de una pregunta de Trivia o Mapa y devuelve el nuevo dominio del país. El acierto se decide en el servidor.
-- `GET /progress` (con sesión): el dominio de cada país que ya respondiste, cuántas veces acertaste y si te toca repasarlo.
+- `POST /progress/answers` (con sesión): guarda el primer intento de una pregunta de Trivia, Mapa o Banderas y devuelve el nuevo dominio del país. El acierto se decide en el servidor.
+- `GET /progress` (con sesión; `?topic=flag` para las banderas): el dominio de cada país que ya respondiste, cuántas veces acertaste y si te toca repasarlo.
 - `GET /auth/google` y `GET /auth/google/callback` (login), `GET /auth/me`, `POST /auth/logout`.
 
 ## Datos de países

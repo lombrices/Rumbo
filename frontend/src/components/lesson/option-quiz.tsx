@@ -1,20 +1,22 @@
 "use client";
 
 import { useEffect, useEffectEvent } from "react";
-import { CountryPrompt } from "@/components/lesson/country-prompt";
-import { FeedbackBar } from "@/components/lesson/feedback-bar";
-import lessonStyles from "@/components/lesson/lesson.module.css";
-import { LessonHeader, TurnTag } from "@/components/lesson/lesson-header";
-import { Results } from "@/components/lesson/results";
-import { useLessonRun } from "@/components/lesson/use-lesson-run";
+import { CountryPrompt } from "./country-prompt";
+import { FeedbackBar } from "./feedback-bar";
+import lessonStyles from "./lesson.module.css";
+import { LessonHeader, TurnTag } from "./lesson-header";
+import { Results } from "./results";
+import { useLessonRun } from "./use-lesson-run";
 import type { QuizLesson, QuizQuestion } from "@/lib/lessons";
 import { shuffle } from "@/lib/shuffle";
-import styles from "./quiz.module.css";
+import styles from "./option-quiz.module.css";
 
-interface QuizProps {
+interface OptionQuizProps {
   lesson: QuizLesson;
   /** El jugador tiene sesión: cada primer intento se guarda en su progreso. */
   saveProgress: boolean;
+  /** Dónde se elige otro continente, en el mismo modo de juego. */
+  homeHref: string;
 }
 
 /** Al repetir una pregunta fallada, las opciones salen en otro orden. */
@@ -23,7 +25,8 @@ const reshuffleOptions = (question: QuizQuestion): QuizQuestion => ({
   options: shuffle(question.options),
 });
 
-export function Quiz({ lesson, saveProgress }: QuizProps) {
+/** Lección de opción múltiple: Trivia y Banderas. */
+export function OptionQuiz({ lesson, saveProgress, homeHref }: OptionQuizProps) {
   const run = useLessonRun({ lesson, saveProgress, prepareRetry: reshuffleOptions });
   const { turn, chosenId, answered, correct } = run;
 
@@ -45,7 +48,7 @@ export function Quiz({ lesson, saveProgress }: QuizProps) {
 
   if (!turn) {
     return (
-      <Results lesson={lesson} saveProgress={saveProgress} homeHref="/" {...run.summary} />
+      <Results lesson={lesson} saveProgress={saveProgress} homeHref={homeHref} {...run.summary} />
     );
   }
 
@@ -53,7 +56,7 @@ export function Quiz({ lesson, saveProgress }: QuizProps) {
 
   return (
     <div className={lessonStyles.quiz}>
-      <LessonHeader done={run.done} total={run.total} homeHref="/" />
+      <LessonHeader done={run.done} total={run.total} homeHref={homeHref} />
 
       <section className={lessonStyles.prompt}>
         <TurnTag turn={turn} />
@@ -103,7 +106,9 @@ export function Quiz({ lesson, saveProgress }: QuizProps) {
             <>
               <strong>Respuesta correcta:</strong>
               <span>
-                {question.capital} es la capital de {question.country.name}.
+                {question.type === "flag-to-country"
+                  ? `Es la bandera de ${question.country.name}.`
+                  : `${question.capital} es la capital de ${question.country.name}.`}
               </span>
             </>
           ))}
@@ -115,6 +120,18 @@ export function Quiz({ lesson, saveProgress }: QuizProps) {
 function QuestionPrompt({ question }: { question: QuizQuestion }) {
   if (question.type === "country-to-capital") {
     return <CountryPrompt country={question.country} />;
+  }
+  if (question.type === "flag-to-country") {
+    return (
+      <>
+        <span
+          className={`fi fi-${question.country.flagCode} ${styles.flagSubject}`}
+          role="img"
+          aria-label="Bandera por reconocer"
+        />
+        <h1 className={styles.flagQuestion}>¿De qué país es esta bandera?</h1>
+      </>
+    );
   }
   return (
     <>

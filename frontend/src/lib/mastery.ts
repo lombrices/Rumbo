@@ -1,6 +1,15 @@
 /** Nivel máximo de dominio de un país (backend/src/progress/mastery-rules.ts). */
 export const MAX_LEVEL = 5;
 
+/** Lo que se aprende de cada país; cada tema tiene su propio dominio. */
+export type MasteryTopic = "capital" | "flag";
+
+/** Pantalla de progreso de cada tema. */
+export const PROGRESS_HREF: Record<MasteryTopic, string> = {
+  capital: "/progreso",
+  flag: "/progreso?ver=banderas",
+};
+
 /** Contrato de GET /progress (backend/src/progress/progress.types.ts). */
 export interface CountryProgress {
   isoAlpha3: string;

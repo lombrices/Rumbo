@@ -8,6 +8,7 @@ import type {
   QuizOptionDto,
   QuizQuestionDto,
   QuizQuestionType,
+  TriviaQuestionType,
   WriteQuestionDto,
 } from './quiz.types.js';
 
@@ -30,14 +31,8 @@ export function buildQuizQuestions(
   pool: CountryDto[],
   { optionCount = OPTION_COUNT, random = Math.random }: QuizOptions = {},
 ): QuizQuestionDto[] {
-  if (pool.length < optionCount) {
-    throw new Error(
-      `Se necesitan al menos ${optionCount} países para armar preguntas; hay ${pool.length}.`,
-    );
-  }
-
   const types = shuffle(
-    targets.map<QuizQuestionType>((_, i) =>
+    targets.map<TriviaQuestionType>((_, i) =>
       i % 2 === 0 ? 'country-to-capital' : 'capital-to-country',
     ),
     random,
@@ -45,6 +40,21 @@ export function buildQuizQuestions(
 
   return targets.map((target, i) =>
     buildQuestion(target, types[i], pool, optionCount, random, i),
+  );
+}
+
+/**
+ * Arma las preguntas del modo Banderas: ves una bandera y eliges el país. Las
+ * opciones salen de `pool`, el continente, donde no hay dos banderas iguales
+ * (las de Chad y Rumania, casi idénticas, nunca compiten).
+ */
+export function buildFlagQuestions(
+  targets: LessonTarget[],
+  pool: CountryDto[],
+  { optionCount = OPTION_COUNT, random = Math.random }: QuizOptions = {},
+): QuizQuestionDto[] {
+  return targets.map((target, i) =>
+    buildQuestion(target, 'flag-to-country', pool, optionCount, random, i),
   );
 }
 
@@ -90,11 +100,18 @@ function buildQuestion(
   random: Random,
   index: number,
 ): QuizQuestionDto {
+  if (pool.length < optionCount) {
+    throw new Error(
+      `Se necesitan al menos ${optionCount} países para armar preguntas; hay ${pool.length}.`,
+    );
+  }
   const { country } = target;
-  const toOption = (c: CountryDto): QuizOptionDto =>
-    type === 'country-to-capital'
-      ? { id: c.isoAlpha3, label: primaryCapital(c), flagCode: null }
-      : { id: c.isoAlpha3, label: c.name, flagCode: c.flagCode };
+  const toOption = (c: CountryDto): QuizOptionDto => ({
+    id: c.isoAlpha3,
+    label: type === 'country-to-capital' ? primaryCapital(c) : c.name,
+    // En las demás, la bandera sería la respuesta o la delataría.
+    flagCode: type === 'capital-to-country' ? c.flagCode : null,
+  });
 
   const correct = toOption(country);
   const distractors = rankDistractors(country, pool, random)
