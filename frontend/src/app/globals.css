@@ -1,25 +1,27 @@
 :root {
-  --ocean: #0e3a5b;
-  --unseen: #d9dee3;
-  --turquoise: #14b8a6;
-  --sun: #facc15;
-  --coral: #f25f5c;
-  --amber: #f59e0b;
-  --green: #22c55e;
-  --ink: #12263a;
-  --muted: #5b6b7a;
+  /* La página es amarilla; los paneles y el texto, de tinta. */
+  --sun: #ffd21f;
+  --sun-hover: #ffdf5c;
+  --ink: #17123d;
+  /* Texto secundario sobre el amarillo y sobre el blanco. */
+  --ink-text: #3d3670;
+  /* Sobre los paneles: botones y pistas, texto secundario y texto apagado. */
+  --ink-soft: #322b66;
+  --ink-softer: #453d85;
+  --ink-muted: #d9d5f5;
+  --ink-disabled: #a49dd3;
+  --coral: #ff6a45;
+  --mint: #c9ffe0;
   --surface: #ffffff;
-  --background: #f3f7fa;
-  --radius: 16px;
-  /* Mapa de progreso: el mapa, la leyenda y las barras usan los mismos. */
-  --map-unseen: #b9c4cd;
-  --map-level-0: #e2f6f3;
-  --map-level-1: #b5e8e0;
-  --map-level-2: #7dd5c9;
-  --map-level-3: #43bcae;
-  --map-level-4: #17998b;
-  --map-level-5: #0b655d;
-  --map-due: var(--amber);
+  /* El globo. components/globe/palette.ts usa los mismos. */
+  --sea-light: #4d7dff;
+  --sea: #2454ea;
+  --sea-deep: #1a37b8;
+  --land-unknown: #8eacff;
+  --land-known: #ffffff;
+  --land-mastered: var(--sun);
+  /* Contorno del foco: los paneles oscuros lo cambian a blanco. */
+  --focus: var(--ink);
 }
 
 * {
@@ -28,14 +30,44 @@
   padding: 0;
 }
 
-html,
+html {
+  background: var(--sun);
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  font-family: var(--font-nunito), system-ui, sans-serif;
+  font-family: var(--font-gabarito), "Trebuchet MS", sans-serif;
+  font-weight: 500;
+  line-height: 1.35;
   color: var(--ink);
-  background: var(--background);
   -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 a {
   color: inherit;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Las banderas de flag-icons, con las esquinas del diseño. */
+.fi {
+  flex: none;
+  border-radius: 12%/16%;
+  background-size: cover;
 }

@@ -1,52 +1,34 @@
+/* Va siempre sobre un panel de tinta. */
 .level {
+  --dot: #fff;
   display: inline-flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
-  flex-shrink: 0;
+  gap: 4px;
+  flex: none;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1;
 }
 
-.levelName {
-  font-size: 0.8rem;
-  font-weight: 800;
+.mastered {
+  --dot: var(--sun);
+  color: var(--sun);
 }
 
-.levelDots {
+.dots {
   display: inline-flex;
-  gap: 3px;
+  gap: 4px;
 }
 
-.levelDot {
+.dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--unseen);
+  background: var(--ink-softer);
 }
 
-.levelNone .levelName {
-  color: #b42318;
-}
-
-.levelLow .levelName {
-  color: #a16207;
-}
-
-.levelLow .levelDotOn {
-  background: var(--amber);
-}
-
-.levelMid .levelName {
-  color: #0f766e;
-}
-
-.levelMid .levelDotOn {
-  background: var(--turquoise);
-}
-
-.levelHigh .levelName {
-  color: #15803d;
-}
-
-.levelHigh .levelDotOn {
-  background: var(--green);
+.dotOn {
+  background: var(--dot);
 }

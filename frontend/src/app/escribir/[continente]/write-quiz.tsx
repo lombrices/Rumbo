@@ -1,68 +1,89 @@
 "use client";
 
-import { type FormEvent, useId, useState, useTransition } from "react";
+import { type FormEvent, useEffect, useId, useState, useTransition } from "react";
 import { answerWrite } from "@/app/actions/progress";
-import { CountryPrompt } from "@/components/lesson/country-prompt";
-import { FeedbackBar } from "@/components/lesson/feedback-bar";
-import lessonStyles from "@/components/lesson/lesson.module.css";
-import { LessonHeader, TurnTag } from "@/components/lesson/lesson-header";
-import { Results } from "@/components/lesson/results";
+import { countryGlobe } from "@/components/lesson/country-globe";
+import { CapitalFact, FeedbackBar } from "@/components/lesson/feedback-bar";
+import { LessonScreen } from "@/components/lesson/lesson-screen";
+import { Prompt } from "@/components/lesson/prompt";
 import { useLessonRun } from "@/components/lesson/use-lesson-run";
+import type { AtlasCountry } from "@/lib/atlas";
 import type { WriteLesson, WriteQuestion, WriteResult } from "@/lib/lessons";
 import styles from "./escribir.module.css";
 
 interface WriteQuizProps {
   lesson: WriteLesson;
+  countries: AtlasCountry[];
   /** El jugador tiene sesión: cada primer intento se guarda en su progreso. */
   saveProgress: boolean;
 }
 
-const HOME = "/?modo=escribir";
-
-export function WriteQuiz({ lesson, saveProgress }: WriteQuizProps) {
+/** "¿Cuál es la capital de Hungría?": se escribe, sin opciones. */
+export function WriteQuiz({ lesson, countries, saveProgress }: WriteQuizProps) {
   const run = useLessonRun({ lesson, saveProgress });
+  const [result, setResult] = useState<WriteResult | null>(null);
   const { turn } = run;
+  const { code } = lesson.continent;
+  useKeyboardSpace();
 
-  if (!turn) {
-    return (
-      <Results lesson={lesson} saveProgress={saveProgress} homeHref={HOME} {...run.summary} />
-    );
+  function next() {
+    run.next();
+    setResult(null);
   }
 
   return (
-    <div className={lessonStyles.quiz}>
-      <LessonHeader done={run.done} total={run.total} homeHref={HOME} />
-
-      <section className={lessonStyles.prompt}>
-        <TurnTag turn={turn} />
-        <CountryPrompt country={turn.question.country} />
-      </section>
-
-      <WriteAnswer
-        key={turn.key}
-        lessonId={lesson.id}
-        question={turn.question}
-        action={run.isLast ? "Ver resultado" : "Continuar"}
-        onResult={run.applyResult}
-        onNext={run.next}
-      />
-    </div>
+    <LessonScreen
+      lesson={lesson}
+      run={run}
+      countries={countries}
+      saveProgress={saveProgress}
+      homeHref={`/?modo=escribir&continente=${code}`}
+      question={
+        turn && {
+          prompt: (
+            <>
+              <Prompt
+                lead="¿Cuál es la capital de"
+                name={`${turn.question.country.name}?`}
+                flagCode={turn.question.country.flagCode}
+              />
+              <WriteAnswer
+                key={turn.key}
+                lessonId={lesson.id}
+                question={turn.question}
+                result={result}
+                onResult={(checked) => {
+                  setResult(checked);
+                  run.applyResult(checked);
+                }}
+              />
+            </>
+          ),
+          globe: countryGlobe(run, code, true),
+          panel: (
+            <FeedbackBar
+              action={!result ? null : run.isLast ? "Ver resultado" : "Continuar"}
+              onAction={next}
+            >
+              {result && <Verdict question={turn.question} result={result} />}
+            </FeedbackBar>
+          ),
+        }
+      }
+    />
   );
 }
 
 interface WriteAnswerProps {
   lessonId: string;
   question: WriteQuestion;
-  /** Texto del botón para seguir. */
-  action: string;
+  result: WriteResult | null;
   onResult: (result: WriteResult) => void;
-  onNext: () => void;
 }
 
 /** Campo para escribir la capital. La corrección, con su tolerancia, la hace el servidor. */
-function WriteAnswer({ lessonId, question, action, onResult, onNext }: WriteAnswerProps) {
+function WriteAnswer({ lessonId, question, result, onResult }: WriteAnswerProps) {
   const [typed, setTyped] = useState("");
-  const [result, setResult] = useState<WriteResult | null>(null);
   const [failed, setFailed] = useState(false);
   const [checking, startChecking] = useTransition();
   const inputId = useId();
@@ -73,13 +94,8 @@ function WriteAnswer({ lessonId, question, action, onResult, onNext }: WriteAnsw
     setFailed(false);
     startChecking(async () => {
       try {
-        const checked = await answerWrite({
-          lessonId,
-          isoAlpha3: question.country.isoAlpha3,
-          typedAnswer,
-        });
-        setResult(checked);
-        onResult(checked);
+        const { isoAlpha3 } = question.country;
+        onResult(await answerWrite({ lessonId, isoAlpha3, typedAnswer }));
       } catch {
         setFailed(true);
       }
@@ -91,73 +107,62 @@ function WriteAnswer({ lessonId, question, action, onResult, onNext }: WriteAnsw
     if (typed.trim() !== "") submit(typed);
   }
 
-  const inputState = result
-    ? `${styles[result.verdict]} ${result.correct ? "" : lessonStyles.shake}`
-    : "";
-
   return (
-    <>
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <label htmlFor={inputId} className={styles.label}>
-          Escribe la capital
-        </label>
-        <input
-          id={inputId}
-          className={`${styles.input} ${inputState}`}
-          value={typed}
-          onChange={(event) => setTyped(event.target.value)}
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="words"
-          spellCheck={false}
-          enterKeyHint="send"
-          maxLength={100}
-          readOnly={!canSubmit}
-          autoFocus
-        />
-        {!result && (
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className={lessonStyles.secondaryButton}
-              disabled={checking}
-              onClick={() => submit("")}
-            >
-              No lo sé
-            </button>
-            <button
-              type="submit"
-              className={lessonStyles.primaryButton}
-              disabled={checking || typed.trim() === ""}
-            >
-              {checking ? "Revisando…" : "Comprobar"}
-            </button>
-          </div>
-        )}
-        {failed && (
-          <p className={lessonStyles.saveError} role="alert">
-            No se pudo revisar tu respuesta. Comprueba tu conexión e inténtalo otra vez.
-          </p>
-        )}
-      </form>
-
-      {result && (
-        <div className={styles.feedback}>
-          <FeedbackBar tone={result.verdict} action={action} onAction={onNext} disabled={false}>
-            <Message question={question} result={result} />
-          </FeedbackBar>
+    <form className={styles.form} onSubmit={handleSubmit}>
+      <label htmlFor={inputId} className={styles.label}>
+        Escribe la capital
+      </label>
+      <input
+        id={inputId}
+        className={`${styles.input} ${result ? styles[result.verdict] : ""}`}
+        value={typed}
+        onChange={(event) => setTyped(event.target.value)}
+        placeholder={result ? "Sin respuesta" : "Escribe la capital"}
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="words"
+        spellCheck={false}
+        enterKeyHint="send"
+        maxLength={100}
+        readOnly={!canSubmit}
+        autoFocus
+      />
+      {!result && (
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.giveUp}
+            disabled={checking}
+            onClick={() => submit("")}
+          >
+            No lo sé
+          </button>
+          <button
+            type="submit"
+            className={styles.check}
+            disabled={checking || typed.trim() === ""}
+          >
+            {checking ? "Revisando…" : "Comprobar"}
+          </button>
         </div>
       )}
-    </>
+      {failed && (
+        <p className={styles.error} role="alert">
+          No se pudo revisar tu respuesta. Comprueba tu conexión e inténtalo otra vez.
+        </p>
+      )}
+    </form>
   );
 }
 
-function Message({ question, result }: { question: WriteQuestion; result: WriteResult }) {
+function Verdict({ question, result }: { question: WriteQuestion; result: WriteResult }) {
   if (result.verdict === "almost") {
     return (
       <>
-        <strong>¡Casi! Cuenta como acierto.</strong>
-        <span>Se escribe {result.matchedCapital}.</span>
+        <strong>¡Casi! Cuenta como acierto</strong>
+        <p>
+          Se escribe <b>{result.matchedCapital}</b>.
+        </p>
       </>
     );
   }
@@ -166,16 +171,26 @@ function Message({ question, result }: { question: WriteQuestion; result: WriteR
       <>
         <strong>¡Correcto!</strong>
         {/* Con tildes y mayúsculas, por si se escribió sin ellas. */}
-        <span>{result.matchedCapital}</span>
+        <p>{result.matchedCapital}</p>
       </>
     );
   }
-  return (
-    <>
-      <strong>Respuesta correcta:</strong>
-      <span>
-        {question.capital} es la capital de {question.country.name}.
-      </span>
-    </>
-  );
+  return <CapitalFact question={question} />;
+}
+
+/** Achica la pantalla a lo que deja libre el teclado del teléfono, para que el globo no quede detrás. */
+function useKeyboardSpace() {
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const { style } = document.documentElement;
+    const fit = () =>
+      style.setProperty("--visible-height", `${viewport.height * viewport.scale}px`);
+    fit();
+    viewport.addEventListener("resize", fit);
+    return () => {
+      viewport.removeEventListener("resize", fit);
+      style.removeProperty("--visible-height");
+    };
+  }, []);
 }

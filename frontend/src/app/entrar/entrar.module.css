@@ -1,114 +1,114 @@
-.main {
+/* El globo y, encima, el panel para entrar: debajo en el teléfono, a la derecha en el computador. */
+.screen {
+  position: relative;
+  display: grid;
+  grid-template: "back" auto "globe" minmax(200px, 1fr) "panel" auto / minmax(0, 1fr);
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100svh;
+  overflow: hidden;
+  /* El globo asoma por detrás del panel. */
+  --globe-size: min(107cqw, 124cqh);
+}
+
+.back {
+  grid-area: back;
+  position: relative;
+  z-index: 1;
+  margin: 13px 0 0 6px;
+}
+
+.panel {
+  --focus: #fff;
+  grid-area: panel;
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 32px 16px;
-  background: var(--ocean);
+  padding: 24px 20px max(10px, env(safe-area-inset-bottom));
+  border-radius: 32px 32px 0 0;
+  background: var(--ink);
+  color: var(--ink-muted);
+}
+
+.panel h1 {
+  margin-bottom: 18px;
+  color: var(--sun);
+  font-size: clamp(2.25rem, 10.4vw, 2.75rem);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+.panel p {
+  margin-top: 10px;
+  text-wrap: pretty;
+}
+
+.panel .error {
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--coral);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.panel .google {
+  background: #fff;
+  font-size: 1.1875rem;
+  letter-spacing: 0;
+}
+
+.panel .google:hover {
+  background: var(--ink-muted);
+}
+
+.google svg {
+  width: 22px;
+  height: 22px;
+}
+
+.panel .guest {
+  margin-top: 20px;
+}
+
+/* Ocupa lo mismo que las opciones, para que el globo no salte cuando llegan. */
+.waiting {
+  min-height: 228px;
+}
+
+.privacy {
+  align-self: center;
+  margin-top: 8px;
+  padding: 10px;
   color: #fff;
-  text-align: center;
-}
-
-.title {
-  font-size: 3.5rem;
-  font-weight: 900;
-}
-
-.subtitle {
-  font-size: 1.15rem;
-  opacity: 0.85;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  max-width: 400px;
-  min-height: 120px;
-  margin-top: 16px;
-  padding: 24px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 6px 0 rgb(0 0 0 / 0.2);
-}
-
-.cardText {
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-.secondary,
-.google {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 14px 24px;
-  border-radius: var(--radius);
-  font-weight: 900;
-  font-size: 1.05rem;
-  text-decoration: none;
-}
-
-.google {
-  background: var(--surface);
-  border: 2px solid var(--unseen);
-  box-shadow: 0 4px 0 var(--unseen);
-  color: var(--ink);
-}
-
-.secondary {
-  background: var(--background);
-  border: 2px solid var(--unseen);
-  box-shadow: 0 4px 0 var(--unseen);
-  color: var(--ocean);
-}
-
-.secondary:active,
-.google:active {
-  transform: translateY(4px);
-  box-shadow: none;
-}
-
-.divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
-  font-weight: 800;
-}
-
-.divider::before,
-.divider::after {
-  content: "";
-  flex: 1;
-  height: 2px;
-  background: var(--unseen);
-}
-
-.warning {
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: #fff7e0;
-  color: #854d0e;
-  font-size: 0.9rem;
-  text-align: left;
-}
-
-.error {
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: #feeeee;
-  color: #b42318;
   font-weight: 700;
+  text-underline-offset: 3px;
 }
 
-.link {
-  font-weight: 700;
-  opacity: 0.8;
+@media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
+  .screen {
+    grid-template: [globe-start] "back panel" auto "globe panel" minmax(0, 1fr) [globe-end] /
+      [globe-start] minmax(0, 1fr) [globe-end] clamp(320px, 42vw, 440px);
+    --globe-size: min(94cqw, 94cqh);
+  }
+
+  .panel {
+    justify-content: center;
+    padding: 24px clamp(20px, 3vw, 36px);
+    border-radius: clamp(32px, 4vw, 40px) 0 0 clamp(32px, 4vw, 40px);
+  }
+}
+
+@media (min-width: 900px) {
+  .back {
+    margin: 24px 0 0 24px;
+  }
+
+  .panel h1 {
+    font-size: 3.25rem;
+  }
+
+  .panel p {
+    font-size: 1.0625rem;
+  }
 }

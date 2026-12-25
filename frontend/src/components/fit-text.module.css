@@ -1,0 +1,8 @@
+.fit {
+  /* En esta tipografía, cada letra mide de ancho poco más de la mitad de su tamaño. */
+  --one-line: calc(100cqi / (0.55 * var(--letters)));
+  --whole-words: calc(100cqi / (0.55 * var(--longest-word)));
+  display: block;
+  font-size: min(var(--whole-words), max(var(--one-line), var(--fit-min)), var(--fit-max));
+  text-wrap: balance;
+}

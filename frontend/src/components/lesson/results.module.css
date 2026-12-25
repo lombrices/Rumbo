@@ -1,0 +1,201 @@
+.title {
+  container-type: inline-size;
+  padding-top: 14px;
+  font-size: 1.0625rem;
+}
+
+.title h1 {
+  font-size: 1.3125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  outline: none;
+}
+
+.title p {
+  margin-top: 6px;
+}
+
+.score {
+  --fit-max: 4.25rem;
+  --fit-min: 2.5rem;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.mastery {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mastery h2 {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+.mastery a {
+  margin-left: auto;
+  padding: 6px 0;
+  font-weight: 700;
+}
+
+/* Se desplaza sola, para que el globo quede siempre a la vista. */
+.lists {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -20px;
+  padding: 0 20px 20px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-softer) transparent;
+  mask-image: linear-gradient(to top, transparent, #000 24px);
+}
+
+.lists h3 {
+  padding-bottom: 2px;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.lists ul + h3 {
+  margin-top: 16px;
+}
+
+.lists ul {
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 7px 0;
+  border: 0;
+  border-bottom: 1.5px solid var(--ink-soft);
+  background: none;
+  color: #fff;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:hover .country,
+.row[aria-pressed="true"] .country {
+  color: var(--sun);
+}
+
+.row:focus-visible {
+  outline-offset: -3px;
+}
+
+.dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--sun);
+}
+
+.missed {
+  background: var(--coral);
+}
+
+.flag {
+  width: 40px;
+  height: 30px;
+}
+
+.country {
+  flex: 1;
+  min-width: 0;
+}
+
+.country small {
+  display: block;
+  margin-top: 1px;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.notice {
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.notice a {
+  color: #fff;
+  font-weight: 700;
+}
+
+.actions {
+  flex: none;
+  display: flex;
+  gap: 10px;
+}
+
+.actions button {
+  flex: 1;
+}
+
+@media (max-height: 700px) {
+  .title {
+    padding-top: 8px;
+  }
+
+  .score {
+    --fit-max: 3.25rem;
+  }
+
+  .actions > * {
+    min-height: 54px;
+  }
+}
+
+@media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
+  .title {
+    padding-top: 8px;
+  }
+
+  .score {
+    color: var(--sun);
+  }
+
+  .title p {
+    color: var(--ink-muted);
+  }
+}
+
+@media (min-width: 640px) and (orientation: landscape) and (max-height: 500px) {
+  .title h1 {
+    font-size: 1.125rem;
+  }
+
+  .title p {
+    margin-top: 2px;
+    font-size: 1rem;
+  }
+
+  .score {
+    --fit-max: 2.75rem;
+  }
+
+  .actions > * {
+    min-height: 48px;
+  }
+}

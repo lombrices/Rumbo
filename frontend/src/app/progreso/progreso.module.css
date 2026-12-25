@@ -1,275 +1,541 @@
-.main {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 20px 16px 48px;
+/*
+ * Mi mundo. En el teléfono, el globo y un panel debajo; en un teléfono
+ * acostado, el panel queda a la derecha; en el computador, el mundo se ve
+ * desplegado y la ficha va en una barra al pie.
+ */
+.screen {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    "back search"
+    "legend legend"
+    "globe globe"
+    "topics topics"
+    "summary summary"
+    "country country"
+    "zones zones"
+    "play play";
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(200px, 1fr) repeat(5, auto);
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  --globe-size: min(97cqw, 97cqh);
+}
+
+/* Detrás de lo que va encima y debajo del globo, para que no lo tape al acercarse. */
+.screen::before,
+.screen::after {
+  content: "";
+  position: relative;
+}
+
+.screen::before {
+  z-index: 1;
+  grid-area: 1 / 1 / globe-start / -1;
+  border-radius: 0 0 32px 32px;
+  background: var(--sun);
+}
+
+.screen::after {
+  grid-area: topics-start / 1 / play-end / -1;
+  border-radius: 32px 32px 0 0;
+  background: var(--ink);
+}
+
+.back,
+.search,
+.legend,
+.topics,
+.summary,
+.country,
+.zones,
+.play,
+.waiting {
+  position: relative;
+  z-index: 1;
+}
+
+/* El globo y los gajos usan la grilla de la pantalla: solo se muestra uno. */
+.globe {
+  display: contents;
+}
+
+.gores {
+  display: none;
 }
 
 .back {
-  font-weight: 700;
-  color: var(--muted);
+  grid-area: back;
+  margin: 13px 0 0 6px;
 }
 
-.main h1 {
-  margin-top: 16px;
-  font-size: 1.8rem;
-  font-weight: 900;
-  line-height: 1.15;
-  color: var(--ocean);
+.search {
+  grid-area: search;
+  z-index: 2;
+  margin: 12px 20px 0 0;
 }
 
-.status {
-  padding: 32px 0;
-  text-align: center;
-  color: var(--muted);
-}
-
-.topics {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.topics a {
-  padding: 8px 18px;
-  border: 2px solid var(--unseen);
-  border-radius: 999px;
+.search input {
+  width: 100%;
+  height: 50px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 25px;
   background: var(--surface);
-  font-weight: 800;
-  color: var(--muted);
-  text-decoration: none;
+  font-size: 1.125rem;
+  font-weight: 700;
+  appearance: none;
 }
 
-.topics a:hover,
-.topics a:focus-visible {
-  border-color: var(--turquoise);
-  outline: none;
+.search input::placeholder {
+  color: var(--ink-text);
+  opacity: 1;
 }
 
-.topics a[aria-current] {
-  border-color: var(--turquoise);
-  background: #e6f7f5;
-  color: var(--ocean);
+.search input::-webkit-search-cancel-button {
+  width: 16px;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4L20 20M20 4L4 20' stroke='%2317123d' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+  cursor: pointer;
+  appearance: none;
 }
 
-.summary {
-  position: relative;
+.found {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0 8px;
-  margin-top: 8px;
-  font-size: 1.25rem;
-  font-weight: 800;
+  gap: 8px;
+  list-style: none;
 }
 
-.summary strong {
-  font-size: 1.6rem;
-  font-weight: 900;
-  color: var(--map-level-4);
+.found button,
+.notFound {
+  --focus: #fff;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  line-height: 44px;
 }
 
-.summaryDetail {
-  font-weight: 600;
-  color: var(--muted);
+.found button {
+  cursor: pointer;
 }
 
-.map {
-  height: clamp(260px, 54vh, 520px);
-  margin-top: 16px;
+.found button:hover {
+  background: var(--ink-soft);
+}
+
+.found button:focus-visible {
+  outline-offset: -5px;
 }
 
 .legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  margin-top: 12px;
-  list-style: none;
-  font-size: 0.95rem;
-  font-weight: 700;
+  grid-area: legend;
+  margin: 10px 20px 14px;
 }
 
-.legend li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+/* Lo que encuentra el buscador se abre encima. */
+.screen:has(.found) .legend {
+  visibility: hidden;
 }
 
-.swatch {
-  width: 16px;
-  height: 16px;
-  border-radius: 5px;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+.topics {
+  --focus: #fff;
+  grid-area: topics;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 20px 20px 0;
+  border: 0;
+  border-radius: 22px;
+  background: var(--ink-soft);
+  color: #fff;
 }
 
-.unseen {
-  background: var(--map-unseen);
-}
-
-.due {
-  background: var(--surface);
-  box-shadow: inset 0 0 0 3px var(--map-due);
-}
-
-.scale {
-  display: flex;
-  border-radius: 5px;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+.topics legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
+  clip-path: inset(50%);
 }
 
-.scale span {
-  width: 16px;
-  height: 16px;
+.topics label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s;
 }
 
-@media (max-width: 520px) {
-  .map {
-    --map-zoom-flow: column;
-    height: 300px;
-  }
+.topics label:hover {
+  background: var(--ink-softer);
 }
 
-/* Alto mínimo, para que la página no salte al tocar el primer país. */
+.topics label:has(:checked) {
+  background: #fff;
+  color: var(--ink);
+}
+
+.topics label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.topics input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.summary {
+  --focus: #fff;
+  grid-area: summary;
+  /* La explicación de los colores se abre encima de lo que sigue. */
+  z-index: 2;
+  margin: 16px 20px 0;
+  color: var(--ink-muted);
+  container-type: inline-size;
+}
+
+.summary h1 {
+  --fit-max: 2.5rem;
+  --fit-min: 1.75rem;
+  margin-bottom: 4px;
+  color: var(--sun);
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
 .country {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 156px;
-  margin-top: 16px;
-  padding: 14px 18px;
-  border: 2px solid var(--unseen);
-  border-radius: var(--radius);
-  background: var(--surface);
+  --focus: #fff;
+  grid-area: country;
+  margin-inline: 20px;
+  color: #fff;
 }
 
 .hint {
-  width: 100%;
-  text-align: center;
-  font-weight: 700;
-  color: var(--muted);
+  display: none;
 }
 
-.country .flag {
-  flex-shrink: 0;
-  width: 56px;
-  height: 42px;
-  border-radius: 6px;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
-}
-
-.countryText {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.countryText strong {
-  font-size: 1.15rem;
-  font-weight: 900;
-  color: var(--ocean);
-}
-
-.dueNote {
-  font-size: 0.9rem;
-  font-weight: 800;
-  color: #a16207;
-}
-
-.unseenNote {
-  max-width: 9em;
-  text-align: right;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.continentsTitle {
-  margin-top: 28px;
-  font-size: 1.3rem;
-  font-weight: 900;
-  color: var(--ocean);
-}
-
-.continents {
+.zones {
+  --focus: #fff;
+  grid-area: zones;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
-  margin-top: 12px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 20px 0;
   list-style: none;
+  container-type: inline-size;
 }
 
-.continents li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 6px 12px;
-  padding: 14px 18px;
-  border: 2px solid var(--unseen);
-  border-radius: var(--radius);
-  background: var(--surface);
+.zones button {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #fff;
+  font-size: clamp(0.8125rem, 4.6cqi, 0.9375rem);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 0.15s;
 }
 
-.continentName {
-  font-size: 1.1rem;
-  font-weight: 900;
-  color: var(--ocean);
-}
-
-.continentPercent {
-  font-size: 1.1rem;
-  font-weight: 900;
-}
-
-.continentSeen {
-  grid-column: 1 / -1;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--muted);
+.zones:has([aria-pressed="true"]) button:not([aria-pressed="true"], :hover) {
+  opacity: 0.6;
 }
 
 .bar {
   display: flex;
-  grid-column: 1 / -1;
   height: 12px;
-  border-radius: 999px;
-  background: var(--unseen);
+  margin-top: 6px;
+  border-radius: 6px;
+  background: var(--ink-soft);
   overflow: hidden;
 }
 
-.bar span {
-  background: var(--map-level-4);
+.zones button:hover .bar {
+  background: var(--ink-softer);
 }
 
-.invite {
-  max-width: 480px;
-  margin: 32px auto 0;
-  padding: 28px 20px;
-  border: 2px solid var(--unseen);
-  border-radius: var(--radius);
-  background: var(--surface);
-  text-align: center;
+.barMastered {
+  background: var(--sun);
 }
 
-.invite h2 {
-  font-size: 1.3rem;
-  font-weight: 900;
-  color: var(--ocean);
+.barKnown {
+  background: #fff;
 }
 
-.invite p {
-  margin-top: 8px;
-  color: var(--muted);
+/* Con .screen para mandar sobre button.module.css, venga antes o después. */
+.screen .play {
+  --focus: #fff;
+  grid-area: play;
+  gap: 0.25em;
+  margin: 16px 20px max(20px, env(safe-area-inset-bottom));
 }
 
-.inviteButton {
-  display: inline-block;
-  margin-top: 20px;
-  padding: 14px 28px;
-  border-radius: var(--radius);
-  background: var(--turquoise);
-  box-shadow: 0 4px 0 #0f8f81;
+.waiting {
+  grid-area: summary;
+  min-height: 236px;
+  padding: 24px 20px;
   color: #fff;
-  font-weight: 900;
-  text-decoration: none;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* Con un país elegido, su ficha ocupa el lugar del resumen. */
+@media (max-width: 1023px) {
+  .country:not(:empty):has(h2) {
+    margin-top: 20px;
+  }
+
+  .screen:has(.country h2) :is(.topics, .summary, .zones) {
+    display: none;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 1023px) {
+  .topics {
+    margin-top: 14px;
+  }
+
+  .summary {
+    margin-top: 10px;
+  }
+
+  .zones {
+    margin-top: 6px;
+  }
+
+  .screen .play {
+    min-height: 54px;
+    margin-top: 10px;
+    margin-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) and (orientation: landscape) {
+  .screen {
+    grid-template-areas: none;
+    grid-template-columns: [globe-start] 56px minmax(0, 1fr) [globe-end] clamp(320px, 42vw, 400px);
+    grid-template-rows: auto [globe-start] auto auto minmax(0, 1fr) auto [globe-end];
+  }
+
+  .screen::before {
+    display: none;
+  }
+
+  .screen::after {
+    grid-area: 1 / 3 / -1 / 4;
+    border-radius: 32px 0 0 32px;
+  }
+
+  .back {
+    grid-area: 1 / 1;
+  }
+
+  .search {
+    grid-area: 1 / 2;
+  }
+
+  .legend {
+    display: none;
+  }
+
+  .topics {
+    grid-area: 1 / 3;
+  }
+
+  .summary,
+  .waiting {
+    grid-area: 2 / 3;
+  }
+
+  .zones {
+    grid-area: 3 / 3;
+  }
+
+  .country {
+    grid-area: 1 / 3 / 5 / 4;
+    align-self: start;
+  }
+
+  .screen .play {
+    grid-area: 5 / 3;
+  }
+}
+
+@media (min-width: 1024px) {
+  .screen {
+    grid-template-areas: none;
+    grid-template-columns: 56px minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    height: 100vh;
+    height: 100svh;
+    min-height: 620px;
+    padding: 24px 40px 26px;
+    /* Anchos de la barra al pie: cada continente y el lugar del botón. */
+    --zone: clamp(62px, 7vw, 92px);
+    --play: 144px;
+  }
+
+  .screen::before {
+    display: none;
+  }
+
+  .screen::after {
+    grid-area: 4 / 1 / 5 / -1;
+    border-radius: 28px;
+  }
+
+  .globe {
+    display: none;
+  }
+
+  .gores {
+    display: grid;
+    grid-template: "globe" minmax(0, 1fr) / minmax(0, 1fr);
+    grid-area: 3 / 1 / 4 / -1;
+    min-height: 0;
+    margin: 14px 0 16px;
+  }
+
+  .gores > svg {
+    grid-area: globe;
+  }
+
+  .back {
+    grid-area: 1 / 1;
+    margin: 0 0 0 -12px;
+  }
+
+  .summary,
+  .waiting {
+    --focus: var(--ink);
+    grid-area: 1 / 2 / 3 / 3;
+    margin: 0 24px 0 0;
+    color: var(--ink);
+    font-size: 1.125rem;
+  }
+
+  .summary h1 {
+    --fit-max: 4.5rem;
+    --fit-min: 2.25rem;
+    margin-bottom: 8px;
+    color: var(--ink);
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+  }
+
+  .search {
+    grid-area: 1 / 3;
+    justify-self: end;
+    width: 280px;
+    margin: 0 12px 0 0;
+  }
+
+  .search input {
+    height: 48px;
+    font-size: 1rem;
+  }
+
+  /* Sin cuenta no hay temas que elegir. */
+  .screen:not(:has(.topics)) .search {
+    grid-column: 3 / 5;
+    margin-right: 0;
+  }
+
+  .topics {
+    --focus: var(--ink);
+    grid-area: 1 / 4;
+    align-self: start;
+    margin: 0;
+    border-radius: 24px;
+    background: var(--ink);
+  }
+
+  .topics label {
+    height: 40px;
+    margin: 4px;
+  }
+
+  .legend {
+    grid-area: 2 / 3 / 3 / 5;
+    justify-self: end;
+    margin: 14px 0 0;
+  }
+
+  .country,
+  .zones,
+  .screen .play {
+    grid-area: 4 / 1 / 5 / -1;
+    align-self: center;
+    margin-block: 0;
+  }
+
+  .country {
+    display: grid;
+    align-items: center;
+    min-height: 92px;
+    margin-inline: 18px var(--play);
+  }
+
+  .zones ~ .country {
+    margin-right: calc(5 * var(--zone) + 4 * 18px + var(--play) + 24px);
+  }
+
+  .hint {
+    display: block;
+    color: var(--ink-muted);
+    font-size: 1.125rem;
+  }
+
+  .zones {
+    grid-template-columns: repeat(5, var(--zone));
+    gap: 18px;
+    justify-self: end;
+    margin-inline: 0 var(--play);
+  }
+
+  .zones button {
+    font-size: clamp(0.9375rem, 1.35vw, 1.0625rem);
+  }
+
+  .screen .play {
+    justify-self: end;
+    margin-right: 16px;
+    padding-inline: 26px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .screen {
+    --play: 276px;
+  }
+}
+
+/* En una barra más angosta no cabe el nombre del continente. */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .play > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }

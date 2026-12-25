@@ -1,46 +1,53 @@
-.user {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-weight: 800;
-}
-
-.login {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  border: 2px solid var(--unseen);
-  box-shadow: 0 3px 0 var(--unseen);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.login:active {
-  transform: translateY(3px);
-  box-shadow: none;
-}
-
 .avatar {
-  width: 32px;
-  height: 32px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2.5px solid var(--pill-ink, var(--ink));
   border-radius: 50%;
-}
-
-.name {
-  color: #fff;
-}
-
-.logout {
-  border: none;
-  background: none;
-  font: inherit;
-  font-weight: 800;
-  text-decoration: underline;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 900;
+  overflow: hidden;
   cursor: pointer;
-  color: #fff;
-  opacity: 0.8;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Se abre sobre todo lo demás, justo bajo la foto, y contrasta con lo que tapa. */
+.menu {
+  --focus: var(--pill-paper, #fff);
+  position: absolute;
+  inset: 72px 20px auto auto;
+  min-width: 200px;
+  max-width: calc(100vw - 40px);
+  padding: 18px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--pill-ink, var(--ink));
+  color: var(--pill-paper, #fff);
+}
+
+@media (min-width: 900px) {
+  .menu {
+    inset: 84px 36px auto auto;
+  }
+}
+
+.menu p {
+  margin-bottom: 14px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.menu button {
+  width: 100%;
+  min-height: 48px;
 }

@@ -1,0 +1,125 @@
+/* El espacio que deja libre la página. */
+.window {
+  grid-area: globe;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  /* Si el globo no cabe, sobra por igual a los lados y hacia abajo, nunca hacia el título. */
+  justify-content: center;
+  align-items: center;
+  container-type: size;
+  pointer-events: none;
+}
+
+/*
+ * El lugar del globo cuando se ve entero. Mientras llegan las formas de los
+ * países muestra el mar; después lo reemplaza el dibujo.
+ */
+.spot {
+  width: var(--globe-size, min(112cqw, 96cqh));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    78% 78% at 36% 30%,
+    var(--sea-light) 0,
+    var(--sea) 55%,
+    var(--sea-deep) 100%
+  );
+}
+
+.spot[data-ready] {
+  visibility: hidden;
+  transition: visibility 0s 0.3s;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  transition: opacity 0.3s ease-out;
+}
+
+.canvas[data-ready] {
+  opacity: 1;
+}
+
+.canvas[data-in-page] {
+  touch-action: pan-y;
+}
+
+/* Con el teclado se apunta al centro del globo. */
+.crosshair {
+  grid-area: globe;
+  place-self: center;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  outline: 3px solid var(--surface);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.canvas:focus-visible + .crosshair {
+  opacity: 1;
+}
+
+.zoom {
+  grid-area: globe;
+  place-self: end;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px;
+}
+
+.zoom button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+}
+
+.zoom button:hover:not(:disabled) {
+  background: var(--ink-soft);
+}
+
+.zoom button:disabled {
+  color: var(--ink-disabled);
+  cursor: default;
+}
+
+.zoom svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+@media (min-width: 900px) {
+  .zoom {
+    flex-direction: row-reverse;
+    margin: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas {
+    transition: none;
+  }
+}

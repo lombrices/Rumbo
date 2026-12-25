@@ -1,0 +1,17 @@
+.error {
+  --focus: #fff;
+  grid-area: globe;
+  place-self: center;
+  position: relative;
+  padding: 20px;
+  border-radius: 28px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.error p {
+  margin-bottom: 14px;
+}

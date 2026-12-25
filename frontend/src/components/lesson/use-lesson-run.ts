@@ -2,17 +2,16 @@ import { useState } from "react";
 import { recordAnswer } from "@/app/actions/progress";
 import type { ChoiceQuestionType, Lesson, LessonQuestion } from "@/lib/lessons";
 
-/** Primer intento de una pregunta: es lo que cuenta para el puntaje y el dominio. */
-export interface Answer {
-  question: LessonQuestion;
-  correct: boolean;
-}
-
-/** Respuesta a la pregunta actual. */
+/** Respuesta a una pregunta. */
 interface Response {
   correct: boolean;
   /** País elegido (ISO alpha-3), en los modos de elegir. */
   chosenId: string | null;
+}
+
+/** Primer intento de una pregunta: es lo que cuenta para el puntaje y el dominio. */
+export interface Answer extends Response {
+  question: LessonQuestion;
 }
 
 /** Una vuelta de la lección: la pregunta original o un reintento de una fallada. */
@@ -22,6 +21,14 @@ export interface Turn<Q extends LessonQuestion = LessonQuestion> {
   retry: boolean;
 }
 
+/** Una pregunta en el avance de la lección. */
+export interface Step {
+  id: string;
+  /** Cómo le fue la última vez; `null` si todavía no sale. */
+  correct: boolean | null;
+  isCurrent: boolean;
+}
+
 interface LessonRunOptions<Q extends LessonQuestion> {
   lesson: Lesson<Q>;
   /** El jugador tiene sesión: cada primer intento se guarda en su progreso. */
@@ -29,6 +36,10 @@ interface LessonRunOptions<Q extends LessonQuestion> {
   /** Cambia una pregunta fallada antes de volver a hacerla. */
   prepareRetry?: (question: Q) => Q;
 }
+
+export type LessonRun<Q extends LessonQuestion = LessonQuestion> = ReturnType<
+  typeof useLessonRun<Q>
+>;
 
 /**
  * El recorrido de una lección, igual para todos los modos: responder, continuar,
@@ -45,8 +56,8 @@ export function useLessonRun<Q extends LessonQuestion>({
   const [position, setPosition] = useState(0);
   const [response, setResponse] = useState<Response | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]);
-  // Preguntas ya acertadas (a la primera o en un reintento).
-  const [cleared, setCleared] = useState(0);
+  // Cómo le fue la última vez a cada pregunta que ya salió.
+  const [lastResults, setLastResults] = useState<Record<string, boolean>>({});
   const [levels, setLevels] = useState<Record<string, number>>({});
   const [saveFailed, setSaveFailed] = useState(false);
 
@@ -54,18 +65,25 @@ export function useLessonRun<Q extends LessonQuestion>({
   const answered = response !== null;
   const correct = response?.correct ?? false;
 
+  const steps: Step[] = lesson.questions.map(({ id }) => ({
+    id,
+    correct: lastResults[id] ?? null,
+    isCurrent: id === turn?.question.id,
+  }));
+
   function respond(next: Response) {
     if (!turn || answered) return;
     const { question, retry } = turn;
     setResponse(next);
-    if (!retry) setAnswers((prev) => [...prev, { question, correct: next.correct }]);
+    setLastResults((prev) => ({ ...prev, [question.id]: next.correct }));
+    if (!retry) setAnswers((prev) => [...prev, { question, ...next }]);
   }
 
   function saveLevel(isoAlpha3: string, level: number) {
     setLevels((prev) => ({ ...prev, [isoAlpha3]: level }));
   }
 
-  /** Responde eligiendo un país (Trivia y Mapa) y guarda el primer intento. */
+  /** Responde eligiendo un país (Trivia, Mapa y Banderas) y guarda el primer intento. */
   function choose(id: string, questionType: ChoiceQuestionType) {
     if (!turn || answered) return;
     const { isoAlpha3 } = turn.question.country;
@@ -87,9 +105,7 @@ export function useLessonRun<Q extends LessonQuestion>({
 
   function next() {
     if (!turn || !answered) return;
-    if (correct) {
-      setCleared((n) => n + 1);
-    } else {
+    if (!correct) {
       // Lo fallado vuelve al final de la lección.
       setQueue((prev) => [
         ...prev,
@@ -106,14 +122,13 @@ export function useLessonRun<Q extends LessonQuestion>({
 
   return {
     turn,
+    steps,
     chosenId: response?.chosenId ?? null,
     answered,
     correct,
     choose,
     applyResult,
     next,
-    done: cleared + (correct ? 1 : 0),
-    total: lesson.questions.length,
     isLast: position === queue.length - 1 && (!answered || correct),
     /** Lo que muestra la pantalla de resultado. */
     summary: { answers, levels, saveFailed },
