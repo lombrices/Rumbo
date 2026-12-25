@@ -2,14 +2,8 @@
 
 import { useMemo, useState } from "react";
 import type { Country } from "@/lib/countries";
+import { plain } from "@/lib/text";
 import styles from "./paises.module.css";
-
-function normalize(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
-}
 
 export function CountryReview({ countries }: { countries: Country[] }) {
   const [query, setQuery] = useState("");
@@ -21,7 +15,7 @@ export function CountryReview({ countries }: { countries: Country[] }) {
   );
 
   const visible = useMemo(() => {
-    const q = normalize(query.trim());
+    const q = plain(query);
     return countries.filter((c) => {
       if (continent && c.continent.code !== continent) return false;
       if (!q) return true;
@@ -30,7 +24,7 @@ export function CountryReview({ countries }: { countries: Country[] }) {
         c.isoAlpha3,
         ...c.capitals.flatMap((k) => [k.name, ...k.acceptedVariants]),
       ];
-      return haystack.some((text) => normalize(text).includes(q));
+      return haystack.some((text) => plain(text).includes(q));
     });
   }, [countries, query, continent]);
 
@@ -80,7 +74,10 @@ export function CountryReview({ countries }: { countries: Country[] }) {
       {regions.map(([code, region]) => (
         <section key={code} className={styles.region}>
           <h2>
-            {region.name} <span className={styles.regionMeta}>· {region.continent} · {region.items.length}</span>
+            {region.name}{" "}
+            <span className={styles.regionMeta}>
+              {region.continent}, {region.items.length} países
+            </span>
           </h2>
           <div className={styles.tableWrap}>
             <table className={styles.table}>

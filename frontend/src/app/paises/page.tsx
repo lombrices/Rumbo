@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
+import { SheetPage } from "@/components/sheet-page";
 import { getCountries } from "@/lib/countries";
 import { CountryReview } from "./country-review";
 import styles from "./paises.module.css";
@@ -16,19 +16,11 @@ async function CountriesSection() {
 
 export default function CountriesPage() {
   return (
-    <main className={styles.main}>
-      <header className={styles.header}>
-        <Link href="/" className={styles.back}>
-          ← Rumbo
-        </Link>
-        <h1>Países y capitales</h1>
-        <p className={styles.lead}>
-          Lista completa para revisar los datos del juego: capitales en español,
-          variantes que se aceptan al escribir, región y si el país tiene forma en
-          el mapa.
-        </p>
-      </header>
-
+    <SheetPage
+      title="Países y capitales"
+      lead="Lista completa para revisar los datos del juego: capitales en español, variantes que se aceptan al escribir, región y si el país tiene forma en el mapa."
+      wide
+    >
       <Suspense fallback={<p className={styles.status}>Cargando países…</p>}>
         <CountriesSection />
       </Suspense>
@@ -40,6 +32,6 @@ export default function CountriesPage() {
         con datos de Natural Earth. Banderas:{" "}
         <a href="https://github.com/lipis/flag-icons">flag-icons</a> (MIT).
       </footer>
-    </main>
+    </SheetPage>
   );
 }

@@ -1,44 +1,53 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
+import buttons from "@/components/button.module.css";
+import type { LessonQuestion } from "@/lib/lessons";
 import styles from "./lesson.module.css";
 
-/** "almost" es un acierto con un error de tipeo. */
-export type FeedbackTone = "correct" | "almost" | "wrong";
-
-const TONE_CLASS: Record<FeedbackTone, string> = {
-  correct: styles.feedbackCorrect,
-  almost: styles.feedbackAlmost,
-  wrong: styles.feedbackWrong,
-};
-
 interface FeedbackBarProps {
-  /** Color según la respuesta; `null` antes de responder. */
-  tone: FeedbackTone | null;
-  action: string;
+  /** Texto del botón para seguir; `null` mientras se responde de otra forma. */
+  action: string | null;
   onAction: () => void;
-  disabled: boolean;
+  disabled?: boolean;
   /** Mensaje para el jugador. */
   children: ReactNode;
 }
 
-/** Resultado de la respuesta y el botón para seguir. */
-export function FeedbackBar({ tone, action, onAction, disabled, children }: FeedbackBarProps) {
+/** Lo que se le dice al jugador y el botón para seguir. */
+export function FeedbackBar({ action, onAction, disabled = false, children }: FeedbackBarProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  // Enter continúa: el botón recibe el foco al aparecer o al habilitarse.
+  useEffect(() => {
+    if (action && !disabled) buttonRef.current?.focus({ preventScroll: true });
+  }, [action, disabled]);
+
   return (
-    <footer className={`${styles.feedback} ${tone ? TONE_CLASS[tone] : ""}`}>
-      <div aria-live="polite" className={styles.feedbackText}>
+    <>
+      <div aria-live="polite" className={styles.message}>
         {children}
       </div>
-      <button
-        type="button"
-        className={styles.primaryButton}
-        onClick={onAction}
-        disabled={disabled}
-        // Enter continúa: el botón recibe el foco al habilitarse.
-        ref={(el) => {
-          if (el && !disabled) el.focus({ preventScroll: true });
-        }}
-      >
-        {action}
-      </button>
-    </footer>
+      {action && (
+        <button
+          // Uno nuevo por paso: así un toque doble no se salta la respuesta.
+          key={action}
+          ref={buttonRef}
+          type="button"
+          className={`${buttons.primary} ${styles.action}`}
+          onClick={onAction}
+          disabled={disabled}
+        >
+          {action}
+        </button>
+      )}
+    </>
+  );
+}
+
+/** "Budapest es la capital de Hungría." */
+export function CapitalFact({ question }: { question: LessonQuestion }) {
+  return (
+    <p>
+      <b>{question.capital}</b> es la capital de <b>{question.country.name}</b>.
+    </p>
   );
 }

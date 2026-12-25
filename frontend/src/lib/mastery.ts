@@ -22,10 +22,8 @@ export interface CountryProgress {
   answerCount: number;
 }
 
-export const isMastered = (progress: CountryProgress) => progress.level === MAX_LEVEL;
-
-/** Dominio promedio (0 a 100) de `total` países, contando en 0 los que faltan en `progress`. */
-export function masteryPercent(progress: CountryProgress[], total: number): number {
-  const points = progress.reduce((sum, p) => sum + p.level, 0);
-  return (points / (total * MAX_LEVEL)) * 100;
+/** Color de un país en el globo: lo conoce si tiene algún punto, y lo domina si los tiene todos. */
+export function progressTone(progress: CountryProgress): "unknown" | "known" | "mastered" {
+  if (progress.level === 0) return "unknown";
+  return progress.level === MAX_LEVEL ? "mastered" : "known";
 }

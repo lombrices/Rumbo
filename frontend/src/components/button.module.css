@@ -1,0 +1,79 @@
+/* Los botones de toda la aplicación. */
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 22px;
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.primary {
+  background: var(--sun);
+  color: var(--ink);
+  font-size: 1.3125rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.primary:hover {
+  background: var(--sun-hover);
+}
+
+.secondary {
+  background: var(--ink-soft);
+  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.secondary:hover {
+  background: var(--ink-softer);
+}
+
+.primary:active,
+.secondary:active {
+  transform: translateY(1px);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  background: var(--ink-soft);
+  color: var(--ink-disabled);
+  cursor: default;
+  transform: none;
+}
+
+/* Se escribe con --pill-ink: tinta sobre el amarillo, blanco sobre los paneles. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 16px;
+  border: 2.5px solid var(--pill-ink, var(--ink));
+  border-radius: 22px;
+  background: transparent;
+  color: var(--pill-ink, var(--ink));
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.pill:hover {
+  background: var(--pill-ink, var(--ink));
+  color: var(--pill-paper, #fff);
+}

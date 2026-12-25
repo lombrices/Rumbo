@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { BackLink } from "@/components/back-link";
+import buttons from "@/components/button.module.css";
+import { Globe } from "@/components/globe/globe";
 import { GoogleIcon } from "@/components/google-icon";
 import { getCurrentUser, googleLoginUrl } from "@/lib/auth";
+import { CONTINENT_FRAMES } from "@/lib/globe/frames";
 import styles from "./entrar.module.css";
 
 export const metadata: Metadata = {
@@ -12,18 +16,26 @@ export const metadata: Metadata = {
 
 export default function LoginPage({ searchParams }: PageProps<"/entrar">) {
   return (
-    <main className={styles.main}>
-      <h1 className={styles.title}>Rumbo</h1>
-      <p className={styles.subtitle}>Aprende las capitales del mundo jugando.</p>
-      <Suspense fallback={<div className={styles.card} aria-busy />}>
-        <Start searchParams={searchParams} />
-      </Suspense>
-      <Link href="/" className={styles.link}>
-        ← Volver al juego
-      </Link>
-      <Link href="/privacidad" className={styles.link}>
-        Política de privacidad
-      </Link>
+    <main className={styles.screen}>
+      <BackLink className={styles.back} />
+      <Globe
+        label="Globo terráqueo."
+        countries={[]}
+        countryTone="known"
+        landTone="known"
+        target={{ frame: { ...CONTINENT_FRAMES.america, radius: 90 } }}
+        targetKey="entrar"
+        inPage
+      />
+      <section className={styles.panel}>
+        <h1>Guarda tu avance</h1>
+        <Suspense fallback={<div className={styles.waiting} aria-busy="true" />}>
+          <Start searchParams={searchParams} />
+        </Suspense>
+        <Link href="/privacidad" className={styles.privacy}>
+          Política de privacidad
+        </Link>
+      </section>
     </main>
   );
 }
@@ -36,31 +48,21 @@ async function Start({ searchParams }: { searchParams: PageProps<"/entrar">["sea
   if (user) redirect("/");
 
   return (
-    <div className={styles.card}>
+    <>
       {login === "error" && (
         <p className={styles.error} role="alert">
           No se pudo entrar con Google. Inténtalo otra vez.
         </p>
       )}
-      <a href={googleLoginUrl()} className={styles.google}>
+      <a href={googleLoginUrl()} className={`${buttons.primary} ${styles.google}`}>
         <GoogleIcon />
         Entrar con Google
       </a>
-      <p className={styles.cardText}>
-        Guardamos tu avance para que sigas donde quedaste, desde el celular o el computador.
-      </p>
-
-      <div className={styles.divider}>
-        <span>o</span>
-      </div>
-
-      <Link href="/" className={styles.secondary}>
+      <p>Así sigues donde quedaste, desde el celular o el computador.</p>
+      <Link href="/" className={`${buttons.secondary} ${styles.guest}`}>
         Jugar como invitado
       </Link>
-      <p className={styles.warning}>
-        Puedes jugar sin cuenta, pero tu avance no se guarda: cada vez que vuelvas empezarás
-        desde cero.
-      </p>
-    </div>
+      <p>Tu avance no se guarda: cada vez que vuelvas empezarás desde cero.</p>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 # Rumbo
 
-Juego web para aprender las capitales de los 197 países del mundo, con un camino de lecciones por continente y un mapa que se colorea según lo que sabes.
+Juego web para aprender las capitales y las banderas de los 197 países del mundo, con lecciones por continente sobre un globo terráqueo que se colorea según lo que sabes.
 
 - `frontend/`: Next.js + React + TypeScript.
 - `backend/`: NestJS + TypeScript + PostgreSQL.
@@ -130,12 +130,12 @@ En [Google Auth Platform](https://console.cloud.google.com/auth/clients):
 
 ## Qué se puede probar
 
-- `/leccion/<continente>` (Trivia): una lección de 10 preguntas de opción múltiple (país → capital con la bandera, y capital → país con banderas en las opciones). Teclas 1-4 para responder y Enter para continuar. Lo que fallas vuelve al final de la misma lección hasta que lo aciertes.
-- `/mapa/<continente>` (Mapa): 10 preguntas del tipo "¿Dónde está Budapest?". Tocas el país en el mapa y confirmas con **Comprobar**; si fallas, el mapa va al país correcto. Se acerca con dos dedos, la rueda o los botones, y los países muy chicos llevan un círculo. Lo fallado también vuelve al final.
+- `/leccion/<continente>` (Trivia): una lección de 10 preguntas de opción múltiple (país → capital con la bandera, y capital → país con banderas en las opciones). Al responder, el globo vuela al país. Teclas 1-4 para responder y Enter para continuar. Lo que fallas vuelve al final de la misma lección hasta que lo aciertes.
+- `/mapa/<continente>` (Mapa): 10 preguntas del tipo "¿Dónde está Budapest?". Tocas el país en el globo y confirmas con **Comprobar**; si fallas, ves a cuántos kilómetros quedaste y hacia dónde estaba. El globo se gira arrastrándolo y se acerca con dos dedos, la rueda o los botones; con el teclado, flechas, + y −, y Enter elige el país del centro. Los países muy chicos llevan un punto. Lo fallado también vuelve al final, y el resultado suma los kilómetros de desvío.
 - `/escribir/<continente>` (Escribir): 10 preguntas en las que escribes la capital. No importan mayúsculas, tildes, puntuación ni espacios, vale cualquier capital oficial del país y un error de tipeo cuenta como acierto con aviso (salvo que lo escrito sea la capital de otro país: "Praga" no vale por "Praia"). **No lo sé** muestra la respuesta. Lo fallado también vuelve al final.
 - `/banderas/<continente>` (Banderas): 10 preguntas en las que ves una bandera y eliges el país entre 4 opciones. Mismas teclas que en Trivia, y lo fallado también vuelve al final.
-- `/`: inicio con el juego: eliges el modo (Trivia, Mapa, Escribir o Banderas), un continente, y empiezas. Arriba a la derecha, **Iniciar sesión** lleva a `/entrar`.
-- `/progreso` (con cuenta): el mapa del mundo coloreado según tu dominio de cada capital o, en la pestaña **Banderas** (`?ver=banderas`), de cada bandera. Cada punto de dominio vale 20%: gris si no te ha salido, y turquesa más intenso cuanto más alto el porcentaje. El borde ámbar marca lo que toca repasar. Al tocar un país se ven su bandera, su capital, su dominio y cuántas veces acertaste a la primera. También muestra el dominio del mundo y de cada continente, que es el promedio de sus países.
+- `/`: inicio con el juego: eliges el modo (Trivia, Mapa, Escribir o Banderas) y el continente, con los botones o girando el globo, y empiezas. Arriba a la derecha, **Mi mundo** lleva a `/progreso` y **Entrar**, a `/entrar`.
+- `/progreso` (Mi mundo, con cuenta): el globo, o el mundo desplegado en gajos si la pantalla es ancha, coloreado según lo que sabes de cada capital o, en la pestaña **Banderas** (`?ver=banderas`), de cada bandera: celeste si está por conocer (0 puntos de dominio), blanco si lo conoces (1 a 4) y amarillo si lo dominas (5). El borde coral marca lo que toca repasar. Al tocar o buscar un país se ven su bandera, su capital, su dominio y cuántas veces acertaste a la primera. También muestra cuánto conoces y dominas del mundo y de cada continente.
 - `/entrar`: entrar con Google o jugar como invitado (sin guardar el progreso; la página lo advierte).
 - **Con cuenta de Google**: cada respuesta se guarda en PostgreSQL y cada país tiene un dominio de 0 a 5 para su capital (Trivia, Mapa y Escribir suman al mismo) y otro, aparte, para su bandera. Acertar a la primera sube un nivel y aleja el próximo repaso (10 minutos, 1, 3, 7 y 21 días); fallar baja dos niveles y deja el país para repasar ya. Las lecciones siguientes traen primero hasta 6 repasos pendientes (marcados "Repaso") y el resto son países nuevos.
 - `/privacidad`: qué datos se guardan y cómo pedir que se borren. Actualízala si cambia lo que se guarda.
@@ -156,9 +156,14 @@ API del backend:
 ## Datos de países
 
 - Esquema: `backend/src/database/migrations/` es la fuente de verdad de la base de datos (`001_create_database_completo.sql` y las migraciones que le sigan).
-- Encuadre de cada continente en el modo Mapa y del mapa mundial: `frontend/src/lib/map/frames.ts`.
+- Encuadre de cada continente en el globo: `frontend/src/lib/globe/frames.ts`.
 - Curación manual (capitales en español, variantes aceptadas, regiones, nombres corregidos): `backend/scripts/countries-curation.ts`.
 - `npm run data:build` (en `backend/`) combina la curación con las fuentes y genera `backend/src/database/seeds/countries.json`, que es lo que carga el seed. Después de cambiar la curación, ejecuta `data:build` y `db:seed`.
+
+## Globo y colores
+
+- El globo se dibuja en un `<canvas>` con código propio (`frontend/src/components/globe/`). Las formas de los países llegan de `/globo.json`, que se genera al compilar a partir de `world-atlas`.
+- Los colores están en `frontend/src/app/globals.css`. Los del globo están también en `frontend/src/components/globe/palette.ts`, porque el lienzo no lee variables de CSS: si cambias uno, cambia los dos.
 
 ## Tests
 

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { LessonPlaceholder } from "@/components/lesson/lesson-placeholder";
 import { OptionQuiz } from "@/components/lesson/option-quiz";
-import styles from "@/components/lesson/lesson.module.css";
+import { getAtlas } from "@/lib/atlas";
 import { getCurrentUser } from "@/lib/auth";
 import { getFlagsLesson } from "@/lib/lessons";
 
@@ -12,23 +13,28 @@ export const metadata: Metadata = {
 
 async function Lesson({ params }: { params: PageProps<"/banderas/[continente]">["params"] }) {
   const { continente } = await params;
-  const [lesson, user] = await Promise.all([getFlagsLesson(continente), getCurrentUser()]);
+  const [lesson, user, atlas] = await Promise.all([
+    getFlagsLesson(continente),
+    getCurrentUser(),
+    getAtlas(),
+  ]);
   if (!lesson) notFound();
   // La key reinicia el juego cuando llega una lección nueva ("Jugar otra vez").
   return (
     <OptionQuiz
       key={lesson.id}
       lesson={lesson}
+      countries={atlas.filter((c) => c.continentCode === lesson.continent.code)}
       saveProgress={user !== null}
-      homeHref="/?modo=banderas"
+      homeHref={`/?modo=banderas&continente=${lesson.continent.code}`}
     />
   );
 }
 
 export default function LessonPage({ params }: PageProps<"/banderas/[continente]">) {
   return (
-    <main className={styles.lessonPage}>
-      <Suspense fallback={<p className={styles.status}>Preparando la lección…</p>}>
+    <main>
+      <Suspense fallback={<LessonPlaceholder />}>
         <Lesson params={params} />
       </Suspense>
     </main>

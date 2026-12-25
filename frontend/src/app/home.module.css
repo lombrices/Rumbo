@@ -1,257 +1,436 @@
-/* Inicio: el juego primero (elegir continente), con el acceso a la cuenta arriba. */
-
-.hero {
-  background: var(--ocean);
-  color: #fff;
-  padding: 16px 16px 72px;
+/*
+ * La primera pantalla: el globo de fondo, y encima el título y el panel para
+ * jugar. En el teléfono va todo en una columna; en el computador, el panel
+ * queda a la derecha.
+ */
+.screen {
+  position: relative;
+  display: grid;
+  grid-template-areas: "header" "title" "status" "globe" "panel";
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  /* El globo asoma por detrás del panel. */
+  --globe-size: min(107cqw, 124cqh);
 }
 
-.topBar {
+/* Por encima del lienzo del globo, que ocupa toda la pantalla. */
+.header,
+.title,
+.status,
+.panel {
+  position: relative;
+  z-index: 1;
+}
+
+.title,
+.status {
+  pointer-events: none;
+}
+
+.header {
+  grid-area: header;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  max-width: 640px;
-  margin: 0 auto;
+  padding: 16px 20px 0;
 }
 
 .brand {
-  font-size: 1.4rem;
+  font-size: 1.5625rem;
   font-weight: 900;
+  letter-spacing: -0.02em;
 }
 
-.heroText {
-  max-width: 640px;
-  margin: 40px auto 0;
-  text-align: center;
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.heroText h1 {
-  font-size: 2.6rem;
+.title {
+  grid-area: title;
+  margin: 14px 20px 0;
+  font-size: clamp(2.375rem, 12.8vw, 3.125rem);
   font-weight: 900;
-  line-height: 1.1;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
 }
 
-.heroText p {
-  margin-top: 12px;
-  font-size: 1.1rem;
-  opacity: 0.85;
+.status {
+  grid-area: status;
+  margin: 10px 20px 10px;
+  font-size: 1.0625rem;
 }
 
-.content {
-  max-width: 640px;
-  margin: -48px auto 0;
-  padding: 0 16px 48px;
+.status ul {
+  margin-top: 8px;
 }
 
 .panel {
-  padding: 20px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: 0 6px 0 rgb(0 0 0 / 0.08);
+  --focus: #fff;
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px max(20px, env(safe-area-inset-bottom));
+  border-radius: 32px 32px 0 0;
+  background: var(--ink);
+  color: #fff;
 }
 
-.panel h2,
-.modes legend {
-  font-size: 1.4rem;
-  font-weight: 900;
-  color: var(--ocean);
+.modes,
+.continents {
+  display: grid;
+  gap: 8px;
+  border: 0;
 }
 
 .modes {
-  display: grid;
-  gap: 12px;
-  margin-bottom: 28px;
-  border: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.modes legend {
-  margin-bottom: 12px;
+.modes legend,
+.continents legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .mode {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: 14px 16px;
-  border: 2px solid var(--unseen);
-  border-radius: var(--radius);
-  box-shadow: 0 4px 0 var(--unseen);
+  justify-content: center;
+  gap: 6px;
+  height: 80px;
+  border-radius: 20px;
+  background: var(--ink-soft);
+  font-size: 0.9375rem;
+  font-weight: 700;
   cursor: pointer;
-  transition:
-    border-color 0.15s,
-    background 0.15s;
+  transition: background-color 0.15s;
 }
 
-.mode input {
-  position: absolute;
-  opacity: 0;
-}
-
-.mode:hover {
-  border-color: var(--turquoise);
-}
-
-.mode:has(input:checked) {
-  border-color: var(--turquoise);
-  background: #e6f7f5;
-  box-shadow: 0 4px 0 var(--turquoise);
-}
-
-.mode:has(input:focus-visible) {
-  outline: 3px solid rgb(20 184 166 / 0.4);
-  outline-offset: 2px;
-}
-
-.modeIcon {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+.mode svg {
+  width: 28px;
+  height: 28px;
   fill: none;
-  stroke: var(--turquoise);
-  stroke-width: 2.5;
+  stroke: currentColor;
+  stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.modeText {
-  display: flex;
-  flex-direction: column;
+.mode input,
+.continent input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
 }
 
-.modeName {
-  font-size: 1.25rem;
-  font-weight: 900;
-  color: var(--ocean);
+.mode:hover,
+.continent:hover {
+  background: var(--ink-softer);
 }
 
-.modeDescription {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--muted);
+.mode:has(:checked),
+.continent:has(:checked) {
+  background: #fff;
+  color: var(--ink);
 }
 
-/* Con espacio, los modos van lado a lado. */
-@media (min-width: 560px) {
-  .modes {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .mode {
-    flex-direction: column;
-    gap: 4px;
-    padding: 16px 12px;
-    text-align: center;
-  }
+.mode:has(:focus-visible),
+.continent:has(:focus-visible) {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
 }
 
-.lead {
-  color: var(--muted);
-  margin-top: 4px;
-}
-
-.status {
-  color: var(--muted);
-  padding: 32px 0;
+.description {
+  margin: 10px 0 12px;
+  color: var(--ink-muted);
+  font-size: 1rem;
   text-align: center;
 }
 
 .continents {
-  list-style: none;
-  display: grid;
-  gap: 12px;
-  margin-top: 16px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .continent {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 18px 20px;
-  border: 2px solid var(--unseen);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: 0 4px 0 var(--unseen);
-  text-decoration: none;
-  transition: border-color 0.15s;
-}
-
-.continent:hover,
-.continent:focus-visible {
-  border-color: var(--turquoise);
-  outline: none;
-}
-
-.continent:active {
-  transform: translateY(4px);
-  box-shadow: none;
-}
-
-.continentName {
-  font-size: 1.25rem;
-  font-weight: 900;
-  color: var(--ocean);
-}
-
-.continentCount {
-  color: var(--muted);
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 16px;
+  background: var(--ink-soft);
+  font-size: clamp(0.8125rem, 3.85vw, 0.9375rem);
   font-weight: 700;
+  transition: background-color 0.15s;
 }
 
-.progressLink {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 20px;
-  padding: 18px 20px;
-  border-radius: var(--radius);
-  background: var(--ocean);
-  box-shadow: 0 4px 0 #08263d;
-  color: #fff;
-  text-decoration: none;
+.waiting {
+  color: transparent;
 }
 
-.progressLink:focus-visible {
-  outline: 3px solid var(--turquoise);
-  outline-offset: 2px;
+.panel .play,
+.panel .playWaiting {
+  min-height: 62px;
+  margin-top: 12px;
+  font-size: 1.4375rem;
 }
 
-.progressLink:active {
-  transform: translateY(4px);
-  box-shadow: none;
-}
-
-.progressTitle {
-  font-size: 1.25rem;
-  font-weight: 900;
-}
-
-.progressText {
-  font-weight: 600;
-  opacity: 0.85;
-}
-
-.footerLink {
-  display: block;
-  margin-top: 24px;
-  text-align: center;
-  font-weight: 700;
-  color: var(--muted);
+.playWaiting {
+  border-radius: 22px;
+  background: var(--ink-soft);
 }
 
 .about {
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 2px solid var(--unseen);
-  text-align: center;
-  font-size: 0.95rem;
+  --focus: #fff;
+  position: relative;
+  padding: 12px 20px 36px;
+  background: var(--ink);
+  color: var(--ink-muted);
+  font-size: 1rem;
   line-height: 1.5;
-  color: var(--muted);
+}
+
+.about p {
+  max-width: 68ch;
+}
+
+.about nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-top: 12px;
 }
 
 .about a {
-  display: inline-block;
-  margin-top: 8px;
+  padding: 10px 0;
+  color: #fff;
   font-weight: 700;
+}
+
+/* Teléfonos bajos: todo más junto, para que el globo no desaparezca. */
+@media (max-height: 740px) and (max-width: 899px) and (orientation: portrait) {
+  .header {
+    padding-top: 10px;
+  }
+
+  .title {
+    margin-top: 8px;
+    font-size: clamp(2rem, 9.4vw, 2.375rem);
+  }
+
+  .status {
+    margin: 6px 20px;
+    font-size: 1rem;
+  }
+
+  .panel {
+    padding-top: 14px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .mode {
+    height: 66px;
+    gap: 3px;
+  }
+
+  .mode svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .description {
+    margin: 6px 0 8px;
+  }
+
+  .panel .play,
+  .panel .playWaiting {
+    min-height: 54px;
+    margin-top: 8px;
+  }
+}
+
+@media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
+  .screen {
+    grid-template-areas: none;
+    grid-template-columns: [globe-start] minmax(0, 1fr) [globe-end] clamp(320px, 42vw, 400px);
+    grid-template-rows: [globe-start] auto auto auto minmax(0, 1fr) [globe-end];
+    min-height: 620px;
+    --globe-size: min(94cqw, 103cqh);
+    --inset: clamp(20px, 3vw, 36px);
+  }
+
+  /* El panel de tinta, detrás de todo lo de la columna derecha. */
+  .screen::after {
+    content: "";
+    position: relative;
+    grid-column: 2;
+    grid-row: 1 / -1;
+    border-radius: 40px 0 0 40px;
+    background: var(--ink);
+  }
+
+  .header {
+    grid-area: 1 / 1 / 2 / 3;
+    padding: 28px var(--inset) 0;
+    pointer-events: none;
+  }
+
+  .nav {
+    --focus: #fff;
+    --pill-ink: #fff;
+    --pill-paper: var(--ink);
+    pointer-events: auto;
+  }
+
+  .brand {
+    font-size: 2rem;
+    letter-spacing: -0.03em;
+  }
+
+  .title,
+  .status,
+  .panel {
+    --focus: #fff;
+    grid-column: 2;
+    margin-inline: var(--inset);
+    color: #fff;
+  }
+
+  .title {
+    grid-row: 2;
+    margin-top: clamp(16px, 5vh, 48px);
+    font-size: clamp(2.5rem, 5.4vw, 3rem);
+    color: var(--sun);
+  }
+
+  .status {
+    grid-row: 3;
+    margin-top: 14px;
+    color: var(--ink-muted);
+    font-size: 1.125rem;
+  }
+
+  .panel {
+    grid-row: 4;
+    align-self: end;
+    padding: 0 0 clamp(20px, 4vh, 36px);
+    border-radius: 0;
+  }
+
+  .modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .description {
+    text-align: left;
+  }
+
+  .continents {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .continent {
+    font-size: 1rem;
+  }
+
+  .panel .play,
+  .panel .playWaiting {
+    margin-top: 16px;
+  }
+
+  .about {
+    padding: 28px var(--inset, 36px) 40px;
+    background: var(--sun);
+    color: var(--ink);
+    --focus: var(--ink);
+  }
+
+  .about a {
+    color: var(--ink);
+  }
+}
+
+/* Ventanas bajas: los modos van en una sola fila. */
+@media (min-width: 640px) and (orientation: landscape) and (max-height: 760px) {
+  .modes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .mode {
+    height: 72px;
+    font-size: clamp(0.8125rem, 1.7vw, 0.9375rem);
+  }
+}
+
+/* Teléfono acostado: solo lo necesario para jugar. */
+@media (min-width: 640px) and (orientation: landscape) and (max-height: 500px) {
+  .screen {
+    min-height: 340px;
+  }
+
+  .header {
+    padding-top: 14px;
+  }
+
+  .brand {
+    font-size: 1.5rem;
+  }
+
+  .title {
+    margin-top: 6px;
+    font-size: 1.625rem;
+  }
+
+  .status {
+    margin-top: 4px;
+    font-size: 0.9375rem;
+  }
+
+  .status ul,
+  .description {
+    display: none;
+  }
+
+  .panel {
+    padding-bottom: 14px;
+  }
+
+  .mode {
+    height: 56px;
+    gap: 2px;
+    border-radius: 16px;
+  }
+
+  .mode svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .continents {
+    margin-top: 6px;
+    gap: 6px;
+  }
+
+  .panel .play,
+  .panel .playWaiting {
+    min-height: 50px;
+    margin-top: 8px;
+    font-size: 1.25rem;
+  }
 }

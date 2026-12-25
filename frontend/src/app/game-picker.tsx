@@ -2,97 +2,140 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState } from "react";
+import buttons from "@/components/button.module.css";
+import { Globe } from "@/components/globe/globe";
+import { ProgressLegend } from "@/components/progress-legend";
+import type { AtlasCountry } from "@/lib/atlas";
 import type { Continent } from "@/lib/countries";
+import { CONTINENT_FRAMES } from "@/lib/globe/frames";
+import { type CountryProgress, type MasteryTopic, progressTone } from "@/lib/mastery";
+import { MODES } from "./game-modes";
 import styles from "./home.module.css";
 
-type Mode = "trivia" | "mapa" | "escribir" | "banderas";
+/** El globo empieza mirando a África, con Europa a la vista. */
+const FIRST_CONTINENT = "africa";
 
-const MODES: { id: Mode; name: string; description: string; path: string; icon: ReactNode }[] = [
-  {
-    id: "trivia",
-    name: "Trivia",
-    description: "Elige la respuesta entre 4 opciones",
-    path: "/leccion",
-    icon: (
-      <path d="M4 6h2M10 6h10M4 12h2M10 12h10M4 18h2M10 18h10" />
-    ),
-  },
-  {
-    id: "mapa",
-    name: "Mapa",
-    description: "Ubica cada capital tocando su país",
-    path: "/mapa",
-    icon: (
-      <>
-        <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" />
-        <circle cx="12" cy="9.5" r="2.5" />
-      </>
-    ),
-  },
-  {
-    id: "escribir",
-    name: "Escribir",
-    description: "Escribe la capital, sin opciones",
-    path: "/escribir",
-    icon: (
-      <path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20ZM14 6.5l3.5 3.5" />
-    ),
-  },
-  {
-    id: "banderas",
-    name: "Banderas",
-    description: "Reconoce el país por su bandera",
-    path: "/banderas",
-    icon: <path d="M5 21V4M5 5c4-2.5 8 2.5 14 0v9c-6 2.5-10-2.5-14 0" />,
-  },
-];
+interface GamePickerProps {
+  countries: AtlasCountry[];
+  continents: Continent[];
+  /** Avance del jugador en cada tema, o `null` si juega sin cuenta. */
+  progress: Record<MasteryTopic, CountryProgress[]> | null;
+}
 
-/** Primero cómo jugar y después dónde. El modo queda en la URL para volver al mismo. */
-export function GamePicker({ continents }: { continents: Continent[] }) {
+/**
+ * Cómo jugar y dónde. Se juega en el continente que queda al frente al girar el
+ * globo, o en el que se elige de la lista. Las dos cosas quedan en la URL, para
+ * volver a lo mismo después de una lección.
+ */
+export function GamePicker({ countries, continents, progress }: GamePickerProps) {
   const params = useSearchParams();
   const mode = MODES.find((m) => m.id === params.get("modo")) ?? MODES[0];
+  const continent =
+    continents.find((c) => c.code === params.get("continente")) ??
+    continents.find((c) => c.code === FIRST_CONTINENT) ??
+    continents[0];
+  // El globo vuela al elegir de la lista, no cuando ya se giró a mano.
+  const [flight, setFlight] = useState({ to: continent.code, number: 0 });
 
-  function chooseMode(id: Mode) {
-    window.history.replaceState(null, "", id === MODES[0].id ? "/" : `/?modo=${id}`);
+  function choose(changes: { modo?: string; continente?: string }) {
+    const query = new URLSearchParams({ modo: mode.id, continente: continent.code, ...changes });
+    window.history.replaceState(null, "", `/?${query}`);
   }
 
+  function goTo(continentCode: string) {
+    choose({ continente: continentCode });
+    setFlight(({ number }) => ({ to: continentCode, number: number + 1 }));
+  }
+
+  const continentOf = (isoAlpha3: string) =>
+    countries.find((c) => c.isoAlpha3 === isoAlpha3)!.continentCode;
+
+  const known = progress?.[mode.topic] ?? [];
   return (
     <>
-      <fieldset className={styles.modes}>
-        <legend>¿Cómo quieres jugar?</legend>
-        {MODES.map((m) => (
-          <label key={m.id} className={styles.mode}>
-            <input
-              type="radio"
-              name="modo"
-              value={m.id}
-              checked={m.id === mode.id}
-              onChange={() => chooseMode(m.id)}
-            />
-            <svg viewBox="0 0 24 24" aria-hidden className={styles.modeIcon}>
-              {m.icon}
-            </svg>
-            <span className={styles.modeText}>
-              <span className={styles.modeName}>{m.name}</span>
-              <span className={styles.modeDescription}>{m.description}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
+      <div className={styles.status}>
+        <p>{progress ? <KnownCount topic={mode.topic} known={known} total={countries.length} /> : INVITE}</p>
+        {progress && <ProgressLegend />}
+      </div>
 
-      <h2>¿Por dónde empiezas?</h2>
-      <p className={styles.lead}>Puedes jugar los continentes en el orden que quieras.</p>
-      <ul className={styles.continents}>
-        {continents.map((continent) => (
-          <li key={continent.code}>
-            <Link href={`${mode.path}/${continent.code}`} className={styles.continent}>
-              <span className={styles.continentName}>{continent.name}</span>
-              <span className={styles.continentCount}>{continent.countryCount} países</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Globe
+        label={`Globo terráqueo. Al frente está ${continent.name}.`}
+        countries={countries}
+        tones={Object.fromEntries(known.map((p) => [p.isoAlpha3, progressTone(p)]))}
+        countryTone={progress ? "unknown" : "known"}
+        landTone={progress ? "unknown" : "known"}
+        target={{ frame: { ...CONTINENT_FRAMES[flight.to], radius: 90 } }}
+        targetKey={`${flight.to}-${flight.number}`}
+        onTurn={(isoAlpha3) => {
+          const facing = continentOf(isoAlpha3);
+          if (facing !== continent.code) choose({ continente: facing });
+        }}
+        onSelect={(isoAlpha3) => goTo(continentOf(isoAlpha3))}
+        inPage
+      />
+
+      <section className={styles.panel}>
+        <fieldset className={styles.modes}>
+          <legend>¿Cómo quieres jugar?</legend>
+          {MODES.map((m) => (
+            <label key={m.id} className={styles.mode}>
+              <input
+                type="radio"
+                name="modo"
+                value={m.id}
+                checked={m.id === mode.id}
+                onChange={() => choose({ modo: m.id })}
+              />
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {m.icon}
+              </svg>
+              {m.name}
+            </label>
+          ))}
+        </fieldset>
+        <p className={styles.description}>{mode.description}</p>
+        <fieldset className={styles.continents}>
+          <legend>¿En qué continente?</legend>
+          {continents.map((c) => (
+            <label key={c.code} className={styles.continent}>
+              <input
+                type="radio"
+                name="continente"
+                value={c.code}
+                checked={c.code === continent.code}
+                onChange={() => goTo(c.code)}
+              />
+              {c.name}
+            </label>
+          ))}
+        </fieldset>
+        <Link href={`${mode.path}/${continent.code}`} className={`${buttons.primary} ${styles.play}`}>
+          Jugar en {continent.name}
+        </Link>
+      </section>
+    </>
+  );
+}
+
+const INVITE =
+  "Aprende las capitales y banderas del mundo jugando. Gira el globo y elige un continente.";
+
+function KnownCount({
+  topic,
+  known,
+  total,
+}: {
+  topic: MasteryTopic;
+  known: CountryProgress[];
+  total: number;
+}) {
+  const count = known.filter((p) => p.level > 0).length;
+  const what = topic === "flag" ? "banderas" : "capitales";
+  if (count === 0) return <>Todavía no conoces ninguna de las {total} {what}. Gira el globo.</>;
+  return (
+    <>
+      Ya conoces {count} de {total} {what}. Gira el globo.
     </>
   );
 }

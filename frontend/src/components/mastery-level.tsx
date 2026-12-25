@@ -9,22 +9,14 @@ function levelName(level: number): string {
   return "Dominada";
 }
 
-/** Nivel de dominio con su nombre y puntos llenos de 0 a 5; el color acompaña al texto. */
+/** Nivel de dominio con su nombre y puntos llenos de 0 a 5; al dominarla quedan amarillos. */
 export function MasteryLevel({ level }: { level: number }) {
-  const tone =
-    level === 0
-      ? styles.levelNone
-      : level <= 2
-        ? styles.levelLow
-        : level < MAX_LEVEL
-          ? styles.levelMid
-          : styles.levelHigh;
   return (
-    <span className={`${styles.level} ${tone}`} title={`Dominio ${level} de ${MAX_LEVEL}`}>
-      <span className={styles.levelName}>{levelName(level)}</span>
-      <span className={styles.levelDots} aria-label={`${level} de ${MAX_LEVEL} puntos`} role="img">
+    <span className={`${styles.level} ${level === MAX_LEVEL ? styles.mastered : ""}`}>
+      {levelName(level)}
+      <span className={styles.dots} aria-label={`${level} de ${MAX_LEVEL} puntos`} role="img">
         {Array.from({ length: MAX_LEVEL }, (_, i) => (
-          <span key={i} className={`${styles.levelDot} ${i < level ? styles.levelDotOn : ""}`} />
+          <span key={i} className={`${styles.dot} ${i < level ? styles.dotOn : ""}`} />
         ))}
       </span>
     </span>

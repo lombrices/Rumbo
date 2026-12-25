@@ -1,66 +1,142 @@
+/* Junto a la pregunta, para que el teclado del teléfono no lo tape. */
 .form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 0 16px;
+  position: relative;
+  margin-top: 14px;
 }
 
+/* El texto de ejemplo ya lo dice; esto es para lectores de pantalla. */
 .label {
-  font-weight: 700;
-  color: var(--muted);
-  text-align: center;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .input {
   width: 100%;
-  padding: 16px;
-  border: 2px solid var(--unseen);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: 0 4px 0 var(--unseen);
-  font: inherit;
-  font-size: 1.3rem;
-  font-weight: 800;
+  height: 56px;
+  padding: 0 18px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: #fff;
   color: var(--ink);
-  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
 }
 
-.input:focus {
-  border-color: var(--turquoise);
-  outline: none;
+.input::placeholder {
+  color: var(--ink-text);
+  font-weight: 500;
+  opacity: 1;
 }
 
-.input.correct {
-  border-color: var(--green);
-  background: #eafaf0;
-  box-shadow: 0 4px 0 var(--green);
+.input:focus-visible {
+  outline-offset: 0;
 }
 
-.input.almost {
-  border-color: var(--amber);
-  background: #fff7e6;
-  box-shadow: 0 4px 0 var(--amber);
+.correct,
+.almost {
+  background: var(--mint);
 }
 
-.input.wrong {
-  border-color: var(--coral);
-  background: #feeeee;
-  box-shadow: 0 4px 0 var(--coral);
+.wrong {
+  background: var(--coral);
+  animation: shake 0.35s ease-out;
+}
+
+.wrong::placeholder {
+  color: var(--ink);
 }
 
 .actions {
   display: flex;
-  gap: 12px;
-  margin-top: 8px;
+  gap: 10px;
+  margin-top: 10px;
 }
 
-.actions button {
+.giveUp,
+.check {
+  height: 52px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 20px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.giveUp {
+  background: rgb(23 18 61 / 0.12);
+  color: var(--ink);
+}
+
+.giveUp:hover {
+  background: rgb(23 18 61 / 0.2);
+}
+
+.check {
   flex: 1;
-  margin-left: 0;
-  padding-inline: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 1.1875rem;
+  font-weight: 900;
 }
 
-/* La respuesta queda junto al campo, sin el margen que Trivia usa bajo las opciones. */
-.feedback > footer {
-  margin-top: 24px;
+.check:hover {
+  background: var(--ink-soft);
+}
+
+.check:disabled {
+  background: rgb(23 18 61 / 0.12);
+  color: var(--ink-text);
+  cursor: default;
+}
+
+.error {
+  margin-top: 10px;
+  font-weight: 700;
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+@media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
+  .form {
+    margin-top: 20px;
+  }
+
+  .input {
+    border-color: transparent;
+  }
+
+  .giveUp,
+  .giveUp:hover {
+    background: var(--ink-soft);
+    color: #fff;
+  }
+
+  .check,
+  .check:hover {
+    background: var(--sun);
+    color: var(--ink);
+  }
+
+  .check:disabled {
+    background: var(--ink-soft);
+    color: var(--ink-disabled);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrong {
+    animation: none;
+  }
 }
